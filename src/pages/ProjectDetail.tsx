@@ -1,15 +1,14 @@
 import { motion } from 'framer-motion';
-import { useParams, useLocation, Link } from 'react-router-dom';
+import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Shared image style: every content image fits its frame and is centred the same way.
 const mediaImg = "block w-full h-auto min-h-[120px] max-h-[480px] object-contain mx-auto bg-white";
 
-// One vertical rhythm for every section, so the gutter between any two sections is identical.
-const SECTION_Y = "py-12 md:py-16";
+
 
 const projectsData: Record<string, any> = {
   "museon": {
@@ -630,6 +629,118 @@ function HoverTitle({ text }: { text: string }) {
   );
 }
 
+function InspectImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [zoom, setZoom] = useState(false);
+  return (
+    <>
+      <button type="button" className="case-image" aria-label={`Enlarge ${alt}`}
+        onClick={() => dialog.current?.showModal()}>
+        <img src={src} alt={alt} className={className} loading="lazy" decoding="async" />
+        <span aria-hidden="true" className="case-expand">Enlarge</span>
+      </button>
+      <dialog ref={dialog} aria-label={alt} className="case-viewer" onClose={() => setZoom(false)}>
+        <div className="case-viewer-bar">
+          <span>{alt}</span>
+          <button type="button" aria-pressed={zoom} onClick={() => setZoom(!zoom)}>{zoom ? "Fit image" : "Actual size"}</button>
+          <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+        <div className="case-viewer-canvas" tabIndex={0} role="region" aria-label={`Image detail: ${alt}`}>
+          <img src={src} alt={alt} loading="lazy" className={zoom ? "case-original" : "case-fit"} />
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+type Profile = { title: string; description: string; image: string };
+
+function PersonaProfiles({ users }: { users: { description: string; personas: Profile[]; conclusion?: string } }) {
+  return (
+    <section id="personas" tabIndex={-1} aria-labelledby="personas-heading" className="persona-spread">
+      <header className="persona-intro">
+        <h3 id="personas-heading">Target Users</h3>
+        <p>{users.description}</p>
+      </header>
+      <div className="persona-pair">
+        {users.personas.map(person => {
+          const lines = person.description.trim().split(/\n+/);
+          const structured = lines.every(line => /^[A-Z ]+:/.test(line));
+          return (
+            <article key={person.title} className="persona-profile">
+              <header className="persona-id">
+                <img src={person.image} alt="" loading="lazy" decoding="async" />
+                <h4>{person.title}</h4>
+              </header>
+              {structured ? (
+                <dl>
+                  {lines.map(line => {
+                    const split = line.indexOf(":");
+                    return <div key={line} className="persona-row">
+                      <dt>{line.slice(0, split)}</dt>
+                      <dd>{line.slice(split + 1).trim()}</dd>
+                    </div>;
+                  })}
+                </dl>
+              ) : <p className="persona-bio">{person.description}</p>}
+            </article>
+          );
+        })}
+      </div>
+      {users.conclusion && <aside className="persona-conclusion">
+        <h4>Design implication</h4><p>{users.conclusion}</p>
+      </aside>}
+    </section>
+  );
+}
+
+type DetailedProfile = {
+  name: string; role: string; age: string; archetype: string; image: string; bio: string;
+  goals: string[]; painPoints: string[]; interests: string[];
+  empathyMap: Record<string, string>;
+  personality: { left: string; right: string; value: number }[];
+};
+
+function DetailedPersona({ person }: { person: DetailedProfile }) {
+  return (
+    <section id="personas" tabIndex={-1} aria-labelledby="personas-heading" className="persona-spread">
+      <header className="persona-intro"><h3 id="personas-heading">Detailed Persona</h3></header>
+      <div className="persona-dossier">
+        <div>
+          <div className="persona-id">
+            <img src={person.image} alt="" loading="lazy" decoding="async" />
+            <div><h4>{person.name}</h4><p>{person.archetype}</p></div>
+          </div>
+          <p className="my-4 font-medium">{person.role} · {person.age}</p>
+          <p className="persona-bio">{person.bio}</p>
+        </div>
+        <div>
+          <div className="persona-priorities">
+            {[{ title: "Goals", items: person.goals }, { title: "Pain Points", items: person.painPoints }].map(group => (
+              <div key={group.title}><h4>{group.title}</h4>
+                <ul className="mt-3 list-disc space-y-2 pl-5">{group.items.map(item => <li key={item}>{item}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+          <details className="persona-more"><summary>Empathy Map</summary>
+            <dl>{Object.entries(person.empathyMap).map(([label, value]) => (
+              <div key={label} className="persona-row"><dt>{label}</dt><dd>{value}</dd></div>
+            ))}</dl>
+          </details>
+          <details className="persona-more"><summary>Personality and interests</summary>
+            <p className="my-4">{person.interests.join(" · ")}</p>
+            {person.personality.map(trait => <div key={trait.left} className="mb-4">
+              <div className="flex justify-between"><span>{trait.left}</span><span>{trait.right}</span></div>
+              <meter className="w-full" min={0} max={100} value={trait.value}
+                aria-label={`${trait.left} to ${trait.right}`} />
+            </div>)}
+          </details>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 type Phase = {
   phase: string;
   steps?: string[];
@@ -669,7 +780,7 @@ function ChapterIndex({ sections }: { sections: Chapter[] }) {
     let frame = 0;
     function update() {
       frame = 0;
-      const readingLine = Math.max(130, window.innerHeight * 0.3);
+      const readingLine = Math.max(170, window.innerHeight * 0.3);
       let current = chapters[0]?.id;
       for (const chapter of chapters) {
         if (chapter && chapter.getBoundingClientRect().top <= readingLine) current = chapter.id;
@@ -689,29 +800,165 @@ function ChapterIndex({ sections }: { sections: Chapter[] }) {
     };
   }, [ids]);
 
+  const navigate = useNavigate();
+  const index = Math.max(0, sections.findIndex(section => section.id === active));
+  const next = sections[index + 1];
+
   return (
-    <nav id="case-index" tabIndex={-1} aria-label="Case study sections" className="case-index">
-      <p className="mb-3 text-sm font-bold uppercase tracking-widest">In this project</p>
-      <ul className="grid gap-x-6 sm:grid-cols-2 xl:block">
-        {sections.map(section => (
-          <li key={section.id}>
-            <Link to={{ pathname, search, hash: "#" + section.id }}
-              aria-current={active === section.id ? "location" : undefined}
-              onClick={() => document.getElementById(section.id)?.focus()}
-              className="flex min-h-11 items-center border-t border-black/25 py-2 hover:underline aria-[current=location]:font-bold aria-[current=location]:underline underline-offset-4">
-              {section.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label="Case study sections" className="case-index">
+      <label className="case-picker">
+        <span className="case-nav-label">In this project</span>
+        <select aria-label="Jump to project section" value={sections[index].id}
+          onChange={event => navigate({ pathname, search, hash: "#" + event.target.value })}>
+          {sections.map(section => <option key={section.id} value={section.id}>{section.title}</option>)}
+        </select>
+      </label>
+      <span className="case-count" aria-label={`Section ${index + 1} of ${sections.length}`}>
+        {index + 1} / {sections.length}
+      </span>
+      {next && <Link className="case-next" to={{ pathname, search, hash: "#" + next.id }}>Next · {next.title}</Link>}
+      <span className="case-progress" aria-hidden="true" style={{ transform: `scaleX(${(index + 1) / sections.length})` }} />
     </nav>
   );
 }
 
-function ScrollyTelling({ project }: { project: any }) {
+function CaseStudy({ project }: { project: any }) {
   const sections = [];
 
-  // 4. Research & Empathy
+  if (project.video || project.contribution || project.disclosure) {
+    sections.push({
+      id: "contribution",
+      title: "What I Did",
+      desc: "",
+      content: (
+          <div className="w-full bg-white text-black">
+            <div className="max-w-5xl mx-auto flex flex-col gap-12">
+              {project.video && (/\.gif(\?|$)/i.test(project.video) ? (
+                <img src={project.video} alt={`${project.title} walkthrough`} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white object-contain" />
+              ) : (
+                <video src={project.video} controls playsInline preload="metadata" className="w-full rounded-2xl bg-white" />
+              ))}
+              {project.contribution && (
+                <div className="flex flex-col gap-8">
+                  <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">What I Did</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {project.contribution.map((item: any, idx: number) => (
+                      <div key={idx} className="flex flex-col gap-3 p-8 bg-white rounded-2xl border border-black">
+                        <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
+                        <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {project.disclosure && (
+                <p className="text-sm md:text-base text-black leading-relaxed border-l-2 border-black pl-4">
+                  <span className="font-bold uppercase tracking-widest text-black">Confidentiality. </span>
+                  {project.disclosure}
+                </p>
+              )}
+            </div>
+          </div>
+      )
+    });
+  }
+
+  if (project.problem || project.problem2 || project.benchmarking) {
+    sections.push({
+      id: "problem",
+      title: "The Problem",
+      desc: "",
+      content: (
+          <div className="w-full bg-white">
+            <div className="max-w-7xl mx-auto">
+              {project.problem && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                  <div className="lg:col-span-4 flex flex-col justify-center">
+                    <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black mb-6">The Problem</h3>
+                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.problem}</div>
+                  </div>
+                  <div className={`lg:col-span-8 flex items-center justify-center w-full ${project.id === 'soc' ? 'overflow-visible pt-32 pb-4' : 'overflow-hidden rounded-2xl'}`}>
+                    {project.id === 'soc' ? <ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} /> : (
+                      <img src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" className={`${mediaImg} rounded-2xl`} loading="lazy" decoding="async" />
+                    )}
+                  </div>
+                </div>
+              )}
+              {project.problem2 && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-16 md:mt-24">
+                  <div className="lg:col-span-4 flex flex-col justify-center">
+                    <h4 className="text-xl md:text-2xl font-bold uppercase tracking-tight text-black mb-4">One Stakeholder, Not Enough</h4>
+                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.problem2}</div>
+                  </div>
+                  <div className="lg:col-span-8 flex items-center justify-center w-full">
+                    <StakeholderTerminal />
+                  </div>
+                </div>
+              )}
+              {project.benchmarking && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mt-16 md:mt-24 border-t border-black pt-16">
+                  <div className="lg:col-span-4 flex flex-col gap-4">
+                    <h4 className="text-2xl font-bold uppercase text-black">{project.benchmarking.title}</h4>
+                    <p className="text-black leading-relaxed">{project.benchmarking.description}</p>
+                  </div>
+                  <div className="lg:col-span-8 flex flex-col gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {project.benchmarking.competitors.map((c: any, idx: number) => (
+                        <div key={idx} className="border border-black rounded-2xl p-6 bg-white">
+                          <h5 className="font-bold text-lg uppercase text-black mb-4">{c.name}</h5>
+                          <div className="mb-4">
+                            <span className="font-bold text-xs uppercase text-black mb-1 block">Strengths</span>
+                            <ul className="list-disc pl-4 text-sm text-black space-y-1">
+                              {c.strengths.map((s: string, i: number) => <li key={i}>{s}</li>)}
+                            </ul>
+                          </div>
+                          <div>
+                            <span className="font-bold text-xs uppercase text-black mb-1 block">Weaknesses</span>
+                            <ul className="list-disc pl-4 text-sm text-black space-y-1">
+                              {c.weaknesses.map((w: string, i: number) => <li key={i}>{w}</li>)}
+                            </ul>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {project.benchmarking.findings && (
+                      <div className="border border-black rounded-2xl p-6 bg-white">
+                        <span className="font-bold text-xs uppercase text-black mb-3 block">Findings</span>
+                        <ul className="list-disc pl-4 text-base text-black space-y-2">
+                          {project.benchmarking.findings.map((f: string, i: number) => <li key={i}>{f}</li>)}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+      )
+    });
+  }
+
+  if (project.processMap) {
+    sections.push({
+      id: "process",
+      title: "Design Process Map",
+      desc: "",
+      content: (
+          <div className="w-full bg-white">
+            <div className="max-w-7xl mx-auto">
+              <div className="mb-12 md:mb-16 max-w-3xl">
+                <p className="text-sm uppercase tracking-[0.22em] text-black mb-3">Process</p>
+                <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-black mb-4">Design Process Map</h2>
+                <p className="text-base md:text-lg text-black leading-relaxed">A structured overview of the research, definition, and design phases that shaped the project.</p>
+              </div>
+              <ProcessMap phases={project.processMap} />
+            </div>
+          </div>
+      )
+    });
+  }
+
+  // Research & Empathy
   if (project.audiences || project.targetUsers || project.targetUsers2 || project.researchObjectives || project.researchInsights || project.userInsightsCards || project.keyFindings) {
     sections.push({
       id: "research",
@@ -733,153 +980,8 @@ function ScrollyTelling({ project }: { project: any }) {
             </div>
           )}
 
-          {project.targetUsers && (
-            <div className="flex flex-col gap-10">
-              <div className="flex flex-col gap-4 max-w-3xl">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Target Users</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.targetUsers.description}</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                {project.targetUsers.personas.map((persona: any, idx: number) => {
-                  const descriptionParts = persona.description.split('\n').map((part: string) => part.trim());
-                  const hasStructuredDetails = descriptionParts.some((part: string) => part.includes(':'));
-                  const personaMetrics = project.id === 'museon' && persona.title.toLowerCase().includes('alex')
-                    ? [ { label: 'Planning', value: 95 }, { label: 'Team coordination', value: 90 }, { label: 'Task management', value: 85 } ]
-                    : project.id === 'museon'
-                    ? [ { label: 'Task clarity', value: 95 }, { label: 'Accessibility', value: 85 }, { label: 'Guided workflow', value: 80 } ]
-                    : project.id === 'art-beyond-dimension'
-                    ? [ { label: 'Interactivity', value: 95 }, { label: 'Visual discovery', value: 90 }, { label: 'Ease of use', value: 85 } ]
-                    : project.id === 'films-foundation' && persona.title.toLowerCase().includes('creator')
-                    ? [ { label: 'Archive access', value: 95 }, { label: 'Searchability', value: 90 }, { label: 'Creative inspiration', value: 85 } ]
-                    : [ { label: 'Easy booking', value: 95 }, { label: 'Event discovery', value: 85 }, { label: 'Mobile clarity', value: 80 } ];
-
-                  const personaTags = project.id === 'museon' && persona.title.toLowerCase().includes('alex')
-                    ? ['Museum staff', 'Planning', 'Collaboration', 'Office workflow']
-                    : project.id === 'museon'
-                    ? ['Intern', 'On-site support', 'Clear tasks', 'Learning']
-                    : project.id === 'art-beyond-dimension'
-                    ? ['Young adult', 'Visual discovery', 'Social sharing', 'Interactive learning']
-                    : project.id === 'films-foundation' && persona.title.toLowerCase().includes('creator')
-                    ? ['Creative research', 'Archive access', 'Film references', 'Inspiration']
-                    : ['Cultural visitor', 'Events', 'Ticket booking', 'Mobile use'];
-
-                  return (
-                    <div key={idx} className="flex flex-col bg-white border border-black rounded-[2rem] overflow-hidden">
-                      <div className="p-5 md:p-6 flex flex-col gap-5 border-b border-black">
-                        <div className="w-full aspect-[4/3] bg-white rounded-[1.5rem] overflow-hidden">
-                          <img src={persona.image} alt={persona.title} className={mediaImg} loading="lazy" decoding="async" />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                          <div className="inline-flex w-fit px-3 py-1 rounded-full bg-white border border-black text-black text-[10px] md:text-xs uppercase tracking-widest">
-                            Persona 0{idx + 1}
-                          </div>
-                          <h4 className="text-2xl md:text-3xl font-bold uppercase tracking-tight text-black">{persona.title}</h4>
-                          {!hasStructuredDetails && (
-                            <p className="text-base md:text-lg text-black leading-relaxed">{persona.description}</p>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {personaTags.map((tag: string, tagIdx: number) => (
-                            <span key={tagIdx} className="px-3 py-1.5 rounded-full bg-white border border-black text-xs md:text-sm text-black">{tag}</span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="px-5 md:px-6 py-5 md:px-6 flex flex-col gap-5">
-                        {hasStructuredDetails && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {descriptionParts.map((part: string, partIdx: number) => {
-                              const [label, ...rest] = part.split(':');
-                              return (
-                                <div key={partIdx} className="bg-white border border-black rounded-2xl p-4">
-                                  <p className="text-xs font-bold uppercase tracking-widest text-black mb-2">{label}</p>
-                                  <p className="text-sm md:text-base text-black leading-relaxed">{rest.join(':').trim()}</p>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                        <div className="bg-white border border-black rounded-2xl p-4">
-                          <h5 className="text-xs font-bold uppercase tracking-widest text-black mb-4">Key Needs</h5>
-                          <div className="space-y-4">
-                            {personaMetrics.map((item: any, metricIdx: number) => (
-                              <div key={metricIdx}>
-                                <div className="flex justify-between gap-4 text-xs md:text-sm text-black mb-1.5">
-                                  <span>{item.label}</span>
-                                  <span>{item.value}%</span>
-                                </div>
-                                <div className="w-full h-2 rounded-full bg-white border border-black overflow-hidden">
-                                  <div className="h-full bg-black" style={{ width: `${item.value}%` }} />
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {project.targetUsers2 && (
-            <div>
-              <h2 className="text-sm uppercase tracking-[0.2em] text-black mb-16">Detailed Persona</h2>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-                <div className="lg:col-span-4 flex flex-col gap-8">
-                  <div className="aspect-[4/5] bg-white rounded-2xl overflow-hidden">
-                    <img src={project.targetUsers2.persona.image} alt="Marco" className={mediaImg} loading="lazy" decoding="async" />
-                  </div>
-                  <div>
-                    <h3 className="text-4xl font-bold uppercase tracking-tighter text-black">{project.targetUsers2.persona.name}</h3>
-                    <p className="text-lg text-black">{project.targetUsers2.persona.archetype} • {project.targetUsers2.persona.age}</p>
-                  </div>
-                  <p className="text-black leading-relaxed">{project.targetUsers2.persona.bio}</p>
-                </div>
-
-                <div className="lg:col-span-5 border-l border-black pl-12">
-                  <h4 className="text-xs font-black uppercase tracking-widest mb-10 text-black">Empathy Map</h4>
-                  <div className="grid grid-cols-2 gap-y-12 gap-x-8">
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">SAY</span><p className="text-md text-black leading-snug">"{project.targetUsers2.persona.empathyMap.say}"</p></div>
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">THINK</span><p className="text-md text-black leading-snug">{project.targetUsers2.persona.empathyMap.think}</p></div>
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">DOES</span><p className="text-md text-black leading-snug">{project.targetUsers2.persona.empathyMap.does}</p></div>
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">FEEL</span><p className="text-md text-black leading-snug">{project.targetUsers2.persona.empathyMap.feel}</p></div>
-                  </div>
-
-                  <div className="mt-16">
-                     <h4 className="text-xs font-black uppercase tracking-widest mb-6 text-black">Personality</h4>
-                     {project.targetUsers2.persona.personality.map((trait: any, i: number) => (
-                       <div key={i} className="mb-4">
-                         <div className="flex justify-between text-[10px] text-black uppercase font-bold mb-1">
-                           <span>{trait.left}</span>
-                           <span>{trait.right}</span>
-                         </div>
-                         <div className="h-[4px] bg-white border border-black w-full relative">
-                           <div className="absolute h-full bg-black" style={{ width: '8px', top: '-1px', left: `${trait.value}%` }} />
-                         </div>
-                       </div>
-                     ))}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-3 flex flex-col gap-12">
-                  <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest mb-4 text-black">Goals</h4>
-                    <ul className="flex flex-col gap-3">
-                      {project.targetUsers2.persona.goals?.map((p: string, i: number) => <li key={i} className="text-sm text-black border-l-2 border-black pl-3">{p}</li>)}
-                    </ul>
-                  </div>
-                  <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest mb-4 text-black">Pain Points</h4>
-                    <ul className="flex flex-col gap-3">
-                      {project.targetUsers2.persona.painPoints?.map((p: string, i: number) => <li key={i} className="text-sm text-black border-l-2 border-black pl-3">{p}</li>)}
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          {project.targetUsers && <PersonaProfiles users={project.targetUsers} />}
+          {project.targetUsers2 && <DetailedPersona person={project.targetUsers2.persona} />}
 
           {project.researchObjectives && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-20 items-start">
@@ -949,9 +1051,9 @@ function ScrollyTelling({ project }: { project: any }) {
                 </div>
               )}
               {project.userInsightsCards && project.userInsightsCards.length > 0 && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="case-insights">
                   {project.userInsightsCards.map((card: any, idx: number) => (
-                    <div key={idx} className="bg-white p-8 rounded-[2rem] border border-black flex flex-col gap-4">
+                    <div key={idx} className="case-insight">
                       <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Insight 0{idx + 1}</span>
                       <h4 className="text-xl font-bold uppercase tracking-tight text-black leading-tight">{card.title}</h4>
                       <p className="text-base md:text-lg text-black leading-relaxed">{card.description}</p>
@@ -1070,7 +1172,7 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="flex flex-col gap-6">
                 <div className="w-full bg-white p-6 md:p-12 rounded-2xl">
-                  <img src={project.ideation.heroFlow} alt="Hero Flow" className={mediaImg} loading="lazy" decoding="async" />
+                  <InspectImage src={project.ideation.heroFlow} alt="Hero Flow" className={mediaImg} />
                 </div>
                 <p className="text-xs md:text-sm text-black font-bold uppercase tracking-widest text-center">{project.ideation.heroFlowCaption}</p>
               </div>
@@ -1083,7 +1185,7 @@ function ScrollyTelling({ project }: { project: any }) {
                   {project.ideation.wireframes.map((wire: any, idx: number) => (
                     <div key={idx} className="flex flex-col gap-6">
                       <div className="w-full max-w-[280px] mx-auto overflow-hidden rounded-xl flex justify-center items-center bg-white">
-                        <img src={wire.image} alt={wire.caption} className={mediaImg} loading="lazy" decoding="async" />
+                        <InspectImage src={wire.image} alt={wire.caption} className={mediaImg} />
                       </div>
                       <div className="flex flex-col gap-2 text-center">
                         <p className="text-base md:text-lg font-bold uppercase tracking-tight text-black">{wire.caption.includes(':') ? wire.caption.split(':')[0] : wire.caption}</p>
@@ -1141,7 +1243,7 @@ function ScrollyTelling({ project }: { project: any }) {
               )}
               {project.branding.featuresImage && (
                 <div className="border-t border-black pt-16">
-                  <img src={project.branding.featuresImage} alt="Feature" className={`${mediaImg} rounded-xl`} loading="lazy" decoding="async" />
+                  <InspectImage src={project.branding.featuresImage} alt="Feature" className={`${mediaImg} rounded-xl`} />
                 </div>
               )}
             </div>
@@ -1216,7 +1318,7 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               {project.designSystem?.tokens && (
                 <div className="rounded-2xl overflow-hidden bg-white">
-                  <img src={project.designSystem.tokens.atomsImage} alt="Atoms" className="block w-full h-auto" loading="lazy" decoding="async" />
+                  <InspectImage src={project.designSystem.tokens.atomsImage} alt="Atoms" className="block w-full h-auto" />
                 </div>
               )}
             </div>
@@ -1230,11 +1332,11 @@ function ScrollyTelling({ project }: { project: any }) {
                   <p className="text-base md:text-lg text-black leading-relaxed">{project.keyFunctions.description}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
+              <div className="case-feature-grid">
                 {project.keyFunctions.functions.map((func: any, idx: number) => (
-                  <div key={idx} className="group flex flex-col gap-6">
-                    <div className={`w-full aspect-[2/3] rounded-2xl overflow-hidden flex items-center justify-center bg-white ${func.visual === 'chip' ? 'p-6 sm:p-8' : 'p-8'}`}>
-                      {func.visual === 'chip' ? <CentralizedChip /> : <img src={func.image} alt={func.title} className={project.id === 'soc' ? 'block w-full h-full object-cover object-top' : mediaImg} loading="lazy" decoding="async" />}
+                  <div key={idx} className="case-feature">
+                    <div className="case-feature-image">
+                      {func.visual === 'chip' ? <CentralizedChip /> : <InspectImage src={func.image} alt={func.title} className={project.id === 'soc' ? 'block w-full h-full object-cover object-top' : mediaImg} />}
                     </div>
                     <div className="flex flex-col gap-2 text-left">
                       <h4 className="text-xl font-bold uppercase tracking-tight text-black">{func.title}</h4>
@@ -1249,7 +1351,7 @@ function ScrollyTelling({ project }: { project: any }) {
           {project.cisoInterface && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
               <div className="lg:col-span-5 rounded-2xl overflow-hidden">
-                <img src={project.cisoInterface.image} alt="CISO interface" className="block w-full h-auto max-h-[760px] object-contain mx-auto bg-white" loading="lazy" decoding="async" />
+                <InspectImage src={project.cisoInterface.image} alt="CISO interface" className="block w-full h-auto max-h-[760px] object-contain mx-auto bg-white" />
               </div>
               <div className="lg:col-span-7 flex flex-col gap-6">
                 <p className="text-sm uppercase tracking-[0.22em] text-black">{project.cisoInterface.label}</p>
@@ -1277,7 +1379,7 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-7 rounded-2xl bg-white p-4 md:p-6">
-                  <img src={project.conversationalAgent.image} alt="Persistent workspace" className="block w-full h-auto" loading="lazy" decoding="async" />
+                  <InspectImage src={project.conversationalAgent.image} alt="Persistent workspace" className="block w-full h-auto" />
                 </div>
                 <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {project.conversationalAgent.features.map((f: any, idx: number) => (
@@ -1362,7 +1464,7 @@ function ScrollyTelling({ project }: { project: any }) {
                       <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
                     </div>
                     <div className={`w-full rounded-2xl overflow-hidden p-2 md:p-6 bg-white flex justify-center ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
-                      <img src={item.image || "/placeholder-image.png"} alt={item.title} className={mediaImg} loading="lazy" decoding="async" />
+                      <InspectImage src={item.image || "/placeholder-image.png"} alt={item.title} className={mediaImg} />
                     </div>
                   </div>
                 ))}
@@ -1388,9 +1490,9 @@ function ScrollyTelling({ project }: { project: any }) {
                 <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">{project.conversionRate.title}</h3>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.conversionRate.description}</p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <div className="case-metrics">
                 {project.conversionRate.metrics.map((metric: any, idx: number) => (
-                  <div key={idx} className="flex flex-col justify-center items-center gap-2 p-10 bg-black text-white rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] transition-shadow duration-500 hover:shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] text-center">
+                  <div key={idx} className="flex flex-col gap-1 p-6 md:p-8">
                     <span className="text-5xl font-bold text-white mb-2">{metric.value}</span>
                     <span className="text-sm font-bold uppercase tracking-widest text-white">{metric.label}</span>
                   </div>
@@ -1428,7 +1530,7 @@ function ScrollyTelling({ project }: { project: any }) {
                     </div>
                     <div className={`order-1 ${index % 2 === 0 ? 'lg:order-2' : 'lg:order-1'}`}>
                       <div className="rounded-xl overflow-hidden bg-white p-4">
-                        <img src={item.image} alt={item.title} className={mediaImg} loading="lazy" decoding="async" />
+                        <InspectImage src={item.image} alt={item.title} className={mediaImg} />
                       </div>
                     </div>
                   </div>
@@ -1438,9 +1540,9 @@ function ScrollyTelling({ project }: { project: any }) {
           )}
 
           {project.takeaways && (
-            <div className="max-w-4xl mx-auto text-center flex flex-col gap-10">
-              <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">Takeaways</h3>
-              <p className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line max-w-3xl mx-auto font-medium">{project.takeaways}</p>
+            <div className="case-takeaways">
+              <h3 className="text-base font-bold uppercase tracking-widest">Takeaways</h3>
+              <p className="text-lg md:text-xl leading-relaxed whitespace-pre-line">{project.takeaways}</p>
             </div>
           )}
 
@@ -1462,33 +1564,22 @@ function ScrollyTelling({ project }: { project: any }) {
     });
   }
 
-  const { pathname, search } = useLocation();
   if (!sections.length) return null;
-
   return (
     <div className="case-story mx-auto max-w-7xl px-6">
-      <div className="grid items-start gap-y-10 border-t border-black pt-8 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-x-14">
-        <ChapterIndex sections={sections} />
-        <div className="min-w-0">
-          {sections.map(section => (
-            <section key={section.id} id={section.id} tabIndex={-1}
-              aria-labelledby={section.id + "-heading"} className="case-chapter">
-              <header className="mb-8 border-b border-black pb-5 md:mb-12">
-                <h2 id={section.id + "-heading"} className="text-4xl font-bold tracking-tight md:text-5xl">
-                  {section.title}
-                </h2>
-                <p className="mt-3 text-base leading-relaxed">{section.desc}</p>
-              </header>
-              {section.content}
-              <Link to={{ pathname, search, hash: "#case-index" }}
-                onClick={() => document.getElementById("case-index")?.focus()}
-                className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4 xl:hidden">
-                Back to project sections
-              </Link>
-            </section>
-          ))}
-        </div>
-      </div>
+      <ChapterIndex sections={sections} />
+      {sections.map(section => (
+        <section key={section.id} id={section.id} tabIndex={-1}
+          aria-label={section.title} className="case-chapter">
+          {section.desc && (
+            <header className="case-chapter-head">
+              <h2 className="text-4xl font-bold tracking-tight md:text-5xl">{section.title}</h2>
+              <p className="text-base leading-relaxed">{section.desc}</p>
+            </header>
+          )}
+          {section.content}
+        </section>
+      ))}
     </div>
   );
 }
@@ -1528,14 +1619,83 @@ export function ProjectDetail() {
       <Navbar />
 
       <style>{`
-        .case-index, .case-chapter { scroll-margin-block-start: 7rem; }
-        .case-chapter { padding-bottom: clamp(3rem, 6vw, 6rem); }
+        body:has(.case-viewer[open]) { overflow: hidden; }
+        .persona-spread { scroll-margin-top: 10rem; }
+        .persona-intro { display: grid; align-items: end; gap: .75rem 3rem; padding-bottom: 1.5rem; border-bottom: 2px solid; }
+        .persona-intro h3 { font-size: clamp(2rem,4vw,3.75rem); line-height: 1; font-weight: 650; letter-spacing: -.05em; }
+        .persona-intro p, .persona-bio, .persona-row dd { line-height: 1.6; max-width: 62ch; }
+        .persona-pair, .persona-dossier { display: grid; gap: 2rem clamp(2rem,5vw,5rem); margin-block: 1.5rem; }
+        .persona-id { display: flex; align-items: center; gap: 1.25rem; padding-block: .5rem 1.25rem; }
+        .persona-id img { width: clamp(5rem,9vw,8rem); height: clamp(5rem,9vw,8rem); object-fit: contain; }
+        .persona-id h4 { max-width: 22ch; font-weight: 700; font-size: clamp(1.35rem,2.4vw,2.4rem); line-height: 1.08; letter-spacing: -.035em; }
+        .persona-row { border-top: 1px solid rgb(0 0 0 / .25); padding: 1rem 0; display: grid; grid-template-columns: minmax(6rem,.38fr) 1fr; gap: .75rem; align-items: baseline; }
+        .persona-row dt, .persona-conclusion h4 { font-size: .8125rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; }
+        .persona-conclusion { border-block: 1px solid; padding-block: 1.25rem; display: grid; gap: .75rem; align-items: baseline; }
+        .persona-conclusion p { max-width: 60ch; font-size: clamp(1.15rem,2vw,1.6rem); line-height: 1.4; }
+        .persona-priorities { display: grid; gap: 1.25rem; padding-block: .75rem 1.75rem; }
+        .persona-priorities h4 { font-size: 1.25rem; font-weight: 650; }
+        .persona-more { border-top: 1px solid; }
+        .persona-more summary { padding-block: .875rem; font-weight: 600; cursor: pointer; }
+        .persona-more meter { accent-color: black; }
+        .persona-more meter::-webkit-meter-optimum-value { background: black; }
+        @media(min-width: 48rem) {
+          .persona-intro, .persona-dossier { grid-template-columns: 1fr 1.35fr; }
+          .persona-pair, .persona-priorities { grid-template-columns: repeat(2,minmax(0,1fr)); }
+          .persona-conclusion { grid-template-columns: minmax(10rem,1fr) 3fr; }
+          .persona-profile:only-child { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1.35fr; align-items: center; gap: 3rem; }
+          .persona-pair:has(.persona-profile:nth-child(2)) .persona-profile { display: grid; grid-template-rows: subgrid; grid-row: span 5; gap: 0; }
+          .persona-profile dl { display: contents; }
+        }
+        .case-image { position: relative; display: block; width: 100%; cursor: zoom-in; }
+        .case-expand { position: absolute; bottom: .5rem; right: .5rem; border: 1px solid; border-radius: 2rem; background: white; color: black; padding: .25rem .75rem; font-size: .8rem; font-weight: 600; }
+        .case-image:hover .case-expand, .case-image:focus-visible .case-expand { background: black; color: white; }
+        .case-viewer { position: fixed; inset: 0; margin: auto; width: min(94vw,92rem); max-width: 100vw; height: 90dvh; max-height: 100dvh; border: 1px solid; background: white; color: black; padding: 0; }
+        .case-viewer[open] { display: flex; flex-direction: column; }
+        .case-viewer::backdrop { background: rgb(0 0 0 / .78); }
+        .case-viewer-bar { display: flex; align-items: center; gap: .75rem; padding: .5rem 1rem; border-bottom: 1px solid; }
+        .case-viewer-bar span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .case-viewer-bar button { min-height: 44px; padding-inline: .5rem; white-space: nowrap; text-decoration: underline; }
+        .case-viewer-canvas { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+        .case-fit { width: 100%; height: 100%; object-fit: contain; }
+        .case-original { width: auto; height: auto; max-width: none; }
+        .case-chapter-head { display: grid; align-items: end; gap: 1rem; border-block: 1px solid; padding-block: clamp(1.25rem,3vw,2.25rem); margin-bottom: clamp(2rem,4vw,4rem); }
+        .case-chapter-head h2 { font-size: clamp(2.5rem,5vw,4.75rem); line-height: .96; letter-spacing: -.055em; text-wrap: balance; }
+        .case-chapter-head p { margin: 0; max-width: 34ch; }
+        .case-takeaways { display: grid; gap: 1.5rem; border-top: 2px solid; padding-top: 2rem; }
+        .case-metrics { display: grid; gap: 1px; border: 1px solid black; background: white; }
+        .case-metrics > div { background: black; color: white; }
+        @media(min-width: 48rem) {
+          .case-chapter-head { grid-template-columns: minmax(0,1.65fr) minmax(12rem,1fr); }
+          .case-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
+          .case-takeaways { grid-template-columns: 1fr 3fr; }
+        }
+        @media(prefers-reduced-motion: reduce) { html:has(.case-story) { scroll-behavior: auto; } }
+        .case-index { position: sticky; top: 4.75rem; z-index: 20; display: flex; align-items: center; gap: 1rem; min-height: 3.25rem; padding: 0 .25rem; background: white; border-block: 1px solid; }
+        .case-picker { display: flex; align-items: center; min-width: 0; gap: 1.25rem; }
+        .case-picker select { appearance: auto; font: inherit; font-weight: 650; color: black; background: white; height: 44px; max-width: 100%; min-width: 0; cursor: pointer; }
+        .case-nav-label, .case-count { font: .8125rem var(--font-mono,monospace); }
+        .case-count { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .case-next { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; padding-left: 1rem; border-left: 1px solid; }
+        .case-next:hover { text-decoration: underline; }
+        .case-progress { position: absolute; inset: auto 0 -2px; height: 3px; background: currentColor; transform-origin: left; }
+        .case-chapter { scroll-margin-block-start: 9.5rem; padding-top: clamp(2.5rem,5vw,5rem); }
+        .case-feature-grid { display: grid; gap: clamp(2rem,4vw,4rem); }
+        .case-feature { min-width: 0; display: grid; align-content: start; gap: 1rem; }
+        .case-feature-image { display: grid; align-items: center; justify-items: center; min-width: 0; background: white; padding: 1rem; border-block: 1px solid rgb(0 0 0 / .25); }
+        .case-feature-image .case-image > img { height: clamp(13rem,26vw,24rem); max-height: none; object-fit: contain; }
+        .case-insight { display: grid; gap: .75rem; padding-block: 1.5rem; border-top: 1px solid; align-items: baseline; }
+        @media(min-width: 48rem) {
+          .case-insight { grid-template-columns: 7rem minmax(0,1fr) minmax(0,1.3fr); gap: 2rem; }
+          .case-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+          .case-feature:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0,2fr) minmax(0,1fr); align-items: center; gap: clamp(2rem,5vw,5rem); }
+        }
+        @media(max-width: 47.99rem) { .case-nav-label, .case-next { display: none; } }
+        @media(max-height: 32rem) { .case-index { position: relative; top: 0; } }
+        .case-chapter { padding-bottom: clamp(1.5rem, 3vw, 3rem); }
         .case-chapter p.leading-relaxed { max-inline-size: 68ch; }
         .case-chapter .grid > * { min-width: 0; }
         .case-story :focus-visible, .pf-card:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
-        @media (min-width: 80rem) and (min-height: 36rem) {
-          .case-index { position: sticky; top: 7rem; }
-        }
+
         @media (prefers-reduced-motion: reduce) {
           .case-story *, .pf-card *, .st-container * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
@@ -1612,132 +1772,11 @@ export function ProjectDetail() {
           </div>
         </section>
 
-        {(project.video || project.contribution || project.disclosure) && (
-          <section className={`${SECTION_Y} w-full bg-white text-black`}>
-            <div className="max-w-5xl mx-auto px-6 flex flex-col gap-12">
-              {project.video && (/\.gif(\?|$)/i.test(project.video) ? (
-                <img src={project.video} alt={`${project.title} walkthrough`} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white object-contain" />
-              ) : (
-                <video src={project.video} controls playsInline preload="metadata" className="w-full rounded-2xl bg-white" />
-              ))}
-              {project.contribution && (
-                <div className="flex flex-col gap-8">
-                  <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">What I Did</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {project.contribution.map((item: any, idx: number) => (
-                      <div key={idx} className="flex flex-col gap-3 p-8 bg-white rounded-2xl border border-black">
-                        <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
-                        <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {project.disclosure && (
-                <p className="text-sm md:text-base text-black leading-relaxed border-l-2 border-black pl-4">
-                  <span className="font-bold uppercase tracking-widest text-black">Confidentiality. </span>
-                  {project.disclosure}
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================= */}
-        {/* 3. PROBLEM SPACE */}
-        {/* ========================================================= */}
-        {(project.problem || project.problem2 || project.benchmarking) && (
-          <section className={`${SECTION_Y} w-full bg-white`}>
-            <div className="max-w-7xl mx-auto px-6">
-              {project.problem && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                  <div className="lg:col-span-4 flex flex-col justify-center">
-                    <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black mb-6">The Problem</h3>
-                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.problem}</div>
-                  </div>
-                  <div className={`lg:col-span-8 flex items-center justify-center w-full ${project.id === 'soc' ? 'overflow-visible pt-32 pb-4' : 'overflow-hidden rounded-2xl'}`}>
-                    {project.id === 'soc' ? <ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} /> : (
-                      <img src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" className={`${mediaImg} rounded-2xl`} loading="lazy" decoding="async" />
-                    )}
-                  </div>
-                </div>
-              )}
-              {project.problem2 && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-16 md:mt-24">
-                  <div className="lg:col-span-4 flex flex-col justify-center">
-                    <h4 className="text-xl md:text-2xl font-bold uppercase tracking-tight text-black mb-4">One Stakeholder, Not Enough</h4>
-                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.problem2}</div>
-                  </div>
-                  <div className="lg:col-span-8 flex items-center justify-center w-full">
-                    <StakeholderTerminal />
-                  </div>
-                </div>
-              )}
-              {project.benchmarking && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mt-16 md:mt-24 border-t border-black pt-16">
-                  <div className="lg:col-span-4 flex flex-col gap-4">
-                    <h4 className="text-2xl font-bold uppercase text-black">{project.benchmarking.title}</h4>
-                    <p className="text-black leading-relaxed">{project.benchmarking.description}</p>
-                  </div>
-                  <div className="lg:col-span-8 flex flex-col gap-8">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {project.benchmarking.competitors.map((c: any, idx: number) => (
-                        <div key={idx} className="border border-black rounded-2xl p-6 bg-white">
-                          <h5 className="font-bold text-lg uppercase text-black mb-4">{c.name}</h5>
-                          <div className="mb-4">
-                            <span className="font-bold text-xs uppercase text-black mb-1 block">Strengths</span>
-                            <ul className="list-disc pl-4 text-sm text-black space-y-1">
-                              {c.strengths.map((s: string, i: number) => <li key={i}>{s}</li>)}
-                            </ul>
-                          </div>
-                          <div>
-                            <span className="font-bold text-xs uppercase text-black mb-1 block">Weaknesses</span>
-                            <ul className="list-disc pl-4 text-sm text-black space-y-1">
-                              {c.weaknesses.map((w: string, i: number) => <li key={i}>{w}</li>)}
-                            </ul>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    {project.benchmarking.findings && (
-                      <div className="border border-black rounded-2xl p-6 bg-white">
-                        <span className="font-bold text-xs uppercase text-black mb-3 block">Findings</span>
-                        <ul className="list-disc pl-4 text-base text-black space-y-2">
-                          {project.benchmarking.findings.map((f: string, i: number) => <li key={i}>{f}</li>)}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================= */}
-        {/* 2. PROCESS MAP */}
-        {/* ========================================================= */}
-        {project.processMap && (
-          <section className={`${SECTION_Y} w-full bg-white`}>
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="mb-12 md:mb-16 max-w-3xl">
-                <p className="text-sm uppercase tracking-[0.22em] text-black mb-3">Process</p>
-                <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-black mb-4">Design Process Map</h2>
-                <p className="text-base md:text-lg text-black leading-relaxed">A structured overview of the research, definition, and design phases that shaped the project.</p>
-              </div>
-              <ProcessMap phases={project.processMap} />
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================= */}
-        {/* SCROLLY TELLING WRAPPER FOR SECTIONS 4-8 */}
-        {/* ========================================================= */}
-        <ScrollyTelling project={project} />
+        <CaseStudy project={project} />
 
         {/* Next Project Footer */}
         {project.nextProject && (
-          <section className="relative w-full h-[60vh] md:h-[50vh] overflow-hidden group bg-white border-t border-black">
+          <section className="relative w-full min-h-56 py-16 md:py-20 overflow-hidden group bg-white border-t border-black">
             {project.nextProject.image && (
               <img src={project.nextProject.image} alt="Next Project" className="absolute inset-0 w-full h-full object-cover opacity-20" loading="lazy" decoding="async" />
             )}
