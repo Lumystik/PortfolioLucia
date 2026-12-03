@@ -1,9 +1,9 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useParams, useLocation, Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // Shared image style: every content image fits its frame and is centred the same way.
 const mediaImg = "block w-full h-auto min-h-[120px] max-h-[480px] object-contain mx-auto bg-white";
@@ -446,7 +446,7 @@ function ProblemFolder({ tools }: { tools: string[] }) {
     <>
       <style>{problemFolderCss}</style>
       <label className="pf-card">
-        <input type="checkbox" className="pf-toggle" />
+        <input type="checkbox" aria-label="Show tools used by the analyst" className="pf-toggle" />
         <div className="pf-hint">Click to open</div>
         <div className="pf-container">
           <div className="pf-back" />
@@ -630,96 +630,84 @@ function HoverTitle({ text }: { text: string }) {
   );
 }
 
-// Design Process Map: one phase per slide, swipe / arrow / dot navigation
-function ProcessCarousel({ phases }: { phases: any[] }) {
-  const [index, setIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const lastIndex = phases.length - 1;
-  const go = (i: number) => setIndex(Math.max(0, Math.min(lastIndex, i)));
+type Phase = {
+  phase: string;
+  steps?: string[];
+  items?: { title: string; description?: string }[];
+};
 
+function ProcessMap({ phases }: { phases: Phase[] }) {
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex items-center justify-between gap-6">
-        <span className="text-xs uppercase tracking-[0.22em] text-black">
-          {String(index + 1).padStart(2, "0")} / {String(phases.length).padStart(2, "0")}
-        </span>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            disabled={index === 0}
-            aria-label="Previous phase"
-            className="h-12 w-12 rounded-full border border-black flex items-center justify-center text-black transition-all duration-300 hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            disabled={index === lastIndex}
-            aria-label="Next phase"
-            className="h-12 w-12 rounded-full border border-black flex items-center justify-center text-black transition-all duration-300 hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </div>
-
-      <div
-        className="overflow-hidden rounded-[2rem]"
-        onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchStartX.current;
-          if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
-          touchStartX.current = null;
-        }}
-      >
-        <div
-          className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-          style={{ transform: `translateX(-${index * 100}%)` }}
-        >
-          {phases.map((phase: any, phaseIndex: number) => {
-            const processItems = phase.items || phase.steps?.map((step: string) => ({ title: step, description: "" })) || [];
-            return (
-              <div key={phaseIndex} className="w-full shrink-0" aria-hidden={index !== phaseIndex}>
-                <div className="h-full min-h-[420px] rounded-[2rem] bg-white border border-black p-8 md:p-14 flex flex-col gap-10">
-                  <div className="flex items-start justify-between">
-                    <span className="text-6xl md:text-8xl font-bold leading-none text-black">0{phaseIndex + 1}</span>
-                    <span className="text-xs uppercase tracking-[0.18em] text-black mt-2">Phase {phaseIndex + 1} of {phases.length}</span>
-                  </div>
-                  <h3 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-black">{phase.phase}</h3>
-                  <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
-                    {processItems.map((item: any, itemIndex: number) => (
-                      <li key={itemIndex} className="flex flex-col gap-2 border-t border-black pt-4">
-                        <p className="text-sm md:text-base font-bold uppercase tracking-tight text-black">{item.title}</p>
-                        {item.description && <p className="text-sm text-black leading-relaxed">{item.description}</p>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="flex justify-center gap-2">
-        {phases.map((_: any, i: number) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => go(i)}
-            aria-label={`Go to phase ${i + 1}`}
-            className={`h-2 rounded-full bg-black transition-all duration-500 ease-out ${i === index ? "w-10" : "w-2 opacity-25 hover:opacity-60"}`}
-          />
-        ))}
-      </div>
-    </div>
+    <ol className="grid gap-x-10 gap-y-8 md:grid-cols-2 xl:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">
+      {phases.map((phase, index) => (
+        <li key={phase.phase} className="border-t-2 border-black pt-4">
+          <p className="text-sm font-mono">Phase {index + 1} of {phases.length}</p>
+          <h3 className="my-4 text-3xl font-bold tracking-tight">{phase.phase}</h3>
+          <ul className="divide-y divide-black/20">
+            {(phase.items ?? phase.steps?.map(title => ({ title, description: "" })) ?? []).map(item => (
+              <li key={item.title} className="py-3">
+                <p className="font-semibold">{item.title}</p>
+                {item.description && <p className="mt-1 leading-relaxed">{item.description}</p>}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   );
 }
 
-// ScrollyTelling wrapper handling fixed index, moving content, smooth animation
+type Chapter = { id: string; title: string };
+
+function ChapterIndex({ sections }: { sections: Chapter[] }) {
+  const { pathname, search } = useLocation();
+  const ids = sections.map(section => section.id).join(",");
+  const [active, setActive] = useState(sections[0]?.id);
+
+  useEffect(() => {
+    const chapters = ids.split(",").map(id => document.getElementById(id));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const readingLine = Math.max(130, window.innerHeight * 0.3);
+      let current = chapters[0]?.id;
+      for (const chapter of chapters) {
+        if (chapter && chapter.getBoundingClientRect().top <= readingLine) current = chapter.id;
+      }
+      setActive(current ?? "");
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [ids]);
+
+  return (
+    <nav id="case-index" tabIndex={-1} aria-label="Case study sections" className="case-index">
+      <p className="mb-3 text-sm font-bold uppercase tracking-widest">In this project</p>
+      <ul className="grid gap-x-6 sm:grid-cols-2 xl:block">
+        {sections.map(section => (
+          <li key={section.id}>
+            <Link to={{ pathname, search, hash: "#" + section.id }}
+              aria-current={active === section.id ? "location" : undefined}
+              onClick={() => document.getElementById(section.id)?.focus()}
+              className="flex min-h-11 items-center border-t border-black/25 py-2 hover:underline aria-[current=location]:font-bold aria-[current=location]:underline underline-offset-4">
+              {section.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 function ScrollyTelling({ project }: { project: any }) {
   const sections = [];
 
@@ -730,7 +718,7 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Research & Empathy",
       desc: "Target Users, Personas, Insights, Research Objectives",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="flex flex-col gap-12 md:gap-16 w-full">
           {project.audiences && (
             <div className="max-w-5xl mx-auto w-full">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -776,7 +764,7 @@ function ScrollyTelling({ project }: { project: any }) {
                     : ['Cultural visitor', 'Events', 'Ticket booking', 'Mobile use'];
 
                   return (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col bg-white border border-black rounded-[2rem] overflow-hidden">
+                    <div key={idx} className="flex flex-col bg-white border border-black rounded-[2rem] overflow-hidden">
                       <div className="p-5 md:p-6 flex flex-col gap-5 border-b border-black">
                         <div className="w-full aspect-[4/3] bg-white rounded-[1.5rem] overflow-hidden">
                           <img src={persona.image} alt={persona.title} className={mediaImg} loading="lazy" decoding="async" />
@@ -828,7 +816,7 @@ function ScrollyTelling({ project }: { project: any }) {
                           </div>
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   );
                 })}
               </div>
@@ -926,10 +914,10 @@ function ScrollyTelling({ project }: { project: any }) {
           {project.researchInsights && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
               {project.researchInsights.map((insight: any, idx: number) => (
-                <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-3 bg-white border border-black p-8 rounded-xl h-full">
+                <div key={idx} className="flex flex-col gap-3 bg-white border border-black p-8 rounded-xl h-full">
                   <h4 className="text-xl font-bold uppercase tracking-tight text-black">{insight.title}</h4>
                   <p className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{insight.description}</p>
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
@@ -963,11 +951,11 @@ function ScrollyTelling({ project }: { project: any }) {
               {project.userInsightsCards && project.userInsightsCards.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {project.userInsightsCards.map((card: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="bg-white p-8 rounded-[2rem] border border-black flex flex-col gap-4">
+                    <div key={idx} className="bg-white p-8 rounded-[2rem] border border-black flex flex-col gap-4">
                       <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Insight 0{idx + 1}</span>
                       <h4 className="text-xl font-bold uppercase tracking-tight text-black leading-tight">{card.title}</h4>
                       <p className="text-base md:text-lg text-black leading-relaxed">{card.description}</p>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               )}
@@ -979,11 +967,11 @@ function ScrollyTelling({ project }: { project: any }) {
               <h3 className="mb-8 md:mb-10 text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Key Findings</h3>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
                 {project.keyFindings.map((finding: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-2 text-left bg-white border border-black rounded-2xl p-6">
+                  <div key={idx} className="flex flex-col gap-2 text-left bg-white border border-black rounded-2xl p-6">
                     <span className="text-5xl md:text-7xl font-bold text-black">{finding.stat}</span>
                     <h4 className="text-xl font-bold uppercase tracking-tight text-black">{finding.label}</h4>
                     <p className="text-base md:text-lg text-black leading-relaxed">{finding.description}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1000,7 +988,7 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Ideation & Definition",
       desc: "How Might We, Pillars, Ideation, Solution",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="flex flex-col gap-12 md:gap-16 w-full">
           {project.howMightWe && (
             <div className="grid grid-cols-1 gap-6">
               <div className="bg-black text-white rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] transition-shadow duration-500 hover:shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] p-8 md:p-12 min-h-[220px] md:min-h-[280px] flex items-center overflow-hidden relative">
@@ -1009,10 +997,10 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {project.howMightWe.map((question: string, index: number) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="rounded-[2rem] bg-white text-black p-6 md:p-8 min-h-[220px] flex flex-col justify-between border border-black">
+                  <div key={index} className="rounded-[2rem] bg-white text-black p-6 md:p-8 min-h-[220px] flex flex-col justify-between border border-black">
                     <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Question 0{index + 1}</span>
                     <p className="text-xl md:text-2xl leading-relaxed font-medium tracking-[-0.01em]">{question}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1027,9 +1015,9 @@ function ScrollyTelling({ project }: { project: any }) {
           )}
 
           {project.pillars2 && project.pillars2.length > 0 && (
-            <div className="flex flex-col gap-16 md:gap-24">
+            <div className="flex flex-col gap-12 md:gap-16">
               {project.pillars2[0] && (
-                <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="w-full">
+                <div className="w-full">
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                     <div className="lg:col-span-4 flex flex-col gap-4">
                       <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight leading-tight text-black">{project.pillars2[0].title}</h3>
@@ -1039,12 +1027,12 @@ function ScrollyTelling({ project }: { project: any }) {
                       <img src={project.pillars2[0].image} alt={project.pillars2[0].title} className={mediaImg} loading="lazy" decoding="async" />
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
               {project.pillars2.length > 1 && (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
                   {project.pillars2.slice(1).map((pillar: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6 items-start text-left group">
+                    <div key={idx} className="flex flex-col gap-6 items-start text-left group">
                       <div className="w-full aspect-video rounded-2xl overflow-hidden p-4 bg-white">
                         <img src={pillar.image} alt={pillar.title} className={mediaImg} loading="lazy" decoding="async" />
                       </div>
@@ -1052,7 +1040,7 @@ function ScrollyTelling({ project }: { project: any }) {
                         <h4 className="text-xl font-bold uppercase tracking-tight text-black">{pillar.title}</h4>
                         <p className="text-base md:text-lg text-black leading-relaxed">{pillar.description}</p>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               )}
@@ -1062,7 +1050,7 @@ function ScrollyTelling({ project }: { project: any }) {
           {project.pillars && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
               {project.pillars.map((pillar: any, idx: number) => (
-                <motion.div key={idx} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6 items-start text-left group">
+                <div key={idx} className="flex flex-col gap-6 items-start text-left group">
                   <div className="w-full aspect-square rounded-2xl overflow-hidden p-2 bg-white">
                     <img src={pillar.image} alt={pillar.title} className={mediaImg} loading="lazy" decoding="async" />
                   </div>
@@ -1070,7 +1058,7 @@ function ScrollyTelling({ project }: { project: any }) {
                     <h4 className="text-xl font-bold uppercase tracking-tight text-black">{pillar.title}</h4>
                     <p className="text-base md:text-lg text-black leading-relaxed">{pillar.description}</p>
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
@@ -1080,12 +1068,12 @@ function ScrollyTelling({ project }: { project: any }) {
               <div className="flex flex-col gap-8 max-w-4xl text-left">
                 <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">Ideation</h3>
               </div>
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6">
+              <div className="flex flex-col gap-6">
                 <div className="w-full bg-white p-6 md:p-12 rounded-2xl">
                   <img src={project.ideation.heroFlow} alt="Hero Flow" className={mediaImg} loading="lazy" decoding="async" />
                 </div>
                 <p className="text-xs md:text-sm text-black font-bold uppercase tracking-widest text-center">{project.ideation.heroFlowCaption}</p>
-              </motion.div>
+              </div>
               <div className="bg-white border border-black p-8 md:p-16 rounded-[2rem] flex flex-col gap-12">
                 <div className="flex flex-col gap-2 text-left">
                     <h4 className="text-xl font-bold uppercase tracking-tight text-black">Laying the Foundation</h4>
@@ -1093,7 +1081,7 @@ function ScrollyTelling({ project }: { project: any }) {
                 </div>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
                   {project.ideation.wireframes.map((wire: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6">
+                    <div key={idx} className="flex flex-col gap-6">
                       <div className="w-full max-w-[280px] mx-auto overflow-hidden rounded-xl flex justify-center items-center bg-white">
                         <img src={wire.image} alt={wire.caption} className={mediaImg} loading="lazy" decoding="async" />
                       </div>
@@ -1101,7 +1089,7 @@ function ScrollyTelling({ project }: { project: any }) {
                         <p className="text-base md:text-lg font-bold uppercase tracking-tight text-black">{wire.caption.includes(':') ? wire.caption.split(':')[0] : wire.caption}</p>
                         <p className="text-sm md:text-base text-black leading-relaxed">{wire.caption.includes(':') ? wire.caption.split(':')[1] : ""}</p>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -1126,7 +1114,7 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Design & Architecture",
       desc: "Branding, Design System, Key Functions, Interfaces",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="flex flex-col gap-12 md:gap-16 w-full">
           {project.branding && (
             <div className="flex flex-col gap-16 md:gap-20">
               <div>
@@ -1244,7 +1232,7 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
                 {project.keyFunctions.functions.map((func: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="group flex flex-col gap-6">
+                  <div key={idx} className="group flex flex-col gap-6">
                     <div className={`w-full aspect-[2/3] rounded-2xl overflow-hidden flex items-center justify-center bg-white ${func.visual === 'chip' ? 'p-6 sm:p-8' : 'p-8'}`}>
                       {func.visual === 'chip' ? <CentralizedChip /> : <img src={func.image} alt={func.title} className={project.id === 'soc' ? 'block w-full h-full object-cover object-top' : mediaImg} loading="lazy" decoding="async" />}
                     </div>
@@ -1252,7 +1240,7 @@ function ScrollyTelling({ project }: { project: any }) {
                       <h4 className="text-xl font-bold uppercase tracking-tight text-black">{func.title}</h4>
                       <p className="text-base md:text-lg text-black leading-relaxed">{func.description}</p>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1260,9 +1248,9 @@ function ScrollyTelling({ project }: { project: any }) {
 
           {project.cisoInterface && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="lg:col-span-5 rounded-2xl overflow-hidden">
+              <div className="lg:col-span-5 rounded-2xl overflow-hidden">
                 <img src={project.cisoInterface.image} alt="CISO interface" className="block w-full h-auto max-h-[760px] object-contain mx-auto bg-white" loading="lazy" decoding="async" />
-              </motion.div>
+              </div>
               <div className="lg:col-span-7 flex flex-col gap-6">
                 <p className="text-sm uppercase tracking-[0.22em] text-black">{project.cisoInterface.label}</p>
                 <h2 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-black">{project.cisoInterface.title}</h2>
@@ -1293,11 +1281,11 @@ function ScrollyTelling({ project }: { project: any }) {
                 </div>
                 <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {project.conversationalAgent.features.map((f: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="rounded-2xl bg-white border border-black p-6 flex flex-col gap-2">
+                    <div key={idx} className="rounded-2xl bg-white border border-black p-6 flex flex-col gap-2">
                       <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">0{idx + 1}</span>
                       <h4 className="text-lg font-bold uppercase tracking-tight text-black">{f.title}</h4>
                       <p className="text-sm md:text-base text-black leading-relaxed">{f.description}</p>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -1315,7 +1303,7 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Prototyping & Testing",
       desc: "Prototypes, Testing Objectives, Usability Results",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="flex flex-col gap-12 md:gap-16 w-full">
           {project.testing && (
             <div className="flex flex-col gap-4">
               <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">{project.testing.title}</h3>
@@ -1328,10 +1316,10 @@ function ScrollyTelling({ project }: { project: any }) {
               <h3 className="mb-12 text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Testing Objectives</h3>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {project.testingObjectives.map((obj: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 p-8 bg-white rounded-2xl border border-black">
+                  <div key={idx} className="flex flex-col gap-4 p-8 bg-white rounded-2xl border border-black">
                     <h4 className="text-xl font-bold uppercase tracking-tight text-black">{obj.title}</h4>
                     <p className="text-base md:text-lg text-black leading-relaxed">{obj.description}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1345,9 +1333,9 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="lg:col-span-7 grid grid-cols-1 gap-8">
                 {project.userTesting.images.map((img: string, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="w-full rounded-2xl overflow-hidden bg-white p-2 md:p-3">
+                  <div key={idx} className="w-full rounded-2xl overflow-hidden bg-white p-2 md:p-3">
                     <img src={img} alt={`User Testing ${idx + 1}`} className={mediaImg} loading="lazy" decoding="async" />
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1368,7 +1356,7 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="flex flex-col gap-16 md:gap-32">
                 {project.iterations.items.map((item: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                  <div key={idx} className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
                     <div className={`flex flex-col gap-4 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
                       <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
                       <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
@@ -1376,7 +1364,7 @@ function ScrollyTelling({ project }: { project: any }) {
                     <div className={`w-full rounded-2xl overflow-hidden p-2 md:p-6 bg-white flex justify-center ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
                       <img src={item.image || "/placeholder-image.png"} alt={item.title} className={mediaImg} loading="lazy" decoding="async" />
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1393,7 +1381,7 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Outcomes & Delivery",
       desc: "Final Prototype, Conversion Rate, Nice to Haves, Takeaways",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="flex flex-col gap-12 md:gap-16 w-full">
           {project.conversionRate && (
             <div>
               <div className="flex flex-col gap-4 mb-10 max-w-3xl">
@@ -1402,10 +1390,10 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {project.conversionRate.metrics.map((metric: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col justify-center items-center gap-2 p-10 bg-black text-white rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] transition-shadow duration-500 hover:shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] text-center">
+                  <div key={idx} className="flex flex-col justify-center items-center gap-2 p-10 bg-black text-white rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] transition-shadow duration-500 hover:shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] text-center">
                     <span className="text-5xl font-bold text-white mb-2">{metric.value}</span>
                     <span className="text-sm font-bold uppercase tracking-widest text-white">{metric.label}</span>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1419,10 +1407,10 @@ function ScrollyTelling({ project }: { project: any }) {
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {project.niceToHaves.items.map((item: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-3 p-8 bg-white rounded-2xl border border-black">
+                  <div key={idx} className="flex flex-col gap-3 p-8 bg-white rounded-2xl border border-black">
                     <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
                     <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1433,7 +1421,7 @@ function ScrollyTelling({ project }: { project: any }) {
               <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-center mb-16 text-black">Key Responsibilities & Focus Areas</h3>
               <div className="flex flex-col gap-24">
                 {project.responsibilities.map((item: any, index: number) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.3 }} className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                  <div key={index} className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                     <div className={`order-2 ${index % 2 === 0 ? 'lg:order-1' : 'lg:order-2'}`}>
                       <h4 className="text-xl font-bold uppercase tracking-tight text-black mb-4">{item.title}</h4>
                       <p className="text-base md:text-lg text-black leading-relaxed">{item.desc}</p>
@@ -1443,7 +1431,7 @@ function ScrollyTelling({ project }: { project: any }) {
                         <img src={item.image} alt={item.title} className={mediaImg} loading="lazy" decoding="async" />
                       </div>
                     </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -1474,111 +1462,32 @@ function ScrollyTelling({ project }: { project: any }) {
     });
   }
 
-  const [activeSection, setActiveSection] = useState(sections[0]?.id || "");
-  // The bar belongs to this section only: it hides once the section has scrolled past the viewport bottom
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const [barVisible, setBarVisible] = useState(true);
-  const barRef = useRef<HTMLDivElement>(null);
-
-  // A string key, so the listener only re-attaches when the section list really changes
-  const sectionIdsKey = sections.map(s => s.id).join(",");
-
-  useEffect(() => {
-    const ids = sectionIdsKey ? sectionIdsKey.split(",") : [];
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      // The section whose top has crossed the middle of the viewport is the one being read
-      const readingLine = window.innerHeight * 0.5;
-      let current = ids[0] ?? "";
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= readingLine) current = id;
-      }
-      setActiveSection(current);
-      const wrapper = wrapperRef.current;
-      if (wrapper) setBarVisible(wrapper.getBoundingClientRect().bottom > window.innerHeight);
-    };
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [sectionIdsKey]);
-
+  const { pathname, search } = useLocation();
   if (!sections.length) return null;
 
   return (
-    <div ref={wrapperRef} className="relative w-full bg-white border-t border-black">
-      {/* Sticky UI Overlay */}
-      <div className={`sticky top-0 h-[100dvh] -mb-[100dvh] w-full pointer-events-none flex flex-col justify-end z-50 transition-opacity duration-200 ${barVisible ? "opacity-100" : "opacity-0"}`}>
-        <div ref={barRef} className="w-full bg-white border-t border-black py-8 px-6 pointer-events-auto">
-          <div className="max-w-7xl mx-auto flex justify-between items-end">
-            {/* Index */}
-            <div className="flex flex-col gap-2 w-1/2">
-              {sections.map(s => (
-                <a
-                  key={s.id}
-                  href={`#${s.id}`}
-                  aria-current={activeSection === s.id ? "true" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const el = document.getElementById(s.id);
-                    if (!el) return;
-                    // Centre the section in the space above the fixed bar
-                    const barH = barRef.current?.offsetHeight ?? 0;
-                    const sectionMid = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2;
-                    window.scrollTo({ top: Math.max(0, sectionMid - (window.innerHeight - barH) / 2), behavior: "smooth" });
-                  }}
-                  className={`text-[25px] md:text-[40px] leading-none transition-colors duration-200 ease-out ${
-                    activeSection === s.id ? "text-black font-semibold" : "text-neutral-600 font-medium hover:text-black"
-                  }`}
-                >
-                  {s.title}
-                </a>
-              ))}
-            </div>
-            {/* Description */}
-            <div className="w-1/2 relative h-[100px] md:h-[120px] flex items-end justify-end">
-              {sections.map(s => (
-                <div
-                  key={s.id}
-                  aria-hidden={activeSection !== s.id}
-                  className={`absolute bottom-0 right-0 w-full md:w-[400px] text-right transition-all duration-200 ease-out ${
-                    activeSection === s.id ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-                  }`}
-                >
-                  <span className="text-[18px] md:text-[25px] lg:text-[30px] leading-tight text-black font-medium block">
-                    {s.desc}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+    <div className="case-story mx-auto max-w-7xl px-6">
+      <div className="grid items-start gap-y-10 border-t border-black pt-8 xl:grid-cols-[12rem_minmax(0,1fr)] xl:gap-x-14">
+        <ChapterIndex sections={sections} />
+        <div className="min-w-0">
+          {sections.map(section => (
+            <section key={section.id} id={section.id} tabIndex={-1}
+              aria-labelledby={section.id + "-heading"} className="case-chapter">
+              <header className="mb-8 border-b border-black pb-5 md:mb-12">
+                <h2 id={section.id + "-heading"} className="text-4xl font-bold tracking-tight md:text-5xl">
+                  {section.title}
+                </h2>
+                <p className="mt-3 text-base leading-relaxed">{section.desc}</p>
+              </header>
+              {section.content}
+              <Link to={{ pathname, search, hash: "#case-index" }}
+                onClick={() => document.getElementById("case-index")?.focus()}
+                className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4 xl:hidden">
+                Back to project sections
+              </Link>
+            </section>
+          ))}
         </div>
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 bg-white">
-        {sections.map(s => (
-          <div id={s.id} key={s.id} className={SECTION_Y}>
-            <div className="max-w-7xl mx-auto px-6 flex flex-col gap-24">
-              <div className="w-full h-px opacity-0" />
-              {s.content}
-            </div>
-          </div>
-        ))}
-        {/* Clearance so the last section can scroll clear of the fixed bar */}
-        <div aria-hidden="true" className="h-[40vh]" />
       </div>
     </div>
   );
@@ -1588,9 +1497,16 @@ export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const project = id ? projectsData[id] : null;
 
+  const { hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [id]);
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [id, hash]);
 
   if (!project) {
     return (
@@ -1611,7 +1527,19 @@ export function ProjectDetail() {
     <div className="bg-white text-black min-h-screen font-sans">
       <Navbar />
 
-      {/* overflow-x-clip (not overflow-hidden) keeps the sticky index/description bar fixed while scrolling */}
+      <style>{`
+        .case-index, .case-chapter { scroll-margin-block-start: 7rem; }
+        .case-chapter { padding-bottom: clamp(3rem, 6vw, 6rem); }
+        .case-chapter p.leading-relaxed { max-inline-size: 68ch; }
+        .case-chapter .grid > * { min-width: 0; }
+        .case-story :focus-visible, .pf-card:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
+        @media (min-width: 80rem) and (min-height: 36rem) {
+          .case-index { position: sticky; top: 7rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .case-story *, .pf-card *, .st-container * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+      `}</style>
       <main className="w-full overflow-x-clip bg-white">
 
         {/* ========================================================= */}
@@ -1797,7 +1725,7 @@ export function ProjectDetail() {
                 <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-black mb-4">Design Process Map</h2>
                 <p className="text-base md:text-lg text-black leading-relaxed">A structured overview of the research, definition, and design phases that shaped the project.</p>
               </div>
-              <ProcessCarousel phases={project.processMap} />
+              <ProcessMap phases={project.processMap} />
             </div>
           </section>
         )}
