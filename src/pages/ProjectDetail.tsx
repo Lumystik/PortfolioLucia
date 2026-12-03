@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Maximize2 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { useEffect, useRef, useState } from 'react';
@@ -629,7 +629,80 @@ function HoverTitle({ text }: { text: string }) {
   );
 }
 
-function InspectImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+function AnalystExample() {
+  const [saved, setSaved] = useState("");
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState(false);
+  return (
+    <div className="console-stage">
+      <p className="console-path">Analyst console / Queue / Case 014</p>
+      <h4>Case assessment</h4>
+      <div className="console-panes">
+        <section className="n-blocco">
+          <h5>Agent assessment</h5><p className="console-amber">Suspicious</p>
+          <p>An unusual sign-in is awaiting human review.</p>
+          <p className="console-note">Case context · The account owner confirmed this was a scheduled session.</p>
+        </section>
+        <section className="n-blocco c-verdetto-analista">
+          <h5>Analyst verdict</h5>
+          {editing ? <form onSubmit={e => { e.preventDefault(); if (draft) { setSaved(draft); setEditing(false); } }}>
+            <fieldset><legend>Your verdict</legend>
+              {["True positive", "Benign positive", "False positive"].map(label =>
+                <label key={label} className="console-radio"><input type="radio" name="soc-verdict" checked={draft === label} onChange={() => setDraft(label)} />{label}</label>)}
+            </fieldset>
+            <div className="console-actions"><button disabled={!draft}>Save</button><button type="button" onClick={() => setEditing(false)}>Cancel</button></div>
+          </form> : <>
+            <p role="status">{saved || "Not set yet."}{saved && " · Set by you"}</p>
+            <button type="button" onClick={() => { setDraft(saved); setEditing(true); }}>{saved ? "Change verdict" : "Set verdict"}</button>
+          </>}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function CisoExample() {
+  const [view, setView] = useState<"summary" | "cost" | "report">("summary");
+  return (
+    <div className="console-stage">
+      <p className="console-path">CISO view / {view === "report" ? "Reports" : "Activity summary"}</p>
+      <h4>{view === "summary" ? "While you were away" : view === "cost" ? "What the operations cost" : "Operations report"}</h4>
+      <section className="n-blocco pv-rientro">
+        {view === "summary" ? <>
+          <div className="pv-rientro-numeri">{[["8", "executed"], ["2", "waiting for you"], ["40 min", "analyst time saved"], ["€40", "saved"]].map(([value,label]) =>
+            <div key={label}><b>{value}</b><p>{label}</p></div>)}</div>
+          <p className="console-amber">2 actions are waiting for an analyst.</p>
+          <button type="button" onClick={() => setView("cost")}>Cost breakdown</button>
+        </> : <>
+          <p role="status">{view === "report" ? "Report created · " : ""}€40 saved, out of €60 of analyst work.</p>
+          <div aria-hidden="true" className="console-distribution" />
+          <dl>{[["Saved, done by the agents","€40"],["Waiting for you","€15"],["Left to a person","€5"]].map(([label,value]) =>
+            <div key={label} className="console-line"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <div className="console-actions">{view === "cost" && <button type="button" onClick={() => setView("report")}>Create report</button>}
+            <button type="button" onClick={() => setView("summary")}>Back to summary</button></div>
+        </>}
+      </section>
+    </div>
+  );
+}
+
+function SocExamples() {
+  const [role, setRole] = useState<"analyst" | "ciso">("analyst");
+  return (
+    <section id="soc-prototypes" tabIndex={-1} aria-labelledby="console-examples-title" style={{scrollMarginTop:"10rem"}}>
+      <h3 id="console-examples-title">Interactive console prototypes</h3>
+      <p className="mt-2 mb-5">Explore an analyst’s case review or a CISO’s operations report. Both use illustrative data.</p>
+      <div className="console-switch" role="group" aria-label="Choose a prototype">
+        <button type="button" aria-pressed={role === "analyst"} onClick={() => setRole("analyst")}>Analyst console</button>
+        <button type="button" aria-pressed={role === "ciso"} onClick={() => setRole("ciso")}>CISO view</button>
+      </div>
+      <div hidden={role !== "analyst"}><AnalystExample /></div>
+      <div hidden={role !== "ciso"}><CisoExample /></div>
+    </section>
+  );
+}
+
+function InspectImage({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, setZoom] = useState(false);
   return (
@@ -637,7 +710,7 @@ function InspectImage({ src, alt, className }: { src: string; alt: string; class
       <button type="button" className="case-image" aria-label={`Enlarge ${alt}`}
         onClick={() => dialog.current?.showModal()}>
         <img src={src} alt={alt} className={className} loading="lazy" decoding="async" />
-        <span aria-hidden="true" className="case-expand">Enlarge</span>
+        <span aria-hidden="true" className="case-expand"><Maximize2 size={18} strokeWidth={1.75} /></span>
       </button>
       <dialog ref={dialog} aria-label={alt} className="case-viewer" onClose={() => setZoom(false)}>
         <div className="case-viewer-bar">
@@ -669,7 +742,7 @@ function PersonaProfiles({ users }: { users: { description: string; personas: Pr
           return (
             <article key={person.title} className="persona-profile">
               <header className="persona-id">
-                <img src={person.image} alt="" loading="lazy" decoding="async" />
+                <InspectImage src={person.image} alt={person.title} />
                 <h4>{person.title}</h4>
               </header>
               {structured ? (
@@ -708,7 +781,7 @@ function DetailedPersona({ person }: { person: DetailedProfile }) {
       <div className="persona-dossier">
         <div>
           <div className="persona-id">
-            <img src={person.image} alt="" loading="lazy" decoding="async" />
+            <InspectImage src={person.image} alt={person.name} />
             <div><h4>{person.name}</h4><p>{person.archetype}</p></div>
           </div>
           <p className="my-4 font-medium">{person.role} · {person.age}</p>
@@ -834,7 +907,7 @@ function CaseStudy({ project }: { project: any }) {
           <div className="w-full bg-white text-black">
             <div className="max-w-5xl mx-auto flex flex-col gap-12">
               {project.video && (/\.gif(\?|$)/i.test(project.video) ? (
-                <img src={project.video} alt={`${project.title} walkthrough`} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white object-contain" />
+                <InspectImage src={project.video} alt={`${project.title} walkthrough`} className="w-full rounded-2xl bg-white object-contain" />
               ) : (
                 <video src={project.video} controls playsInline preload="metadata" className="w-full rounded-2xl bg-white" />
               ))}
@@ -879,7 +952,7 @@ function CaseStudy({ project }: { project: any }) {
                   </div>
                   <div className={`lg:col-span-8 flex items-center justify-center w-full ${project.id === 'soc' ? 'overflow-visible pt-32 pb-4' : 'overflow-hidden rounded-2xl'}`}>
                     {project.id === 'soc' ? <ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} /> : (
-                      <img src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" className={`${mediaImg} rounded-2xl`} loading="lazy" decoding="async" />
+                      <InspectImage src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" className={`${mediaImg} rounded-2xl`} />
                     )}
                   </div>
                 </div>
@@ -1036,7 +1109,7 @@ function CaseStudy({ project }: { project: any }) {
                     <div className="flex flex-col gap-4">
                       <h4 className="text-xl font-bold uppercase tracking-tight text-left text-black">User Perceived Benefits</h4>
                       <div className="w-full rounded-[2rem] overflow-hidden bg-white p-4 flex items-center justify-center">
-                        <img src={project.userInsights.benefitsImage} alt="User Benefits" className={mediaImg} loading="lazy" decoding="async" />
+                        <InspectImage src={project.userInsights.benefitsImage} alt="User Benefits" className={mediaImg} />
                       </div>
                     </div>
                   )}
@@ -1044,7 +1117,7 @@ function CaseStudy({ project }: { project: any }) {
                     <div className="flex flex-col gap-4">
                       <h4 className="text-xl font-bold uppercase tracking-tight text-left text-black">User Priorities</h4>
                       <div className="w-full rounded-[2rem] overflow-hidden bg-white p-4 flex items-center justify-center">
-                        <img src={project.userInsights.insightsImage} alt="User Insights" className={mediaImg} loading="lazy" decoding="async" />
+                        <InspectImage src={project.userInsights.insightsImage} alt="User Insights" className={mediaImg} />
                       </div>
                     </div>
                   )}
@@ -1126,7 +1199,7 @@ function CaseStudy({ project }: { project: any }) {
                       <p className="text-base md:text-lg text-black leading-relaxed">{project.pillars2[0].description}</p>
                     </div>
                     <div className="lg:col-span-8 rounded-2xl overflow-hidden p-4 bg-white">
-                      <img src={project.pillars2[0].image} alt={project.pillars2[0].title} className={mediaImg} loading="lazy" decoding="async" />
+                      <InspectImage src={project.pillars2[0].image} alt={project.pillars2[0].title} className={mediaImg} />
                     </div>
                   </div>
                 </div>
@@ -1136,7 +1209,7 @@ function CaseStudy({ project }: { project: any }) {
                   {project.pillars2.slice(1).map((pillar: any, idx: number) => (
                     <div key={idx} className="flex flex-col gap-6 items-start text-left group">
                       <div className="w-full aspect-video rounded-2xl overflow-hidden p-4 bg-white">
-                        <img src={pillar.image} alt={pillar.title} className={mediaImg} loading="lazy" decoding="async" />
+                        <InspectImage src={pillar.image} alt={pillar.title} className={mediaImg} />
                       </div>
                       <div className="flex flex-col gap-2">
                         <h4 className="text-xl font-bold uppercase tracking-tight text-black">{pillar.title}</h4>
@@ -1154,7 +1227,7 @@ function CaseStudy({ project }: { project: any }) {
               {project.pillars.map((pillar: any, idx: number) => (
                 <div key={idx} className="flex flex-col gap-6 items-start text-left group">
                   <div className="w-full aspect-square rounded-2xl overflow-hidden p-2 bg-white">
-                    <img src={pillar.image} alt={pillar.title} className={mediaImg} loading="lazy" decoding="async" />
+                    <InspectImage src={pillar.image} alt={pillar.title} className={mediaImg} />
                   </div>
                   <div className="flex flex-col gap-2">
                     <h4 className="text-xl font-bold uppercase tracking-tight text-black">{pillar.title}</h4>
@@ -1237,7 +1310,7 @@ function CaseStudy({ project }: { project: any }) {
                     <p className="text-base md:text-lg text-black leading-relaxed">{project.branding.logoDescription}</p>
                   </div>
                   <div className="flex justify-center items-center p-4 rounded-xl bg-white">
-                    <img src={project.branding.logoImage} alt="Logo" className={mediaImg} loading="lazy" decoding="async" />
+                    <InspectImage src={project.branding.logoImage} alt="Logo" className={mediaImg} />
                   </div>
                 </div>
               )}
@@ -1299,7 +1372,7 @@ function CaseStudy({ project }: { project: any }) {
                       <div><p className="text-base md:text-lg text-black leading-relaxed">{project.branding2.logo.description}</p></div>
                       <div className="flex justify-center md:justify-end">
                         <div className="rounded-2xl bg-white p-6">
-                          <img src={project.branding2.logo.image} alt="Films Foundation Logo" className={mediaImg} loading="lazy" decoding="async" />
+                          <InspectImage src={project.branding2.logo.image} alt="Films Foundation Logo" className={mediaImg} />
                         </div>
                       </div>
                     </div>
@@ -1413,6 +1486,8 @@ function CaseStudy({ project }: { project: any }) {
             </div>
           )}
 
+          {project.id === "soc" && <SocExamples />}
+
           {project.testingObjectives && (
             <div>
               <h3 className="mb-12 text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Testing Objectives</h3>
@@ -1436,7 +1511,7 @@ function CaseStudy({ project }: { project: any }) {
               <div className="lg:col-span-7 grid grid-cols-1 gap-8">
                 {project.userTesting.images.map((img: string, idx: number) => (
                   <div key={idx} className="w-full rounded-2xl overflow-hidden bg-white p-2 md:p-3">
-                    <img src={img} alt={`User Testing ${idx + 1}`} className={mediaImg} loading="lazy" decoding="async" />
+                    <InspectImage src={img} alt={`User Testing ${idx + 1}`} className={mediaImg} />
                   </div>
                 ))}
               </div>
@@ -1554,7 +1629,7 @@ function CaseStudy({ project }: { project: any }) {
               </div>
               {project.bannerImage && (
                 <div className="w-full rounded-2xl overflow-hidden bg-white">
-                  <img src={project.bannerImage} alt="Final Prototype Showcase" className={mediaImg} loading="lazy" decoding="async" />
+                  <InspectImage src={project.bannerImage} alt="Final Prototype Showcase" className={mediaImg} />
                 </div>
               )}
             </div>
@@ -1566,7 +1641,7 @@ function CaseStudy({ project }: { project: any }) {
 
   if (!sections.length) return null;
   return (
-    <div className="case-story mx-auto max-w-7xl px-6">
+    <div className="case-type case-story mx-auto max-w-7xl px-6">
       <ChapterIndex sections={sections} />
       {sections.map(section => (
         <section key={section.id} id={section.id} tabIndex={-1}
@@ -1626,7 +1701,8 @@ export function ProjectDetail() {
         .persona-intro p, .persona-bio, .persona-row dd { line-height: 1.6; max-width: 62ch; }
         .persona-pair, .persona-dossier { display: grid; gap: 2rem clamp(2rem,5vw,5rem); margin-block: 1.5rem; }
         .persona-id { display: flex; align-items: center; gap: 1.25rem; padding-block: .5rem 1.25rem; }
-        .persona-id img { width: clamp(5rem,9vw,8rem); height: clamp(5rem,9vw,8rem); object-fit: contain; }
+        .persona-id .case-image { flex-shrink: 0; width: clamp(5rem,9vw,8rem); height: clamp(5rem,9vw,8rem); }
+        .persona-id .case-image > img { width: 100%; height: 100%; object-fit: contain; }
         .persona-id h4 { max-width: 22ch; font-weight: 700; font-size: clamp(1.35rem,2.4vw,2.4rem); line-height: 1.08; letter-spacing: -.035em; }
         .persona-row { border-top: 1px solid rgb(0 0 0 / .25); padding: 1rem 0; display: grid; grid-template-columns: minmax(6rem,.38fr) 1fr; gap: .75rem; align-items: baseline; }
         .persona-row dt, .persona-conclusion h4 { font-size: .8125rem; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; }
@@ -1647,7 +1723,7 @@ export function ProjectDetail() {
           .persona-profile dl { display: contents; }
         }
         .case-image { position: relative; display: block; width: 100%; cursor: zoom-in; }
-        .case-expand { position: absolute; bottom: .5rem; right: .5rem; border: 1px solid; border-radius: 2rem; background: white; color: black; padding: .25rem .75rem; font-size: .8rem; font-weight: 600; }
+        .case-expand { position: absolute; bottom: .5rem; right: .5rem; border: 1px solid; border-radius: 50%; background: white; color: black; width: 2rem; height: 2rem; display: grid; place-items: center; pointer-events: none; }
         .case-image:hover .case-expand, .case-image:focus-visible .case-expand { background: black; color: white; }
         .case-viewer { position: fixed; inset: 0; margin: auto; width: min(94vw,92rem); max-width: 100vw; height: 90dvh; max-height: 100dvh; border: 1px solid; background: white; color: black; padding: 0; }
         .case-viewer[open] { display: flex; flex-direction: column; }
@@ -1699,6 +1775,47 @@ export function ProjectDetail() {
         @media (prefers-reduced-motion: reduce) {
           .case-story *, .pf-card *, .st-container * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
+        .console-switch, .console-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+        .console-switch { margin-bottom: .75rem; }
+        .console-switch button, .console-stage button { min-height: 44px; padding: .45rem .95rem; border: 1px solid currentColor; border-radius: .4rem; cursor: pointer; }
+        .console-switch button[aria-pressed=true] { background: black; color: white; }
+        .console-stage { background: #101015; color: #e9ebf3; padding: clamp(1rem,3vw,2.25rem); border-radius: .75rem; }
+        .console-path { color: #b69dff; margin-bottom: .75rem; }
+        .console-stage h4 { margin-bottom: 1.25rem; }
+        .console-panes { display: grid; gap: 1rem; }
+        .console-stage .n-blocco { display: grid; align-content: start; gap: .875rem; padding: 1rem; background: #15141b; border: 1px solid #494752; border-radius: .5rem; min-width: 0; }
+        .console-stage button { width: fit-content; color: #e9ebf3; }
+        .console-stage button:hover:enabled { background: #34303d; }
+        .console-stage button:disabled { opacity: .45; cursor: default; }
+        .console-stage .console-note { padding-top: .75rem; border-top: 1px solid #494752; color: #c4c6cf; }
+        .console-amber { color: #f2c46b; }
+        .console-radio { display: flex; gap: .6rem; align-items: center; min-height: 44px; cursor: pointer; }
+        .console-stage fieldset { margin-bottom: .75rem; }
+        .pv-rientro-numeri { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+        .console-line { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid #494752; }
+        .console-distribution { height: .6rem; background: linear-gradient(to right,#4ff5dc 0 66.667%,#f2c46b 66.667% 91.667%,#b69dff 91.667%); }
+        @media(min-width: 48rem) {
+          .console-panes { grid-template-columns: repeat(2,minmax(0,1fr)); }
+          .pv-rientro-numeri { grid-template-columns: repeat(4,minmax(0,1fr)); }
+        }
+        /* Three reading roles. Nested copy inherits its parent’s role. */
+        .case-type {
+          --case-heading: clamp(2rem, 3.5vw, 3rem);
+          --case-subheading: 1.25rem;
+          --case-body: 1rem;
+          font: 400 var(--case-body)/1.55 var(--font-sans, "Geist", sans-serif);
+        }
+        main .case-type :is(div, section, article, aside, header, nav, ul, ol, li, dl, dt, dd, p, a, span, label, button, select, option, summary, h2, h3, h4, h5) {
+          font: inherit; letter-spacing: inherit; text-transform: none;
+        }
+        main .case-type :is(h3, h4, h5, dt, summary, .case-metrics > div > span:first-child) {
+          font-size: var(--case-subheading); font-weight: 650; line-height: 1.25; letter-spacing: -.015em;
+        }
+        main .case-type :is(h2, #problem h3, #contribution h3),
+        main .case-following a {
+          font-size: var(--case-heading); font-weight: 700; line-height: 1.08; letter-spacing: -.04em;
+        }
+        main .case-type select { max-width: 100%; }
       `}</style>
       <main className="w-full overflow-x-clip bg-white">
 
@@ -1776,7 +1893,7 @@ export function ProjectDetail() {
 
         {/* Next Project Footer */}
         {project.nextProject && (
-          <section className="relative w-full min-h-56 py-16 md:py-20 overflow-hidden group bg-white border-t border-black">
+          <section className="case-type case-following relative w-full min-h-56 py-16 md:py-20 overflow-hidden group bg-white border-t border-black">
             {project.nextProject.image && (
               <img src={project.nextProject.image} alt="Next Project" className="absolute inset-0 w-full h-full object-cover opacity-20" loading="lazy" decoding="async" />
             )}
