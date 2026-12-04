@@ -686,19 +686,72 @@ function CisoExample() {
   );
 }
 
-function SocExamples() {
+type SocFeature = { title: string; description: string };
+
+function FeatureList({ items }: { items: SocFeature[] }) {
+  return <dl className="soc-facts">{items.map(item => (
+    <div key={item.title}><dt>{item.title}</dt><dd>{item.description}</dd></div>
+  ))}</dl>;
+}
+
+const socChapters = [
+  { id: "problem", title: "Challenge & contribution" },
+  { id: "process", title: "Research & design decisions" },
+  { id: "design", title: "Console prototypes" },
+  { id: "outcomes", title: "Takeaways" },
+];
+
+function SocStudy({ project }: { project: typeof projectsData.soc }) {
   const [role, setRole] = useState<"analyst" | "ciso">("analyst");
   return (
-    <section id="soc-prototypes" tabIndex={-1} aria-labelledby="console-examples-title" style={{scrollMarginTop:"10rem"}}>
-      <h3 id="console-examples-title">Interactive console prototypes</h3>
-      <p className="mt-2 mb-5">Explore an analyst’s case review or a CISO’s operations report. Both use illustrative data.</p>
-      <div className="console-switch" role="group" aria-label="Choose a prototype">
-        <button type="button" aria-pressed={role === "analyst"} onClick={() => setRole("analyst")}>Analyst console</button>
-        <button type="button" aria-pressed={role === "ciso"} onClick={() => setRole("ciso")}>CISO view</button>
-      </div>
-      <div hidden={role !== "analyst"}><AnalystExample /></div>
-      <div hidden={role !== "ciso"}><CisoExample /></div>
-    </section>
+    <div className="case-type case-story soc-study mx-auto max-w-7xl px-6">
+      <ChapterIndex sections={socChapters} />
+      <section id="problem" tabIndex={-1} className="case-chapter">
+        <h2>{socChapters[0].title}</h2>
+        <div className="soc-row"><h3>The problem</h3><div><p>{project.problem}</p><p>{project.problem2}</p></div></div>
+        <div className="soc-row" id="contribution"><h3>What I did</h3><FeatureList items={project.contribution} /></div>
+        <p className="soc-note">{project.disclosure}</p>
+      </section>
+      <section id="process" tabIndex={-1} className="case-chapter">
+        <h2>{socChapters[1].title}</h2>
+        <div className="soc-row" id="research"><h3>Who the console serves</h3><FeatureList items={project.audiences} /></div>
+        <div className="soc-block"><ProcessMap phases={project.processMap} /></div>
+        <div className="soc-row" id="testing"><h3>{project.testing.title}</h3><p>{project.testing.description}</p></div>
+        <details className="soc-detail" id="ideation"><summary>Design questions</summary>
+          <ul>{project.howMightWe.map((q: string) => <li key={q}>How might we {q}</li>)}</ul>
+        </details>
+      </section>
+      <section id="design" tabIndex={-1} className="case-chapter">
+        <h2>{socChapters[2].title}</h2>
+        <div className="soc-row"><h3>The shared workspace</h3><p>{project.solution}</p></div>
+        <details className="soc-detail"><summary>Shared components and functions</summary>
+          <p>{project.keyFunctions.description}</p><FeatureList items={project.keyFunctions.functions} />
+        </details>
+        <div id="soc-prototypes" tabIndex={-1} className="soc-prototypes">
+          <div className="console-switch" role="group" aria-label="Choose a prototype">
+            <button type="button" aria-pressed={role === "analyst"} onClick={() => setRole("analyst")}>Analyst console</button>
+            <button type="button" aria-pressed={role === "ciso"} onClick={() => setRole("ciso")}>CISO view</button>
+          </div>
+          {(["analyst", "ciso"] as const).map(key => {
+            const analyst = key === "analyst";
+            const info = analyst ? project.conversationalAgent : project.cisoInterface;
+            return <article key={key} hidden={key !== role} className="soc-role">
+              <div className="soc-row"><h3>{info.title}</h3><p>{info.description}</p></div>
+              {analyst ? <AnalystExample /> : <CisoExample />}
+              <p className="soc-note">{project.cisoInterface.note}</p>
+              <details className="soc-detail"><summary>{analyst ? "Analyst" : "CISO"} interface details</summary>
+                <FeatureList items={info.features} />
+                <InspectImage src={info.image} alt={info.label} className={mediaImg} />
+                {analyst && <InspectImage src={project.keyFunctions.functions[1].image} alt={project.keyFunctions.functions[1].title} className={mediaImg} />}
+              </details>
+            </article>;
+          })}
+        </div>
+      </section>
+      <section id="outcomes" tabIndex={-1} className="case-chapter">
+        <h2>{socChapters[3].title}</h2><p className="soc-ending">{project.takeaways}</p>
+      </section>
+    </div>
   );
 }
 
@@ -1486,7 +1539,7 @@ function CaseStudy({ project }: { project: any }) {
             </div>
           )}
 
-          {project.id === "soc" && <SocExamples />}
+
 
           {project.testingObjectives && (
             <div>
@@ -1798,6 +1851,26 @@ export function ProjectDetail() {
           .console-panes { grid-template-columns: repeat(2,minmax(0,1fr)); }
           .pv-rientro-numeri { grid-template-columns: repeat(4,minmax(0,1fr)); }
         }
+        .soc-study .case-chapter { padding-block: clamp(2.5rem,5vw,4.5rem); border-bottom: 1px solid; }
+        .soc-study .case-chapter > h2 { margin-bottom: clamp(1.5rem,3vw,2.5rem); }
+        .soc-row { display: grid; align-items: baseline; gap: .75rem 3rem; padding-block: 1.4rem; border-top: 1px solid rgb(0 0 0 / .2); }
+        .soc-row p, .soc-facts dd, .soc-ending { max-width: 68ch; }
+        .soc-row p + p { margin-top: 1rem; }
+        .soc-facts { display: grid; gap: 1rem; }
+        .soc-facts dd { margin-top: .25rem; }
+        .soc-detail { border-top: 1px solid rgb(0 0 0 / .25); }
+        .soc-detail summary { padding-block: 1rem; cursor: pointer; }
+        .soc-detail[open] > :not(summary) { margin-bottom: 1.25rem; }
+        .soc-detail ul { list-style: disc; padding-left: 1.25rem; }
+        .soc-detail li + li { margin-top: .5rem; }
+        .soc-note { margin-block: 1rem; max-width: 68ch; }
+        .soc-block, .soc-prototypes { margin-block: 2rem; }
+        .soc-study [id] { scroll-margin-block-start: 10rem; }
+        .soc-role[hidden] { display: none; }
+        @media(min-width: 48rem) {
+          .soc-row { grid-template-columns: minmax(12rem,1fr) minmax(0,2fr); }
+          .soc-ending { margin-inline-start: 33.333%; }
+        }
         /* Three reading roles. Nested copy inherits its parent’s role. */
         .case-type {
           --case-heading: clamp(2rem, 3.5vw, 3rem);
@@ -1811,7 +1884,7 @@ export function ProjectDetail() {
         main .case-type :is(h3, h4, h5, dt, summary, .case-metrics > div > span:first-child) {
           font-size: var(--case-subheading); font-weight: 650; line-height: 1.25; letter-spacing: -.015em;
         }
-        main .case-type :is(h2, #problem h3, #contribution h3),
+        main .case-type :is(h2, #problem:not(:has(> h2)) h3, #contribution:not(.soc-row) h3),
         main .case-following a {
           font-size: var(--case-heading); font-weight: 700; line-height: 1.08; letter-spacing: -.04em;
         }
@@ -1889,7 +1962,7 @@ export function ProjectDetail() {
           </div>
         </section>
 
-        <CaseStudy project={project} />
+        {project.id === "soc" ? <SocStudy project={project} /> : <CaseStudy project={project} />}
 
         {/* Next Project Footer */}
         {project.nextProject && (
