@@ -1,15 +1,9 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { useEffect, useRef, useState } from 'react';
-
-// Shared image style: every content image fits its frame and is centred the same way.
-const mediaImg = "block w-full h-auto min-h-[120px] max-h-[480px] object-contain mx-auto bg-white";
-
-// One vertical rhythm for every section, so the gutter between any two sections is identical.
-const SECTION_Y = "py-12 md:py-16";
 
 const projectsData: Record<string, any> = {
   "museon": {
@@ -630,96 +624,562 @@ function HoverTitle({ text }: { text: string }) {
   );
 }
 
-// Design Process Map: one phase per slide, swipe / arrow / dot navigation
-function ProcessCarousel({ phases }: { phases: any[] }) {
-  const [index, setIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-  const lastIndex = phases.length - 1;
-  const go = (i: number) => setIndex(Math.max(0, Math.min(lastIndex, i)));
+// =========================================================
+// TEMPLATE LAYER: the Squarefoot stationery layouts in black on white.
+// Paper sheets with hard offset shadows, 3px corners, small tilts, pencil notes,
+// a sticky contact sheet, a floor plan, price sheets, a notebook, a letter,
+// a snag list and a folder. Every class is prefixed tp- so nothing leaks
+// into the hero and the info block, which keep their own styles.
+// =========================================================
+const tpCss = `
+@import url('https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500&display=swap');
+.tp { --tp-ink: #000; --tp-paper: #fff; --tp-line: rgba(0,0,0,.2); --tp-shadow: 3px 3px 0 rgba(0,0,0,.16); --tp-shadow-2: 0 22px 44px -22px rgba(0,0,0,.45); --tp-r: 3px; color: #000; background: #fff; }
+.tp *, .tp *::before, .tp *::after { box-sizing: border-box; }
+.tp h2, .tp h3, .tp h4, .tp p, .tp ul, .tp ol, .tp dl, .tp dd, .tp figure, .tp blockquote { margin: 0; }
+.tp-wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+.tp-sec { padding: clamp(80px, 12svh, 130px) 0; }
+.tp .tp-stack > * + * { margin-top: clamp(88px, 13svh, 150px); }
 
+.tp-h2 { font-size: clamp(38px, 5.2vw, 72px); font-weight: 500; line-height: .98; letter-spacing: -.035em; }
+.tp-h2--sm { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.02; letter-spacing: -.03em; }
+.tp-h3 { font-size: 23px; font-weight: 500; line-height: 1.15; letter-spacing: -.015em; }
+.tp-body { font-size: 17px; line-height: 1.55; }
+.tp-small { font-size: 14px; line-height: 1.45; letter-spacing: .005em; }
+.tp-note { display: inline-block; font-family: "Playpen Sans", "Comic Sans MS", cursive; font-size: 15px; font-weight: 400; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; color: #000; }
+.tp-note svg { display: inline-block; width: 2.6em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+.tp-sheet { background: #fff; color: #000; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow); }
+.tp-frame { display: block; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); padding: 8px; box-shadow: var(--tp-shadow); }
+.tp-frame figcaption { margin-top: 8px; }
+.tp-img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; margin: 0 auto; background: #fff; }
+.tp-taped { position: relative; }
+.tp-taped::before { content: ""; position: absolute; z-index: 2; top: -12px; left: 50%; width: 88px; height: 24px; margin-left: -44px; background: rgba(0,0,0,.12); transform: rotate(3deg); }
+.tp-rule { height: 2px; background: #000; transform-origin: 0 50%; }
+
+.tp-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 72px; align-items: end; margin-bottom: 48px; }
+.tp-head--solo { grid-template-columns: minmax(0, 1fr); }
+.tp-head-note { display: block; margin-top: 14px; width: fit-content; }
+.tp-head-intro { max-width: 32em; }
+
+.tp-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 18px 6px 6px; border: 1px solid #000; border-radius: var(--tp-r); background: #000; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.1; text-decoration: none; cursor: pointer; transition: color .3s; }
+.tp-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fff; clip-path: inset(6px calc(100% - 38px) 6px 6px); transition: clip-path .55s cubic-bezier(.3,.7,.2,1); }
+.tp-btn__tile { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 2px; background: #fff; color: #000; transition: background .3s, color .3s; }
+@media (hover: hover) {
+  .tp-btn:hover { color: #000; }
+  .tp-btn:hover::before { clip-path: inset(0 0 0 0); }
+  .tp-btn:hover .tp-btn__tile { background: #000; color: #fff; }
+}
+
+/* Chapter head inside the scrolly wrapper */
+.tp-chap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 22px; align-items: start; padding-bottom: 28px; margin-bottom: clamp(56px, 9svh, 96px); border-bottom: 1px dashed #000; }
+.tp-num { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid #000; font-size: 18px; font-weight: 600; transition: background-color .4s, color .4s; }
+
+/* Method: sticky contact sheet beside the steps */
+.tp-mt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 72px; }
+.tp-stick { position: sticky; top: max(96px, calc(50svh - 230px)); align-self: start; display: grid; gap: 18px; }
+.tp-contact { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 6px; padding: 6px; aspect-ratio: 4 / 3; }
+.tp-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid #000; border-radius: 2px; background: #fff; color: #000; text-align: left; font: inherit; cursor: pointer; transition: background-color .4s, color .4s; }
+.tp-cell--span { grid-column: 1 / -1; }
+.tp-cell.is-active { background: #000; color: #fff; }
+.tp-cell-num { font-size: clamp(36px, 4vw, 56px); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.tp-steps { list-style: none; margin: 0; padding: 0 0 4svh; }
+.tp-step { min-height: 60svh; padding: 26px 0 40px; border-top: 1px solid #000; }
+.tp-step .tp-num { margin-bottom: 18px; }
+.tp-step.is-active .tp-num { background: #000; color: #fff; }
+.tp-step h3 { margin-bottom: 16px; }
+
+/* Price sheets */
+.tp-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; list-style: none; margin: 0; padding: 0; align-items: start; }
+.tp-sheets > :nth-child(3n + 2) { margin-top: 18px; }
+.tp-sheets--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tp-psheet { display: flex; flex-direction: column; gap: 18px; padding: 28px 26px 26px; }
+.tp-big { font-size: clamp(40px, 4.4vw, 58px); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
+.tp-dash { display: grid; gap: 8px; list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px dashed #000; }
+.tp-dash > li { padding-left: 1.1em; text-indent: -1.1em; }
+.tp-dash > li::before { content: "+ "; }
+.tp-dash--minus > li::before { content: "\\2212  "; }
+.tp-dash--plain > li { padding-left: 0; text-indent: 0; }
+.tp-dash--plain > li::before { content: none; }
+.tp-foot { margin-top: 44px; max-width: 46em; }
+
+/* Floor plan */
+.tp-plan { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(132px, auto); padding: 3px; }
+.tp-room { position: relative; grid-column: var(--col, auto); grid-row: var(--row, auto); display: flex; flex-direction: column; gap: 16px; margin: -1.5px; padding: 22px 22px 20px; border: 3px solid #000; background: #fff; }
+.tp-room--door h3, .tp-room--door .tp-note:first-child { padding-right: 52px; }
+.tp-door { position: absolute; right: 14px; top: 14px; width: 46px; height: 46px; fill: none; stroke: #000; stroke-width: 1.5; }
+.tp-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.tp-swatch { display: grid; gap: 6px; width: 84px; }
+.tp-swatch span:first-child { display: block; aspect-ratio: 1; border: 1px solid #000; border-radius: 2px; }
+
+/* Projects: sticky intro + staggered track of framed cards */
+.tp-pj { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 40px 48px; align-items: start; }
+.tp-pj-intro { position: sticky; top: 110px; display: flex; flex-direction: column; gap: 18px; }
+.tp-pj-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 32px; align-items: start; }
+.tp-pj-track > :nth-child(2n) { margin-top: 64px; }
+.tp-pj-track--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tp-pj-track--3 > :nth-child(2n) { margin-top: 0; }
+.tp-pj-track--3 > :nth-child(3n + 2) { margin-top: 40px; }
+.tp-card { display: flex; flex-direction: column; gap: 16px; }
+.tp-card-media { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; overflow: hidden; padding: 6px; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow); }
+.tp-card-media--tall { aspect-ratio: 2 / 3; }
+.tp-card-media--wide { aspect-ratio: 4 / 3; }
+.tp-card-media img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tp-card-media--cover img { object-fit: cover; object-position: top; }
+.tp-cap { display: grid; gap: 6px; }
+
+/* Notebook */
+.tp-book { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow); }
+.tp-page { position: relative; padding: 40px 40px 48px 64px; background-image: linear-gradient(to right, transparent 46px, rgba(0,0,0,.4) 46px 47px, transparent 47px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(0,0,0,.08) 31px 32px); }
+.tp-page + .tp-page { border-left: 1px solid #000; }
+.tp-margin { position: absolute; top: 40px; left: 8px; width: 34px; font-size: 12px; writing-mode: vertical-rl; transform: rotate(180deg); }
+.tp-entries { display: grid; gap: 32px; list-style: none; margin: 0; padding: 0; }
+.tp-entry h3, .tp-entry h4 { font-size: 19px; font-weight: 600; line-height: 32px; }
+.tp-entry p, .tp-entry li { line-height: 32px; }
+.tp-entry .tp-rule { margin-top: 30px; }
+.tp-page .tp-frame { width: 78%; margin: 6px auto 36px; }
+.tp-trait { margin-top: 18px; }
+.tp-trait-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.tp-trait-track { position: relative; height: 2px; background: #000; }
+.tp-trait-track span { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; background: #000; border-radius: 2px; }
+
+/* Letter in an envelope */
+.tp-letter-head { width: min(920px, 100%); margin: 0 auto 56px; text-align: center; }
+.tp-letter-head .tp-note { margin-top: 16px; }
+.tp-env { position: relative; width: min(780px, 100%); margin: 0 auto; padding-bottom: 132px; }
+.tp-env-back { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); }
+.tp-paper { position: relative; z-index: 1; width: calc(100% - 56px); margin: 0 auto; padding: 40px 44px 120px; }
+.tp-paper-to { margin-bottom: 22px; }
+.tp-hmw { display: grid; gap: 22px; list-style: none; margin: 0; padding: 0; }
+.tp-hmw li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; }
+.tp-hmw-q { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.35; letter-spacing: -.01em; }
+.tp-env-front { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 212px; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow-2); overflow: hidden; }
+.tp-env-front svg { width: 100%; height: 100%; fill: none; stroke: rgba(0,0,0,.35); stroke-width: 1.5; }
+.tp-stampbox { position: absolute; right: 22px; top: 22px; width: 58px; height: 68px; border: 2px dashed #000; }
+.tp-addr { position: absolute; left: 34px; bottom: 30px; }
+
+/* Snag list */
+.tp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px 80px; align-items: center; }
+.tp-split--wide { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); }
+.tp-split--top { align-items: start; }
+.tp-snag { position: relative; padding: 34px 34px 40px; }
+.tp-snag-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.tp-snag-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--tp-line); }
+.tp-box { display: block; width: 26px; height: 26px; border: 2px solid #000; border-radius: 2px; }
+.tp-tick { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Review slips */
+.tp-slips { display: grid; grid-template-columns: 1.1fr .9fr 1fr; gap: 36px; align-items: start; list-style: none; margin: 0; padding: 0; }
+.tp-slips--2 { grid-template-columns: 1fr 1fr; }
+.tp-slips > :nth-child(3n + 2) { margin-top: 40px; }
+.tp-slip { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 30px 28px 24px; }
+.tp-slip::before { content: ""; position: absolute; top: -11px; left: 28px; width: 74px; height: 22px; background: rgba(0,0,0,.12); transform: rotate(-4deg); }
+.tp-quote { font-size: 21px; line-height: 1.35; letter-spacing: -.01em; }
+
+/* Folder */
+.tp-folder { position: relative; margin-top: 44px; padding: 56px 48px; background: #fff; border: 1px solid #000; border-radius: 0 var(--tp-r) var(--tp-r) var(--tp-r); box-shadow: var(--tp-shadow-2); }
+.tp-tab { position: absolute; left: -1px; bottom: calc(100% - 1px); padding: 10px 34px 6px; background: #fff; border: 1px solid #000; border-bottom: 0; border-radius: 12px 12px 0 0; font-size: 14px; }
+.tp-fq { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px 64px; }
+.tp-fq details { border-bottom: 1px dashed #000; }
+.tp-fq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; cursor: pointer; list-style: none; }
+.tp-fq summary::-webkit-details-marker { display: none; }
+.tp-icon { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid #000; border-radius: var(--tp-r); background: #fff; color: #000; transition: color .3s; }
+.tp-icon::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #000; clip-path: circle(0% at 0% 100%); transition: clip-path .55s cubic-bezier(.3,.7,.2,1); }
+.tp-icon svg { transition: transform .4s; }
+.tp-fq details[open] .tp-icon svg { transform: rotate(45deg); }
+@media (hover: hover) { .tp-fq summary:hover .tp-icon { color: #fff; } .tp-fq summary:hover .tp-icon::before { clip-path: circle(142% at 0% 100%); } }
+.tp-fq details .tp-body { padding: 0 60px 22px 0; }
+
+/* Contact-style split: copy and list beside a framed photo */
+.tp-ct { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px 72px; align-items: start; }
+.tp-ct--flip { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+.tp-dl { display: grid; gap: 14px; margin: 10px 0 0; }
+.tp-dl > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--tp-line); }
+.tp-dl dt { font-weight: 600; }
+.tp-dl--narrow > div { grid-template-columns: 110px minmax(0, 1fr); }
+.tp-photo { position: relative; }
+.tp-photo-tag { position: absolute; left: 12px; bottom: -14px; z-index: 2; padding: 4px 10px 3px; background: #fff; border: 1px solid #000; }
+
+/* Personas */
+.tp-personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 36px; align-items: start; }
+.tp-personas--1 { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.tp-persona { display: grid; gap: 28px; }
+.tp-persona .tp-frame img { aspect-ratio: 4 / 3; object-fit: contain; width: 100%; }
+.tp-persona-sheet { display: grid; gap: 18px; padding: 28px 26px; }
+.tp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tp-chip { padding: 3px 9px; border: 1px solid #000; border-radius: 2px; font-size: 13px; }
+.tp-bars { display: grid; gap: 12px; padding-top: 14px; border-top: 1px dashed #000; }
+.tp-bar-label { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; margin-bottom: 5px; }
+.tp-bar { height: 10px; border: 1px solid #000; border-radius: 2px; overflow: hidden; }
+.tp-bar span { display: block; height: 100%; background: #000; }
+
+/* Next project */
+.tp-next { padding: clamp(80px, 12svh, 130px) 0 clamp(64px, 10svh, 100px); border-top: 1px solid #000; }
+.tp-next-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); gap: 40px 56px; align-items: end; }
+.tp-next-word { display: block; margin: 18px 0 28px; font-size: clamp(48px, 9vw, 140px); font-weight: 600; line-height: .88; letter-spacing: -.06em; color: #000; text-decoration: none; overflow-wrap: anywhere; }
+
+/* Floating index strip */
+.tp-strip { pointer-events: auto; display: flex; align-items: center; gap: 14px; width: min(1020px, calc(100% - 24px)); margin: 0 auto 14px; padding: 7px 7px 7px 14px; }
+.tp-mark { display: grid; grid-template-columns: repeat(2, 8px); gap: 2px; flex: none; }
+.tp-mark span { width: 8px; height: 8px; background: #000; border-radius: 1px; }
+.tp-strip-links { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0; padding: 0; }
+.tp-strip-links::-webkit-scrollbar { display: none; }
+.tp-strip-links a { display: block; padding: 8px 10px; border-radius: var(--tp-r); font-size: 14px; font-weight: 500; white-space: nowrap; color: #000; text-decoration: none; transition: background-color .25s, color .25s; }
+.tp-strip-links a[aria-current="true"] { background: #000; color: #fff; }
+
+@media (max-width: 1020px) {
+  .tp-room { padding: 18px 16px; }
+}
+@media (max-width: 960px) {
+  .tp-sheets, .tp-sheets--2 { grid-template-columns: 1fr; gap: 22px; }
+  .tp-sheets > :nth-child(3n + 2) { margin-top: 0; }
+}
+@media (max-width: 860px) {
+  .tp-wrap { width: calc(100% - 32px); }
+  .tp-head, .tp-mt, .tp-split, .tp-split--wide, .tp-ct, .tp-ct--flip, .tp-pj, .tp-fq, .tp-book, .tp-personas, .tp-next-grid { grid-template-columns: minmax(0, 1fr); }
+  .tp-head { margin-bottom: 32px; }
+  .tp-mt { gap: 0; }
+  .tp-stick { top: 76px; z-index: 2; padding-bottom: 12px; background: #fff; }
+  .tp-contact { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); aspect-ratio: auto; }
+  .tp-cell { padding: 10px; }
+  .tp-cell--span { grid-column: auto; }
+  .tp-cell-num { font-size: 28px; }
+  .tp-step { min-height: 56svh; }
+  .tp-plan { grid-template-columns: 1fr; grid-auto-rows: auto; }
+  .tp-room { grid-column: 1 / -1; grid-row: auto; min-height: 150px; }
+  .tp-pj-intro { position: static; }
+  .tp-pj-track, .tp-pj-track--3 { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+  .tp-pj-track > *, .tp-pj-track--3 > * { margin-top: 0 !important; }
+  .tp-page { padding: 28px 18px 36px 56px; }
+  .tp-page + .tp-page { border-left: 0; border-top: 1px solid #000; }
+  .tp-page .tp-frame { width: 100%; }
+  .tp-paper { width: calc(100% - 20px); padding: 26px 20px 110px; }
+  .tp-env { padding-bottom: 110px; }
+  .tp-env-front { height: 176px; }
+  .tp-slips, .tp-slips--2 { grid-template-columns: 1fr; gap: 30px; }
+  .tp-slips > :nth-child(3n + 2) { margin-top: 0; }
+  .tp-folder { padding: 40px 20px 36px; }
+  .tp-fq details .tp-body { padding-right: 0; }
+  .tp-dl > div, .tp-dl--narrow > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .tp-snag { padding: 26px 20px 32px; }
+  .tp-chap { grid-template-columns: minmax(0, 1fr); }
+}
+`;
+
+const settleEase = [0.2, 0.7, 0.2, 1] as const;
+
+// Paper settling into place: drops a grid square from a small tilt and lands at its own tilt.
+function Snap({ as = "div", tilt = 0, delay = 0, className, style, children, ...rest }: any) {
+  const reduce = useReducedMotion();
+  const Comp = (motion as any)[as];
+  if (reduce) {
+    return <Comp className={className} style={{ ...style, rotate: tilt }} {...rest}>{children}</Comp>;
+  }
   return (
-    <div className="flex flex-col gap-10">
-      <div className="flex items-center justify-between gap-6">
-        <span className="text-xs uppercase tracking-[0.22em] text-black">
-          {String(index + 1).padStart(2, "0")} / {String(phases.length).padStart(2, "0")}
-        </span>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            disabled={index === 0}
-            aria-label="Previous phase"
-            className="h-12 w-12 rounded-full border border-black flex items-center justify-center text-black transition-all duration-300 hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            disabled={index === lastIndex}
-            aria-label="Next phase"
-            className="h-12 w-12 rounded-full border border-black flex items-center justify-center text-black transition-all duration-300 hover:bg-black hover:text-white disabled:opacity-30 disabled:pointer-events-none"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
-      </div>
+    <Comp
+      className={className}
+      style={style}
+      initial={{ opacity: 0, y: -24, rotate: tilt + 4 }}
+      whileInView={{ opacity: 1, y: 0, rotate: tilt }}
+      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
+      transition={{ type: "spring", bounce: 0.35, duration: 0.75, delay }}
+      {...rest}
+    >
+      {children}
+    </Comp>
+  );
+}
 
-      <div
-        className="overflow-hidden rounded-[2rem]"
-        onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX; }}
-        onTouchEnd={(e) => {
-          if (touchStartX.current === null) return;
-          const dx = e.changedTouches[0].clientX - touchStartX.current;
-          if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
-          touchStartX.current = null;
-        }}
-      >
-        <div
-          className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
-          style={{ transform: `translateX(-${index * 100}%)` }}
+// Handwritten note, wiped in left to right.
+function Note({ children, className = "", tilt = 0 }: any) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      className={`tp-note ${className}`}
+      style={{ rotate: tilt }}
+      initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
+      whileInView={{ clipPath: "inset(0 0% 0 0)" }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.9, ease: [0.33, 1, 0.67, 1] }}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+function Arrow() {
+  return <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 9c8-5 20-5 34-1M30 3l6 5-7 4" /></svg>;
+}
+
+function Rule({ className = "" }: { className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      aria-hidden="true"
+      className={`tp-rule ${className}`}
+      style={{ originX: 0 }}
+      initial={reduce ? false : { scaleX: 0 }}
+      whileInView={{ scaleX: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
+    />
+  );
+}
+
+function Tick({ delay = 0 }: { delay?: number }) {
+  const reduce = useReducedMotion();
+  return (
+    <span className="tp-box" aria-hidden="true">
+      <svg viewBox="0 0 26 26" className="tp-tick">
+        <motion.path d="M6 13.5l4.5 4.5L20 8" initial={reduce ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 0.45, delay }} />
+      </svg>
+    </span>
+  );
+}
+
+function Head({ title, note, intro, level = 2, className = "" }: any) {
+  const H: any = level === 2 ? "h2" : "h3";
+  return (
+    <div className={`tp-head ${intro ? "" : "tp-head--solo"} ${className}`}>
+      <div>
+        <H className={level === 2 ? "tp-h2" : "tp-h2 tp-h2--sm"}>{title}</H>
+        {note && <Note tilt={-2} className="tp-head-note">{note}</Note>}
+      </div>
+      {intro && <p className="tp-body tp-head-intro">{intro}</p>}
+    </div>
+  );
+}
+
+function Frame({ src, alt, caption, tilt = 0, taped = false, className = "", imgClassName = "tp-img" }: any) {
+  return (
+    <Snap as="figure" tilt={tilt} className={`tp-frame${taped ? " tp-taped" : ""} ${className}`}>
+      <img src={src} alt={alt} className={imgClassName} loading="lazy" decoding="async" />
+      {caption && <figcaption className="tp-small">{caption}</figcaption>}
+    </Snap>
+  );
+}
+
+function Door() {
+  return (
+    <svg className="tp-door" viewBox="0 0 46 46" aria-hidden="true">
+      <path d="M1 45V1" />
+      <path d="M1 1a44 44 0 0 1 44 44" />
+    </svg>
+  );
+}
+
+// A room of the floor plan: starts apart and slides together, snapping to 24px squares.
+function Room({ col, row, dx = 0, dy = 0, door = false, className = "", children }: any) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={`tp-room${door ? " tp-room--door" : ""} ${className}`}
+      style={{ ["--col" as any]: col, ["--row" as any]: row }}
+      initial={reduce ? false : { x: dx * 24, y: dy * 24, opacity: 0 }}
+      whileInView={{ x: 0, y: 0, opacity: 1 }}
+      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+      transition={{ duration: 0.9, ease: settleEase }}
+    >
+      {door && <Door />}
+      {children}
+    </motion.div>
+  );
+}
+
+function PaperButton({ href, children, external = false }: any) {
+  return (
+    <a href={href} className="tp-btn" {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+      <span className="tp-btn__tile"><ArrowRight size={16} /></span>
+      {children}
+    </a>
+  );
+}
+
+// Numbered price-style sheets: three tilted sheets with a big figure and a dashed rule.
+const SHEET_TILTS = [-1.2, 0.8, -0.5];
+function NumberedSheets({ items, two = false }: { items: any[]; two?: boolean }) {
+  return (
+    <ul className={`tp-sheets${two ? " tp-sheets--2" : ""}`}>
+      {items.map((item: any, idx: number) => (
+        <Snap as="li" key={idx} tilt={SHEET_TILTS[idx % 3]} delay={(idx % 3) * 0.08} className="tp-sheet tp-psheet">
+          <span className="tp-big">{item.big ?? `0${idx + 1}`}</span>
+          <h4 className="tp-h3">{item.title}</h4>
+          {item.description && (
+            <ul className="tp-dash tp-dash--plain"><li className="tp-body">{item.description}</li></ul>
+          )}
+        </Snap>
+      ))}
+    </ul>
+  );
+}
+
+function Slips({ items }: { items: { label: string; title: string; description: string }[] }) {
+  const tilts = [-1.6, 1.2, -0.6];
+  return (
+    <ul className={`tp-slips${items.length === 2 ? " tp-slips--2" : ""}`}>
+      {items.map((item, idx) => (
+        <Snap as="li" key={idx} tilt={tilts[idx % 3]} delay={(idx % 3) * 0.08} className="tp-sheet tp-slip">
+          <Note>{item.label}</Note>
+          <h4 className="tp-quote">{item.title}</h4>
+          <p className="tp-body">{item.description}</p>
+        </Snap>
+      ))}
+    </ul>
+  );
+}
+
+function SnagList({ title, note, items }: { title: string; note?: string; items: string[] }) {
+  return (
+    <Snap tilt={-1} className="tp-sheet tp-snag">
+      <h4 className="tp-h3" style={{ marginBottom: 8 }}>{title}</h4>
+      {note && <p className="tp-note" style={{ marginBottom: 18 }}>{note}</p>}
+      <ul className="tp-snag-list">
+        {items.map((item, idx) => (
+          <li key={idx} className="tp-snag-item">
+            <Tick delay={0.15 + idx * 0.12} />
+            <span className="tp-body">{item}</span>
+          </li>
+        ))}
+      </ul>
+    </Snap>
+  );
+}
+
+// Stationery letter that rises out of its envelope.
+function Letter({ title, questions, prefix }: { title: string; questions: string[]; prefix: boolean }) {
+  const reduce = useReducedMotion();
+  return (
+    <div>
+      <div className="tp-letter-head">
+        <h3 className="tp-h2">How might we…</h3>
+        <Note tilt={-2}>{questions.length === 1 ? "The one question we wrote down" : `${questions.length} questions we wrote down`}</Note>
+      </div>
+      <div className="tp-env">
+        <div className="tp-env-back" aria-hidden="true" />
+        <motion.div
+          className="tp-sheet tp-paper"
+          initial={reduce ? false : { y: 120 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+          transition={{ duration: 1.1, ease: settleEase }}
         >
-          {phases.map((phase: any, phaseIndex: number) => {
-            const processItems = phase.items || phase.steps?.map((step: string) => ({ title: step, description: "" })) || [];
-            return (
-              <div key={phaseIndex} className="w-full shrink-0" aria-hidden={index !== phaseIndex}>
-                <div className="h-full min-h-[420px] rounded-[2rem] bg-white border border-black p-8 md:p-14 flex flex-col gap-10">
-                  <div className="flex items-start justify-between">
-                    <span className="text-6xl md:text-8xl font-bold leading-none text-black">0{phaseIndex + 1}</span>
-                    <span className="text-xs uppercase tracking-[0.18em] text-black mt-2">Phase {phaseIndex + 1} of {phases.length}</span>
-                  </div>
-                  <h3 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-black">{phase.phase}</h3>
-                  <ol className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-6">
-                    {processItems.map((item: any, itemIndex: number) => (
-                      <li key={itemIndex} className="flex flex-col gap-2 border-t border-black pt-4">
-                        <p className="text-sm md:text-base font-bold uppercase tracking-tight text-black">{item.title}</p>
-                        {item.description && <p className="text-sm text-black leading-relaxed">{item.description}</p>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </div>
-            );
-          })}
+          <p className="tp-small tp-paper-to">Re: {title}</p>
+          <ol className="tp-hmw">
+            {questions.map((q, idx) => (
+              <li key={idx}>
+                <span className="tp-num">{idx + 1}</span>
+                <p className="tp-hmw-q">{prefix ? `…${q}` : q}</p>
+              </li>
+            ))}
+          </ol>
+        </motion.div>
+        <div className="tp-env-front" aria-hidden="true">
+          <svg viewBox="0 0 780 212" preserveAspectRatio="none">
+            <path d="M0 0L390 120L780 0" vectorEffect="non-scaling-stroke" />
+            <path d="M0 212L300 104" vectorEffect="non-scaling-stroke" />
+            <path d="M780 212L480 104" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="tp-stampbox" />
+          <span className="tp-note tp-addr">{title}</span>
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div className="flex justify-center gap-2">
-        {phases.map((_: any, i: number) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => go(i)}
-            aria-label={`Go to phase ${i + 1}`}
-            className={`h-2 rounded-full bg-black transition-all duration-500 ease-out ${i === index ? "w-10" : "w-2 opacity-25 hover:opacity-60"}`}
-          />
+// Projects layout: sticky intro on the left, a staggered track of framed cards on the right.
+function CardTrack({ title, intro, note, cards, media = "", cover = false }: any) {
+  return (
+    <div className="tp-pj">
+      <div className="tp-pj-intro">
+        <h3 className="tp-h2 tp-h2--sm">{title}</h3>
+        {intro && <p className="tp-body">{intro}</p>}
+        {note && <Note tilt={-2}>{note} <Arrow /></Note>}
+      </div>
+      <div className="tp-pj-track">
+        {cards.map((card: any, idx: number) => (
+          <Snap key={idx} className="tp-card" delay={(idx % 2) * 0.08}>
+            <div className={`tp-card-media ${media}${cover ? " tp-card-media--cover" : ""}`}>
+              {card.visual ?? <img src={card.image} alt={card.title} loading="lazy" decoding="async" />}
+            </div>
+            <div className="tp-cap">
+              <Note>{card.label ?? `0${idx + 1}`}</Note>
+              <h4 className="tp-h3">{card.title}</h4>
+              {card.description && <p className="tp-body">{card.description}</p>}
+            </div>
+          </Snap>
         ))}
       </div>
     </div>
   );
 }
 
-// ScrollyTelling wrapper handling fixed index, moving content, smooth animation
+// Design Process Map: the template's method section. A sticky contact sheet of phases
+// beside the steps; the phase being read lights up in black.
+function ProcessMethod({ phases }: { phases: any[] }) {
+  const [active, setActive] = useState(0);
+  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
+
+  useEffect(() => {
+    const els = stepRefs.current.filter(Boolean) as HTMLLIElement[];
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index));
+        });
+      },
+      { rootMargin: "-45% 0px -45% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [phases]);
+
+  const cols = phases.length === 1 ? 1 : 2;
+  const spanLast = cols === 2 && phases.length % 2 === 1;
+
+  return (
+    <div className="tp-mt">
+      <div className="tp-stick">
+        <div className="tp-sheet tp-contact" style={{ ["--cols" as any]: cols, ["--n" as any]: phases.length }}>
+          {phases.map((phase: any, idx: number) => (
+            <button
+              type="button"
+              key={idx}
+              aria-label={`Go to phase ${idx + 1}: ${phase.phase}`}
+              className={`tp-cell${idx === active ? " is-active" : ""}${spanLast && idx === phases.length - 1 ? " tp-cell--span" : ""}`}
+              onClick={() => stepRefs.current[idx]?.scrollIntoView({ behavior: "smooth", block: "center" })}
+            >
+              <span className="tp-cell-num">0{idx + 1}</span>
+              <span className="tp-small">{phase.phase}</span>
+            </button>
+          ))}
+        </div>
+        <Note tilt={-2}>Phase {active + 1} of {phases.length}</Note>
+      </div>
+      <ol className="tp-steps">
+        {phases.map((phase: any, idx: number) => {
+          const items = phase.items || phase.steps?.map((step: string) => ({ title: step, description: "" })) || [];
+          return (
+            <li key={idx} data-index={idx} ref={(el) => { stepRefs.current[idx] = el; }} className={`tp-step${idx === active ? " is-active" : ""}`}>
+              <span className="tp-num">{idx + 1}</span>
+              <h3 className="tp-h2 tp-h2--sm">{phase.phase}</h3>
+              <ul className="tp-dash">
+                {items.map((item: any, itemIdx: number) => (
+                  <li key={itemIdx}>
+                    <span className="tp-body" style={{ fontWeight: 600 }}>{item.title}</span>
+                    {item.description && <span className="tp-small" style={{ display: "block", textIndent: 0, marginTop: 4 }}>{item.description}</span>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+// ScrollyTelling wrapper: the chapters of the case study, with a floating paper strip as the index
 function ScrollyTelling({ project }: { project: any }) {
   const sections = [];
 
@@ -730,28 +1190,18 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Research & Empathy",
       desc: "Target Users, Personas, Insights, Research Objectives",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="tp-stack">
           {project.audiences && (
-            <div className="max-w-5xl mx-auto w-full">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {project.audiences.map((aud: any, idx: number) => (
-                  <div key={idx} className="flex flex-col gap-3 p-8 bg-white rounded-[2rem] border border-black">
-                    <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Audience 0{idx + 1}</span>
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">{aud.title}</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{aud.description}</p>
-                  </div>
-                ))}
-              </div>
+            <div>
+              <Head level={3} title="Who it is for" note="Two audiences" />
+              <Slips items={project.audiences.map((aud: any, idx: number) => ({ label: `Audience 0${idx + 1}`, title: aud.title, description: aud.description }))} />
             </div>
           )}
 
           {project.targetUsers && (
-            <div className="flex flex-col gap-10">
-              <div className="flex flex-col gap-4 max-w-3xl">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Target Users</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.targetUsers.description}</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+            <div>
+              <Head level={3} title="Target Users" intro={project.targetUsers.description} />
+              <div className={`tp-personas${project.targetUsers.personas.length === 1 ? " tp-personas--1" : ""}`}>
                 {project.targetUsers.personas.map((persona: any, idx: number) => {
                   const descriptionParts = persona.description.split('\n').map((part: string) => part.trim());
                   const hasStructuredDetails = descriptionParts.some((part: string) => part.includes(':'));
@@ -776,216 +1226,139 @@ function ScrollyTelling({ project }: { project: any }) {
                     : ['Cultural visitor', 'Events', 'Ticket booking', 'Mobile use'];
 
                   return (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col bg-white border border-black rounded-[2rem] overflow-hidden">
-                      <div className="p-5 md:p-6 flex flex-col gap-5 border-b border-black">
-                        <div className="w-full aspect-[4/3] bg-white rounded-[1.5rem] overflow-hidden">
-                          <img src={persona.image} alt={persona.title} className={mediaImg} loading="lazy" decoding="async" />
+                    <div key={idx} className="tp-persona" style={{ marginTop: idx % 2 === 1 ? 48 : 0 }}>
+                      <Frame src={persona.image} alt={persona.title} tilt={idx % 2 ? 1.6 : -2} taped imgClassName="" />
+                      <Snap className="tp-sheet tp-persona-sheet" tilt={idx % 2 ? -0.5 : 0.6} delay={0.08}>
+                        <Note>Persona 0{idx + 1}</Note>
+                        <h4 className="tp-h3">{persona.title}</h4>
+                        {!hasStructuredDetails && <p className="tp-body">{persona.description}</p>}
+                        <div className="tp-chips">
+                          {personaTags.map((tag: string, tagIdx: number) => <span key={tagIdx} className="tp-chip">{tag}</span>)}
                         </div>
-                        <div className="flex flex-col gap-2">
-                          <div className="inline-flex w-fit px-3 py-1 rounded-full bg-white border border-black text-black text-[10px] md:text-xs uppercase tracking-widest">
-                            Persona 0{idx + 1}
-                          </div>
-                          <h4 className="text-2xl md:text-3xl font-bold uppercase tracking-tight text-black">{persona.title}</h4>
-                          {!hasStructuredDetails && (
-                            <p className="text-base md:text-lg text-black leading-relaxed">{persona.description}</p>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {personaTags.map((tag: string, tagIdx: number) => (
-                            <span key={tagIdx} className="px-3 py-1.5 rounded-full bg-white border border-black text-xs md:text-sm text-black">{tag}</span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="px-5 md:px-6 py-5 md:px-6 flex flex-col gap-5">
                         {hasStructuredDetails && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <dl className="tp-dl tp-dl--narrow">
                             {descriptionParts.map((part: string, partIdx: number) => {
                               const [label, ...rest] = part.split(':');
                               return (
-                                <div key={partIdx} className="bg-white border border-black rounded-2xl p-4">
-                                  <p className="text-xs font-bold uppercase tracking-widest text-black mb-2">{label}</p>
-                                  <p className="text-sm md:text-base text-black leading-relaxed">{rest.join(':').trim()}</p>
+                                <div key={partIdx}>
+                                  <dt className="tp-small">{label}</dt>
+                                  <dd className="tp-small">{rest.join(':').trim()}</dd>
                                 </div>
                               );
                             })}
-                          </div>
+                          </dl>
                         )}
-                        <div className="bg-white border border-black rounded-2xl p-4">
-                          <h5 className="text-xs font-bold uppercase tracking-widest text-black mb-4">Key Needs</h5>
-                          <div className="space-y-4">
-                            {personaMetrics.map((item: any, metricIdx: number) => (
-                              <div key={metricIdx}>
-                                <div className="flex justify-between gap-4 text-xs md:text-sm text-black mb-1.5">
-                                  <span>{item.label}</span>
-                                  <span>{item.value}%</span>
-                                </div>
-                                <div className="w-full h-2 rounded-full bg-white border border-black overflow-hidden">
-                                  <div className="h-full bg-black" style={{ width: `${item.value}%` }} />
-                                </div>
-                              </div>
-                            ))}
-                          </div>
+                        <div className="tp-bars">
+                          <Note>Key needs</Note>
+                          {personaMetrics.map((item: any, metricIdx: number) => (
+                            <div key={metricIdx}>
+                              <div className="tp-bar-label"><span>{item.label}</span><span>{item.value}%</span></div>
+                              <div className="tp-bar"><span style={{ width: `${item.value}%` }} /></div>
+                            </div>
+                          ))}
                         </div>
-                      </div>
-                    </motion.div>
+                      </Snap>
+                    </div>
                   );
                 })}
               </div>
+              {project.targetUsers.conclusion && <p className="tp-body tp-foot">{project.targetUsers.conclusion}</p>}
             </div>
           )}
 
           {project.targetUsers2 && (
             <div>
-              <h2 className="text-sm uppercase tracking-[0.2em] text-black mb-16">Detailed Persona</h2>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-                <div className="lg:col-span-4 flex flex-col gap-8">
-                  <div className="aspect-[4/5] bg-white rounded-2xl overflow-hidden">
-                    <img src={project.targetUsers2.persona.image} alt="Marco" className={mediaImg} loading="lazy" decoding="async" />
+              <Head level={3} title="Detailed Persona" note={`${project.targetUsers2.persona.name}'s notebook`} />
+              <Snap className="tp-book" tilt={0}>
+                <div className="tp-page">
+                  <span className="tp-note tp-margin">{project.targetUsers2.persona.role}</span>
+                  <Frame src={project.targetUsers2.persona.image} alt={project.targetUsers2.persona.name} tilt={-2.4} taped />
+                  <div className="tp-entry">
+                    <h4 className="tp-h2 tp-h2--sm" style={{ fontSize: "clamp(30px, 3.6vw, 48px)", lineHeight: "64px" }}>{project.targetUsers2.persona.name}</h4>
+                    <p className="tp-body">{project.targetUsers2.persona.archetype} • {project.targetUsers2.persona.age}</p>
+                    <p className="tp-body">{project.targetUsers2.persona.bio}</p>
+                    <Rule />
                   </div>
-                  <div>
-                    <h3 className="text-4xl font-bold uppercase tracking-tighter text-black">{project.targetUsers2.persona.name}</h3>
-                    <p className="text-lg text-black">{project.targetUsers2.persona.archetype} • {project.targetUsers2.persona.age}</p>
-                  </div>
-                  <p className="text-black leading-relaxed">{project.targetUsers2.persona.bio}</p>
-                </div>
-
-                <div className="lg:col-span-5 border-l border-black pl-12">
-                  <h4 className="text-xs font-black uppercase tracking-widest mb-10 text-black">Empathy Map</h4>
-                  <div className="grid grid-cols-2 gap-y-12 gap-x-8">
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">SAY</span><p className="text-md text-black leading-snug">"{project.targetUsers2.persona.empathyMap.say}"</p></div>
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">THINK</span><p className="text-md text-black leading-snug">{project.targetUsers2.persona.empathyMap.think}</p></div>
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">DOES</span><p className="text-md text-black leading-snug">{project.targetUsers2.persona.empathyMap.does}</p></div>
-                    <div className="flex flex-col gap-3"><span className="text-2xl font-bold italic text-black">FEEL</span><p className="text-md text-black leading-snug">{project.targetUsers2.persona.empathyMap.feel}</p></div>
-                  </div>
-
-                  <div className="mt-16">
-                     <h4 className="text-xs font-black uppercase tracking-widest mb-6 text-black">Personality</h4>
-                     {project.targetUsers2.persona.personality.map((trait: any, i: number) => (
-                       <div key={i} className="mb-4">
-                         <div className="flex justify-between text-[10px] text-black uppercase font-bold mb-1">
-                           <span>{trait.left}</span>
-                           <span>{trait.right}</span>
-                         </div>
-                         <div className="h-[4px] bg-white border border-black w-full relative">
-                           <div className="absolute h-full bg-black" style={{ width: '8px', top: '-1px', left: `${trait.value}%` }} />
-                         </div>
-                       </div>
-                     ))}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-3 flex flex-col gap-12">
-                  <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest mb-4 text-black">Goals</h4>
-                    <ul className="flex flex-col gap-3">
-                      {project.targetUsers2.persona.goals?.map((p: string, i: number) => <li key={i} className="text-sm text-black border-l-2 border-black pl-3">{p}</li>)}
+                  <div className="tp-entry" style={{ marginTop: 32 }}>
+                    <h4>Goals</h4>
+                    <ul className="tp-dash" style={{ borderTop: 0, paddingTop: 0 }}>
+                      {project.targetUsers2.persona.goals?.map((p: string, i: number) => <li key={i}>{p}</li>)}
                     </ul>
                   </div>
-                  <div>
-                    <h4 className="text-xs font-black uppercase tracking-widest mb-4 text-black">Pain Points</h4>
-                    <ul className="flex flex-col gap-3">
-                      {project.targetUsers2.persona.painPoints?.map((p: string, i: number) => <li key={i} className="text-sm text-black border-l-2 border-black pl-3">{p}</li>)}
+                  <div className="tp-entry" style={{ marginTop: 32 }}>
+                    <h4>Pain Points</h4>
+                    <ul className="tp-dash tp-dash--minus" style={{ borderTop: 0, paddingTop: 0 }}>
+                      {project.targetUsers2.persona.painPoints?.map((p: string, i: number) => <li key={i}>{p}</li>)}
                     </ul>
                   </div>
                 </div>
-              </div>
+                <div className="tp-page">
+                  <span className="tp-note tp-margin">Empathy map</span>
+                  <ul className="tp-entries">
+                    {[
+                      ["Say", `"${project.targetUsers2.persona.empathyMap.say}"`],
+                      ["Think", project.targetUsers2.persona.empathyMap.think],
+                      ["Does", project.targetUsers2.persona.empathyMap.does],
+                      ["Feel", project.targetUsers2.persona.empathyMap.feel],
+                    ].map(([label, text], i) => (
+                      <li key={i} className="tp-entry">
+                        <h4>{label}</h4>
+                        <p className="tp-body">{text}</p>
+                        {i % 2 === 0 && <Rule />}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="tp-entry" style={{ marginTop: 32 }}>
+                    <h4>Personality</h4>
+                    {project.targetUsers2.persona.personality.map((trait: any, i: number) => (
+                      <div key={i} className="tp-trait">
+                        <div className="tp-trait-ends"><span>{trait.left}</span><span>{trait.right}</span></div>
+                        <div className="tp-trait-track"><span style={{ left: `${trait.value}%` }} /></div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Snap>
             </div>
           )}
 
           {project.researchObjectives && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-20 items-start">
-              <div className="lg:col-span-5">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">
-                  Research Objectives
-                </h3>
+            <div className="tp-split">
+              <div>
+                <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 20 }}>Research Objectives</h3>
+                <p className="tp-body">Through user interviews and surveys, I wanted to:</p>
               </div>
-              <div className="lg:col-span-7 lg:pt-1">
-                {Array.isArray(project.researchObjectives) ? (
-                  <div className="max-w-2xl">
-                    <p className="text-base md:text-lg text-black leading-relaxed mb-6">Through user interviews and surveys, I wanted to:</p>
-                    <ul className="flex flex-col gap-5">
-                      {project.researchObjectives.map((line: string, idx: number) => (
-                        <li key={idx} className="flex items-start gap-4 text-base md:text-lg text-black leading-relaxed">
-                          <span className="text-black font-bold select-none mt-1">•</span>
-                          <span className="leading-relaxed">{line}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : (
-                  <div className="max-w-2xl">
-                    <p className="text-base md:text-lg text-black leading-relaxed mb-6">Through user interviews and surveys, I wanted to:</p>
-                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.researchObjectives}</div>
-                  </div>
-                )}
-              </div>
+              {Array.isArray(project.researchObjectives) ? (
+                <SnagList title="Objectives" note="Ticked off in research" items={project.researchObjectives} />
+              ) : (
+                <Snap tilt={-1} className="tp-sheet tp-snag"><div className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.researchObjectives}</div></Snap>
+              )}
             </div>
           )}
 
           {project.researchInsights && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-              {project.researchInsights.map((insight: any, idx: number) => (
-                <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-3 bg-white border border-black p-8 rounded-xl h-full">
-                  <h4 className="text-xl font-bold uppercase tracking-tight text-black">{insight.title}</h4>
-                  <p className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{insight.description}</p>
-                </motion.div>
-              ))}
-            </div>
+            <Slips items={project.researchInsights.map((insight: any, idx: number) => ({ label: `Insight 0${idx + 1}`, title: insight.title, description: insight.description }))} />
           )}
 
           {(project.userInsights || project.userInsightsCards) && (
-            <div className="rounded-[2.5rem] bg-white border border-black p-8 md:p-12 lg:p-16 flex flex-col gap-12">
-              <div className="flex flex-col gap-3 max-w-3xl">
-                <span className="text-xs font-bold uppercase tracking-[0.28em] text-black">Research Signal</span>
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">User Insights</h3>
-              </div>
+            <div>
+              <Head level={3} title="User Insights" note="Research signal" />
               {project.userInsights && (project.userInsights.benefitsImage || project.userInsights.insightsImage) && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-                  {project.userInsights.benefitsImage && (
-                    <div className="flex flex-col gap-4">
-                      <h4 className="text-xl font-bold uppercase tracking-tight text-left text-black">User Perceived Benefits</h4>
-                      <div className="w-full rounded-[2rem] overflow-hidden bg-white p-4 flex items-center justify-center">
-                        <img src={project.userInsights.benefitsImage} alt="User Benefits" className={mediaImg} loading="lazy" decoding="async" />
-                      </div>
-                    </div>
-                  )}
-                  {project.userInsights.insightsImage && (
-                    <div className="flex flex-col gap-4">
-                      <h4 className="text-xl font-bold uppercase tracking-tight text-left text-black">User Priorities</h4>
-                      <div className="w-full rounded-[2rem] overflow-hidden bg-white p-4 flex items-center justify-center">
-                        <img src={project.userInsights.insightsImage} alt="User Insights" className={mediaImg} loading="lazy" decoding="async" />
-                      </div>
-                    </div>
-                  )}
+                <div className="tp-split tp-split--top" style={{ marginBottom: 72 }}>
+                  {project.userInsights.benefitsImage && <Frame src={project.userInsights.benefitsImage} alt="User Benefits" caption="User perceived benefits" tilt={-1.5} taped />}
+                  {project.userInsights.insightsImage && <Frame src={project.userInsights.insightsImage} alt="User Insights" caption="User priorities" tilt={1.2} taped />}
                 </div>
               )}
               {project.userInsightsCards && project.userInsightsCards.length > 0 && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {project.userInsightsCards.map((card: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="bg-white p-8 rounded-[2rem] border border-black flex flex-col gap-4">
-                      <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Insight 0{idx + 1}</span>
-                      <h4 className="text-xl font-bold uppercase tracking-tight text-black leading-tight">{card.title}</h4>
-                      <p className="text-base md:text-lg text-black leading-relaxed">{card.description}</p>
-                    </motion.div>
-                  ))}
-                </div>
+                <Slips items={project.userInsightsCards.map((card: any, idx: number) => ({ label: `Insight 0${idx + 1}`, title: card.title, description: card.description }))} />
               )}
             </div>
           )}
 
           {project.keyFindings && (
             <div>
-              <h3 className="mb-8 md:mb-10 text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Key Findings</h3>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-                {project.keyFindings.map((finding: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-2 text-left bg-white border border-black rounded-2xl p-6">
-                    <span className="text-5xl md:text-7xl font-bold text-black">{finding.stat}</span>
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">{finding.label}</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{finding.description}</p>
-                  </motion.div>
-                ))}
-              </div>
+              <Head level={3} title="Key Findings" />
+              <NumberedSheets items={project.keyFindings.map((f: any) => ({ big: f.stat, title: f.label, description: f.description }))} />
             </div>
           )}
         </div>
@@ -1000,118 +1373,53 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Ideation & Definition",
       desc: "How Might We, Pillars, Ideation, Solution",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
-          {project.howMightWe && (
-            <div className="grid grid-cols-1 gap-6">
-              <div className="bg-black text-white rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] transition-shadow duration-500 hover:shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] p-8 md:p-12 min-h-[220px] md:min-h-[280px] flex items-center overflow-hidden relative">
-                <div className="absolute inset-x-8 top-8 h-px bg-white/25" />
-                <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold uppercase tracking-tight leading-none text-white">How Might We...</h2>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {project.howMightWe.map((question: string, index: number) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="rounded-[2rem] bg-white text-black p-6 md:p-8 min-h-[220px] flex flex-col justify-between border border-black">
-                    <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Question 0{index + 1}</span>
-                    <p className="text-xl md:text-2xl leading-relaxed font-medium tracking-[-0.01em]">{question}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {project.howMightWe2 && (
-            <div className="rounded-[2.5rem] bg-white text-black p-8 md:p-12 min-h-[220px] md:min-h-[280px] flex flex-col justify-between border border-black overflow-hidden relative">
-              <div className="absolute inset-x-8 top-8 h-px bg-black" />
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">Question 01</span>
-              <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold uppercase tracking-tight leading-tight max-w-5xl text-black">{project.howMightWe2[0]}</h2>
-            </div>
-          )}
+        <div className="tp-stack">
+          {project.howMightWe && <Letter title={project.title} questions={project.howMightWe} prefix />}
+          {project.howMightWe2 && <Letter title={project.title} questions={[project.howMightWe2[0]]} prefix={false} />}
 
           {project.pillars2 && project.pillars2.length > 0 && (
-            <div className="flex flex-col gap-16 md:gap-24">
-              {project.pillars2[0] && (
-                <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="w-full">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                    <div className="lg:col-span-4 flex flex-col gap-4">
-                      <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight leading-tight text-black">{project.pillars2[0].title}</h3>
-                      <p className="text-base md:text-lg text-black leading-relaxed">{project.pillars2[0].description}</p>
-                    </div>
-                    <div className="lg:col-span-8 rounded-2xl overflow-hidden p-4 bg-white">
-                      <img src={project.pillars2[0].image} alt={project.pillars2[0].title} className={mediaImg} loading="lazy" decoding="async" />
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-              {project.pillars2.length > 1 && (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
-                  {project.pillars2.slice(1).map((pillar: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6 items-start text-left group">
-                      <div className="w-full aspect-video rounded-2xl overflow-hidden p-4 bg-white">
-                        <img src={pillar.image} alt={pillar.title} className={mediaImg} loading="lazy" decoding="async" />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <h4 className="text-xl font-bold uppercase tracking-tight text-black">{pillar.title}</h4>
-                        <p className="text-base md:text-lg text-black leading-relaxed">{pillar.description}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <CardTrack title="Design Pillars" note="Three ideas carry the redesign" media="tp-card-media--wide"
+              cards={project.pillars2.map((p: any, idx: number) => ({ ...p, label: `Pillar 0${idx + 1}` }))} />
           )}
 
           {project.pillars && (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-12">
-              {project.pillars.map((pillar: any, idx: number) => (
-                <motion.div key={idx} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6 items-start text-left group">
-                  <div className="w-full aspect-square rounded-2xl overflow-hidden p-2 bg-white">
-                    <img src={pillar.image} alt={pillar.title} className={mediaImg} loading="lazy" decoding="async" />
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">{pillar.title}</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{pillar.description}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <CardTrack title="Scenarios" note="How a visit unfolds" media="tp-card-media--wide"
+              cards={project.pillars.map((p: any, idx: number) => ({ ...p, label: `Scenario 0${idx + 1}` }))} />
           )}
 
           {project.ideation && (
-            <div className="flex flex-col gap-16">
-              <div className="flex flex-col gap-8 max-w-4xl text-left">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">Ideation</h3>
-              </div>
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6">
-                <div className="w-full bg-white p-6 md:p-12 rounded-2xl">
-                  <img src={project.ideation.heroFlow} alt="Hero Flow" className={mediaImg} loading="lazy" decoding="async" />
-                </div>
-                <p className="text-xs md:text-sm text-black font-bold uppercase tracking-widest text-center">{project.ideation.heroFlowCaption}</p>
-              </motion.div>
-              <div className="bg-white border border-black p-8 md:p-16 rounded-[2rem] flex flex-col gap-12">
-                <div className="flex flex-col gap-2 text-left">
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">Laying the Foundation</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">Initial Wireframe Iterations</p>
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-12">
-                  {project.ideation.wireframes.map((wire: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-6">
-                      <div className="w-full max-w-[280px] mx-auto overflow-hidden rounded-xl flex justify-center items-center bg-white">
-                        <img src={wire.image} alt={wire.caption} className={mediaImg} loading="lazy" decoding="async" />
-                      </div>
-                      <div className="flex flex-col gap-2 text-center">
-                        <p className="text-base md:text-lg font-bold uppercase tracking-tight text-black">{wire.caption.includes(':') ? wire.caption.split(':')[0] : wire.caption}</p>
-                        <p className="text-sm md:text-base text-black leading-relaxed">{wire.caption.includes(':') ? wire.caption.split(':')[1] : ""}</p>
-                      </div>
-                    </motion.div>
-                  ))}
+            <div>
+              <Head level={3} title="Ideation" intro={project.ideation.question} />
+              <Frame src={project.ideation.heroFlow} alt="Hero Flow" caption={project.ideation.heroFlowCaption} tilt={-0.8} taped />
+              <div style={{ marginTop: "clamp(72px, 11svh, 120px)" }}>
+                <Head level={3} title="Laying the Foundation" note="Initial wireframe iterations" />
+                <div className="tp-pj-track tp-pj-track--3">
+                  {project.ideation.wireframes.map((wire: any, idx: number) => {
+                    const [label, rest] = wire.caption.includes(':') ? wire.caption.split(':') : [wire.caption, ""];
+                    return (
+                      <Snap key={idx} className="tp-card" tilt={[-1.4, 1, -0.6][idx % 3]} delay={(idx % 3) * 0.08}>
+                        <div className="tp-card-media tp-card-media--tall tp-taped" style={{ overflow: "visible" }}>
+                          <img src={wire.image} alt={wire.caption} loading="lazy" decoding="async" />
+                        </div>
+                        <div className="tp-cap">
+                          <h4 className="tp-h3">{label}</h4>
+                          {rest && <p className="tp-body">{rest.trim()}</p>}
+                        </div>
+                      </Snap>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           )}
 
           {project.solution && (
-            <div className="flex flex-col gap-4">
-              <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">The Solution</h3>
-              <p className="text-base md:text-lg text-black leading-relaxed max-w-3xl">{project.solution}</p>
+            <div className="tp-split">
+              <div>
+                <h3 className="tp-h2 tp-h2--sm">The Solution</h3>
+                <Note tilt={-2} className="tp-head-note">One AI layer across every tool <Arrow /></Note>
+              </div>
+              <Snap tilt={-1} className="tp-sheet tp-snag"><p className="tp-body">{project.solution}</p></Snap>
             </div>
           )}
         </div>
@@ -1126,180 +1434,152 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Design & Architecture",
       desc: "Branding, Design System, Key Functions, Interfaces",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="tp-stack">
           {project.branding && (
-            <div className="flex flex-col gap-16 md:gap-20">
-              <div>
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black mb-8">Building the Brand</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed max-w-3xl">{project.branding.description}</p>
+            <div>
+              <Head level={3} title="Building the Brand" note="The brand, room by room" />
+              <div className="tp-plan">
+                <Room col="1 / 6" row="1 / 3" dx={-3} dy={-1} door>
+                  <Note>Design system</Note>
+                  <p className="tp-body">{project.branding.description}</p>
+                </Room>
+                {project.branding.shapes && (
+                  <Room col="6 / 13" row="1 / 2" dx={3} dy={-1}>
+                    <Note>Palette</Note>
+                    <div className="tp-swatches">
+                      {project.branding.shapes.map((shape: any, idx: number) => (
+                        <div key={idx} className="tp-swatch">
+                          <span style={{ backgroundColor: shape.color ?? '#000' }} />
+                          <span className="tp-small">{shape.color}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </Room>
+                )}
+                {(project.branding.logoDescription || project.branding.logoImage) && (
+                  <Room col="6 / 13" row="2 / 3" dx={2} dy={1} door>
+                    <h4 className="tp-h3">Logo Design</h4>
+                    <div className="tp-split" style={{ gap: 24 }}>
+                      <p className="tp-body">{project.branding.logoDescription}</p>
+                      <img src={project.branding.logoImage} alt="Logo" className="tp-img" style={{ maxHeight: 180 }} loading="lazy" decoding="async" />
+                    </div>
+                  </Room>
+                )}
+                {project.branding.featuresImage && (
+                  <Room col="1 / 13" row="3 / 4" dy={2}>
+                    <Note>Components</Note>
+                    <img src={project.branding.featuresImage} alt="Feature" className="tp-img" loading="lazy" decoding="async" />
+                  </Room>
+                )}
               </div>
-              {project.branding.shapes && (
-                <div className="flex justify-center items-center gap-6 flex-wrap">
-                  {project.branding.shapes.map((shape: any, idx: number) => (
-                    <div key={idx} className="rounded-full border border-black" style={{ backgroundColor: shape.color ?? '#000', width: `${shape.size}px`, height: `${shape.size}px`, opacity: shape.opacity ?? 1, filter: `blur(${shape.blur ?? 0}px)` }} />
-                  ))}
-                </div>
-              )}
-              {(project.branding.logoDescription || project.branding.logoImage) && (
-                <div className="flex flex-col lg:flex-row justify-center items-center gap-8 lg:gap-16 mx-auto max-w-5xl w-full">
-                  <div className="flex flex-col items-center lg:items-start text-center lg:text-left gap-6 max-w-lg">
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">Logo Design</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{project.branding.logoDescription}</p>
-                  </div>
-                  <div className="flex justify-center items-center p-4 rounded-xl bg-white">
-                    <img src={project.branding.logoImage} alt="Logo" className={mediaImg} loading="lazy" decoding="async" />
-                  </div>
-                </div>
-              )}
-              {project.branding.featuresImage && (
-                <div className="border-t border-black pt-16">
-                  <img src={project.branding.featuresImage} alt="Feature" className={`${mediaImg} rounded-xl`} loading="lazy" decoding="async" />
-                </div>
-              )}
             </div>
           )}
 
           {project.branding2 && (
-            <div className="flex flex-col gap-10 md:gap-14">
-              <div className="max-w-3xl">
-                <p className="text-sm uppercase tracking-[0.22em] text-black mb-3">{project.branding2.sectionLabel}</p>
-                <h3 className="text-3xl md:text-5xl font-bold tracking-tight text-black mb-5">{project.branding2.title}</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.branding2.intro}</p>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-stretch">
-                <div className="flex flex-col gap-6">
-                  <div className="rounded-[2rem] bg-white border border-black p-6 md:p-8 h-full">
-                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-black mb-3">{project.branding2.rebranding.title}</p>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{project.branding2.rebranding.description}</p>
-                  </div>
-                  <div className="rounded-[2rem] bg-white border border-black p-6 md:p-8">
-                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-black mb-3">{project.branding2.colorPalette.title}</p>
-                    <p className="text-base md:text-lg text-black leading-relaxed mb-6">{project.branding2.colorPalette.description}</p>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                      {project.branding2.colorPalette.colors.map((color: string, idx: number) => (
-                        <div key={idx} className="rounded-2xl overflow-hidden border border-black bg-white">
-                          <div className="w-full h-20" style={{ backgroundColor: color }} />
-                          <div className="px-4 py-3 border-t border-black"><p className="text-sm font-medium text-black">{color}</p></div>
-                        </div>
-                      ))}
+            <div>
+              <Head level={3} title={project.branding2.title} note={project.branding2.sectionLabel} intro={project.branding2.intro} />
+              <div className="tp-plan">
+                <Room col="1 / 5" row="1 / 2" dx={-2} dy={-1} door>
+                  <h4 className="tp-h3">{project.branding2.rebranding.title}</h4>
+                  <p className="tp-body">{project.branding2.rebranding.description}</p>
+                </Room>
+                <Room col="1 / 5" row="2 / 4" dx={-3} dy={1}>
+                  <h4 className="tp-h3">{project.branding2.iconSet.title}</h4>
+                  <p className="tp-body">{project.branding2.iconSet.description}</p>
+                  {project.branding2.iconSet.image && <img src={project.branding2.iconSet.image} alt="Icon set" className="tp-img" style={{ maxHeight: 200 }} loading="lazy" decoding="async" />}
+                </Room>
+                <Room col="5 / 9" row="1 / 4" dy={-2}>
+                  <h4 className="tp-h3">Typography</h4>
+                  {project.branding2.typography.map((type: any, idx: number) => (
+                    <div key={idx} style={{ paddingTop: 14, borderTop: "1px dashed #000" }}>
+                      <p className="tp-h3" style={{ fontWeight: 600 }}>{type.name}</p>
+                      <Note>{type.role}</Note>
+                      <p className="tp-small" style={{ margin: "10px 0", overflowWrap: "anywhere" }}>{type.sample}</p>
+                      <p className="tp-small">{type.description}</p>
                     </div>
-                  </div>
-                  <div className="rounded-[2rem] bg-white border border-black p-6 md:p-8">
-                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-black mb-3">{project.branding2.iconSet.title}</p>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{project.branding2.iconSet.description}</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-6">
-                  <div className="rounded-[2rem] bg-white border border-black p-6 md:p-8 flex flex-col gap-6">
-                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-black">Typography</p>
-                    {project.branding2.typography.map((type: any, idx: number) => (
-                      <div key={idx} className="rounded-2xl bg-white border border-black p-5 md:p-6">
-                        <div className="flex flex-col gap-2 mb-4">
-                          <h4 className="text-xl md:text-2xl font-bold text-black">{type.name}</h4>
-                          <p className="text-xs md:text-sm uppercase tracking-widest text-black">{type.role}</p>
-                        </div>
-                        <p className="text-sm md:text-base text-black leading-relaxed mb-4 break-words">{type.sample}</p>
-                        <p className="text-sm md:text-base text-black leading-relaxed">{type.description}</p>
+                  ))}
+                </Room>
+                <Room col="9 / 13" row="1 / 3" dx={3} dy={-1} door>
+                  <h4 className="tp-h3">{project.branding2.colorPalette.title}</h4>
+                  <p className="tp-body">{project.branding2.colorPalette.description}</p>
+                  <div className="tp-swatches">
+                    {project.branding2.colorPalette.colors.map((color: string, idx: number) => (
+                      <div key={idx} className="tp-swatch" style={{ width: 64 }}>
+                        <span style={{ backgroundColor: color }} />
+                        <span className="tp-small">{color}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="rounded-[2rem] bg-white border border-black p-6 md:p-8">
-                    <p className="text-xs font-bold uppercase tracking-[0.22em] text-black mb-3">{project.branding2.logo.title}</p>
-                    <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-center">
-                      <div><p className="text-base md:text-lg text-black leading-relaxed">{project.branding2.logo.description}</p></div>
-                      <div className="flex justify-center md:justify-end">
-                        <div className="rounded-2xl bg-white p-6">
-                          <img src={project.branding2.logo.image} alt="Films Foundation Logo" className={mediaImg} loading="lazy" decoding="async" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                </Room>
+                <Room col="9 / 13" row="3 / 4" dx={2} dy={2}>
+                  <h4 className="tp-h3">{project.branding2.logo.title}</h4>
+                  <p className="tp-body">{project.branding2.logo.description}</p>
+                  <img src={project.branding2.logo.image} alt="Films Foundation Logo" className="tp-img" style={{ maxHeight: 140 }} loading="lazy" decoding="async" />
+                </Room>
               </div>
             </div>
           )}
 
           {project.designSystem && (
-            <div className="flex flex-col gap-16">
-              <div className="max-w-3xl">
-                <p className="text-sm uppercase tracking-[0.22em] text-black mb-3">Design System</p>
-                <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-black mb-4">Built with {project.designSystem.method}</h2>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.designSystem.description}</p>
-              </div>
-              {project.designSystem?.tokens && (
-                <div className="rounded-2xl overflow-hidden bg-white">
-                  <img src={project.designSystem.tokens.atomsImage} alt="Atoms" className="block w-full h-auto" loading="lazy" decoding="async" />
-                </div>
-              )}
+            <div>
+              <Head level={3} title={`Built with ${project.designSystem.method}`} note="Design system" intro={project.designSystem.description} />
+              {project.designSystem?.tokens && <Frame src={project.designSystem.tokens.atomsImage} alt="Atoms" tilt={-0.8} taped />}
             </div>
           )}
 
           {project.keyFunctions && (
-            <div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start mb-16">
-                <div className="flex flex-col gap-6 text-left">
-                  <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">Key Functions</h3>
-                  <p className="text-base md:text-lg text-black leading-relaxed">{project.keyFunctions.description}</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-                {project.keyFunctions.functions.map((func: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="group flex flex-col gap-6">
-                    <div className={`w-full aspect-[2/3] rounded-2xl overflow-hidden flex items-center justify-center bg-white ${func.visual === 'chip' ? 'p-6 sm:p-8' : 'p-8'}`}>
-                      {func.visual === 'chip' ? <CentralizedChip /> : <img src={func.image} alt={func.title} className={project.id === 'soc' ? 'block w-full h-full object-cover object-top' : mediaImg} loading="lazy" decoding="async" />}
-                    </div>
-                    <div className="flex flex-col gap-2 text-left">
-                      <h4 className="text-xl font-bold uppercase tracking-tight text-black">{func.title}</h4>
-                      <p className="text-base md:text-lg text-black leading-relaxed">{func.description}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+            <CardTrack
+              title="Key Functions"
+              intro={project.keyFunctions.description}
+              note="What it does"
+              media={project.id === 'museon' || project.id === 'soc' ? "tp-card-media--tall" : "tp-card-media--wide"}
+              cover={project.id === 'soc'}
+              cards={project.keyFunctions.functions.map((func: any, idx: number) => ({
+                ...func,
+                label: `Function 0${idx + 1}`,
+                visual: func.visual === 'chip' ? <div style={{ width: "100%", height: "100%", padding: 24 }}><CentralizedChip /></div> : undefined,
+              }))}
+            />
           )}
 
           {project.cisoInterface && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="lg:col-span-5 rounded-2xl overflow-hidden">
-                <img src={project.cisoInterface.image} alt="CISO interface" className="block w-full h-auto max-h-[760px] object-contain mx-auto bg-white" loading="lazy" decoding="async" />
-              </motion.div>
-              <div className="lg:col-span-7 flex flex-col gap-6">
-                <p className="text-sm uppercase tracking-[0.22em] text-black">{project.cisoInterface.label}</p>
-                <h2 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-black">{project.cisoInterface.title}</h2>
-                <p className="text-base md:text-lg text-black leading-relaxed font-medium">{project.cisoInterface.description}</p>
-                <ul className="flex flex-col divide-y divide-black border-t border-b border-black">
+            <div className="tp-ct">
+              <div>
+                <Note tilt={-2}>{project.cisoInterface.label}</Note>
+                <h3 className="tp-h2 tp-h2--sm" style={{ margin: "14px 0 18px" }}>{project.cisoInterface.title}</h3>
+                <p className="tp-body">{project.cisoInterface.description}</p>
+                <dl className="tp-dl" style={{ marginTop: 28 }}>
                   {project.cisoInterface.features.map((f: any, idx: number) => (
-                    <li key={idx} className="py-4 flex gap-4">
-                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-black" />
-                      <p className="text-base md:text-lg text-black leading-relaxed"><span className="font-bold text-black">{f.title}: </span>{f.description}</p>
-                    </li>
+                    <div key={idx}>
+                      <dt className="tp-body">{f.title}</dt>
+                      <dd className="tp-body">{f.description}</dd>
+                    </div>
                   ))}
-                </ul>
-                {project.cisoInterface.note && <p className="text-sm text-black">{project.cisoInterface.note}</p>}
+                </dl>
+                {project.cisoInterface.note && <p className="tp-small" style={{ marginTop: 16 }}>{project.cisoInterface.note}</p>}
+              </div>
+              <div className="tp-photo">
+                <Frame src={project.cisoInterface.image} alt="CISO interface" tilt={1.2} />
+                <span className="tp-note tp-photo-tag" style={{ transform: "rotate(-2deg)" }}>CISO view</span>
               </div>
             </div>
           )}
 
           {project.conversationalAgent && (
-            <div className="flex flex-col gap-10">
-              <div className="max-w-3xl flex flex-col gap-4">
-                <p className="text-sm uppercase tracking-[0.22em] text-black">{project.conversationalAgent.label}</p>
-                <h2 className="text-3xl md:text-5xl font-bold uppercase tracking-tight text-black">{project.conversationalAgent.title}</h2>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.conversationalAgent.description}</p>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <div className="lg:col-span-7 rounded-2xl bg-white p-4 md:p-6">
-                  <img src={project.conversationalAgent.image} alt="Persistent workspace" className="block w-full h-auto" loading="lazy" decoding="async" />
-                </div>
-                <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {project.conversationalAgent.features.map((f: any, idx: number) => (
-                    <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="rounded-2xl bg-white border border-black p-6 flex flex-col gap-2">
-                      <span className="text-xs font-bold uppercase tracking-[0.22em] text-black">0{idx + 1}</span>
-                      <h4 className="text-lg font-bold uppercase tracking-tight text-black">{f.title}</h4>
-                      <p className="text-sm md:text-base text-black leading-relaxed">{f.description}</p>
-                    </motion.div>
-                  ))}
-                </div>
+            <div>
+              <Head level={3} title={project.conversationalAgent.title} note={project.conversationalAgent.label} intro={project.conversationalAgent.description} />
+              <div className="tp-plan">
+                <Room col="1 / 8" row="1 / 5" dx={-3}>
+                  <Note>The workspace</Note>
+                  <img src={project.conversationalAgent.image} alt="Persistent workspace" className="tp-img" loading="lazy" decoding="async" />
+                </Room>
+                {project.conversationalAgent.features.map((f: any, idx: number) => (
+                  <Room key={idx} col="8 / 13" row={`${idx + 1} / ${idx + 2}`} dx={3} dy={idx - 1.5} door={idx === 0}>
+                    <Note>0{idx + 1}</Note>
+                    <h4 className="tp-h3">{f.title}</h4>
+                    <p className="tp-small">{f.description}</p>
+                  </Room>
+                ))}
               </div>
             </div>
           )}
@@ -1315,70 +1595,53 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Prototyping & Testing",
       desc: "Prototypes, Testing Objectives, Usability Results",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
-          {project.testing && (
-            <div className="flex flex-col gap-4">
-              <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">{project.testing.title}</h3>
-              <p className="text-base md:text-lg text-black leading-relaxed max-w-3xl">{project.testing.description}</p>
-            </div>
-          )}
+        <div className="tp-stack">
+          {project.testing && <Head level={3} title={project.testing.title} intro={project.testing.description} />}
 
           {project.testingObjectives && (
             <div>
-              <h3 className="mb-12 text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">Testing Objectives</h3>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {project.testingObjectives.map((obj: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-4 p-8 bg-white rounded-2xl border border-black">
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">{obj.title}</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{obj.description}</p>
-                  </motion.div>
-                ))}
-              </div>
+              <Head level={3} title="Testing Objectives" note="What we set out to learn" />
+              <NumberedSheets items={project.testingObjectives} />
             </div>
           )}
 
           {project.userTesting && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-              <div className="lg:col-span-5 flex flex-col gap-4">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">{project.userTesting.title || "User Testing"}</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.userTesting.description}</p>
+            <div className="tp-split">
+              <div>
+                <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 20 }}>{project.userTesting.title || "User Testing"}</h3>
+                <p className="tp-body">{project.userTesting.description}</p>
               </div>
-              <div className="lg:col-span-7 grid grid-cols-1 gap-8">
+              <div style={{ display: "grid", gap: 48 }}>
                 {project.userTesting.images.map((img: string, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="w-full rounded-2xl overflow-hidden bg-white p-2 md:p-3">
-                    <img src={img} alt={`User Testing ${idx + 1}`} className={mediaImg} loading="lazy" decoding="async" />
-                  </motion.div>
+                  <Frame key={idx} src={img} alt={`User Testing ${idx + 1}`} tilt={idx % 2 ? 1.8 : -2.4} taped />
                 ))}
               </div>
             </div>
           )}
 
           {project.usabilityResults && (
-            <div className="max-w-4xl mx-auto text-center flex flex-col gap-8">
-              <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">{project.usabilityResults.title}</h3>
-              <p className="text-base md:text-lg text-black leading-relaxed font-medium italic">"{project.usabilityResults.description}"</p>
-            </div>
+            <Snap tilt={-1.2} className="tp-sheet tp-slip" style={{ maxWidth: 860, marginLeft: "auto", marginRight: "auto" }}>
+              <Note>{project.usabilityResults.title}</Note>
+              <blockquote><p className="tp-quote" style={{ fontSize: "clamp(21px, 2.2vw, 28px)" }}>"{project.usabilityResults.description}"</p></blockquote>
+            </Snap>
           )}
 
           {project.iterations && (
-            <div className="flex flex-col gap-16 md:gap-20">
-              <div className="flex flex-col gap-4 max-w-3xl">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">{project.iterations.title}</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.iterations.description}</p>
-              </div>
-              <div className="flex flex-col gap-16 md:gap-32">
+            <div>
+              <Head level={3} title={project.iterations.title} intro={project.iterations.description} />
+              <Snap className="tp-book">
                 {project.iterations.items.map((item: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-                    <div className={`flex flex-col gap-4 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
-                      <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
-                      <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
+                  <div key={idx} className="tp-page">
+                    <span className="tp-note tp-margin">Iteration 0{idx + 1}</span>
+                    <Frame src={item.image || "/placeholder-image.png"} alt={item.title} tilt={idx % 2 ? 1.8 : -2.4} taped />
+                    <div className="tp-entry">
+                      <h4>{item.title}</h4>
+                      <p className="tp-body">{item.description}</p>
+                      <Rule />
                     </div>
-                    <div className={`w-full rounded-2xl overflow-hidden p-2 md:p-6 bg-white flex justify-center ${idx % 2 === 1 ? 'lg:order-1' : ''}`}>
-                      <img src={item.image || "/placeholder-image.png"} alt={item.title} className={mediaImg} loading="lazy" decoding="async" />
-                    </div>
-                  </motion.div>
+                  </div>
                 ))}
-              </div>
+              </Snap>
             </div>
           )}
         </div>
@@ -1393,78 +1656,78 @@ function ScrollyTelling({ project }: { project: any }) {
       title: "Outcomes & Delivery",
       desc: "Final Prototype, Conversion Rate, Nice to Haves, Takeaways",
       content: (
-        <div className="flex flex-col gap-16 md:gap-24 w-full">
+        <div className="tp-stack">
           {project.conversionRate && (
             <div>
-              <div className="flex flex-col gap-4 mb-10 max-w-3xl">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">{project.conversionRate.title}</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.conversionRate.description}</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {project.conversionRate.metrics.map((metric: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col justify-center items-center gap-2 p-10 bg-black text-white rounded-[2rem] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] transition-shadow duration-500 hover:shadow-[0_32px_70px_-24px_rgba(0,0,0,0.55)] text-center">
-                    <span className="text-5xl font-bold text-white mb-2">{metric.value}</span>
-                    <span className="text-sm font-bold uppercase tracking-widest text-white">{metric.label}</span>
-                  </motion.div>
-                ))}
-              </div>
+              <Head level={3} title={project.conversionRate.title} intro={project.conversionRate.description} />
+              <NumberedSheets items={project.conversionRate.metrics.map((m: any) => ({ big: m.value, title: m.label }))} />
             </div>
           )}
 
           {project.niceToHaves && (
-            <div>
-              <div className="flex flex-col gap-4 mb-12 max-w-3xl">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">{project.niceToHaves.title}</h3>
-                <p className="text-base md:text-lg text-black leading-relaxed">{project.niceToHaves.description}</p>
+            <Snap tilt={0} className="tp-folder">
+              <span className="tp-tab">Nice to haves</span>
+              <div className="tp-fq">
+                <div>
+                  <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 18 }}>{project.niceToHaves.title}</h3>
+                  <p className="tp-body">{project.niceToHaves.description}</p>
+                </div>
+                <div>
+                  {project.niceToHaves.items.map((item: any, idx: number) => (
+                    <details key={idx}>
+                      <summary>
+                        <span className="tp-h3" style={{ fontSize: 20 }}>{item.title}</span>
+                        <span className="tp-icon" aria-hidden="true"><Plus size={20} /></span>
+                      </summary>
+                      <p className="tp-body">{item.description}</p>
+                    </details>
+                  ))}
+                </div>
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {project.niceToHaves.items.map((item: any, idx: number) => (
-                  <motion.div key={idx} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.3 }} className="flex flex-col gap-3 p-8 bg-white rounded-2xl border border-black">
-                    <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
-                    <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+            </Snap>
           )}
 
           {project.responsibilities && (
-            <div className="max-w-6xl mx-auto w-full">
-              <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-center mb-16 text-black">Key Responsibilities & Focus Areas</h3>
-              <div className="flex flex-col gap-24">
+            <div>
+              <Head level={3} title="Key Responsibilities & Focus Areas" note={`${project.responsibilities.length} parts of the job`} />
+              <div style={{ display: "grid", gap: "clamp(72px, 11svh, 120px)" }}>
                 {project.responsibilities.map((item: any, index: number) => (
-                  <motion.div key={index} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.3 }} className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                    <div className={`order-2 ${index % 2 === 0 ? 'lg:order-1' : 'lg:order-2'}`}>
-                      <h4 className="text-xl font-bold uppercase tracking-tight text-black mb-4">{item.title}</h4>
-                      <p className="text-base md:text-lg text-black leading-relaxed">{item.desc}</p>
+                  <div key={index} className="tp-split">
+                    <div style={{ order: index % 2 === 0 ? 0 : 1 }}>
+                      <span className="tp-num" style={{ marginBottom: 18 }}>{index + 1}</span>
+                      <h4 className="tp-h2 tp-h2--sm" style={{ marginBottom: 16 }}>{item.title}</h4>
+                      <p className="tp-body">{item.desc}</p>
                     </div>
-                    <div className={`order-1 ${index % 2 === 0 ? 'lg:order-2' : 'lg:order-1'}`}>
-                      <div className="rounded-xl overflow-hidden bg-white p-4">
-                        <img src={item.image} alt={item.title} className={mediaImg} loading="lazy" decoding="async" />
-                      </div>
-                    </div>
-                  </motion.div>
+                    <Frame src={item.image} alt={item.title} tilt={index % 2 ? 1.8 : -2} taped />
+                  </div>
                 ))}
               </div>
             </div>
           )}
 
           {project.takeaways && (
-            <div className="max-w-4xl mx-auto text-center flex flex-col gap-10">
-              <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">Takeaways</h3>
-              <p className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line max-w-3xl mx-auto font-medium">{project.takeaways}</p>
+            <div className="tp-split">
+              <div>
+                <h3 className="tp-h2 tp-h2--sm">Takeaways</h3>
+                <Note tilt={-2} className="tp-head-note">What I carry forward <Arrow /></Note>
+              </div>
+              <Snap tilt={-1} className="tp-sheet tp-snag">
+                <p className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.takeaways}</p>
+              </Snap>
             </div>
           )}
 
           {project.finalPrototype && (
-            <div className="grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-8 lg:gap-12 items-center bg-white rounded-[2rem] p-6 md:p-10 lg:p-12 border border-black">
-              <div className="flex flex-col items-start gap-6">
-                <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-black">Final Prototype</h3>
-                <a href={project.finalPrototype.link} target="_blank" rel="noopener noreferrer" className="px-8 py-4 border border-black text-black uppercase tracking-widest text-sm md:text-base font-bold hover:bg-black hover:text-white transition-all duration-300 rounded-md">View Final Version</a>
+            <div className="tp-ct">
+              <div>
+                <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 18 }}>Final Prototype</h3>
+                <p className="tp-body" style={{ marginBottom: 28 }}>The finished, clickable version in Figma.</p>
+                <PaperButton href={project.finalPrototype.link} external>View Final Version</PaperButton>
               </div>
               {project.bannerImage && (
-                <div className="w-full rounded-2xl overflow-hidden bg-white">
-                  <img src={project.bannerImage} alt="Final Prototype Showcase" className={mediaImg} loading="lazy" decoding="async" />
+                <div className="tp-photo">
+                  <Frame src={project.bannerImage} alt="Final Prototype Showcase" tilt={1.2} />
+                  <span className="tp-note tp-photo-tag" style={{ transform: "rotate(-2deg)" }}>Final interface</span>
                 </div>
               )}
             </div>
@@ -1475,10 +1738,9 @@ function ScrollyTelling({ project }: { project: any }) {
   }
 
   const [activeSection, setActiveSection] = useState(sections[0]?.id || "");
-  // The bar belongs to this section only: it hides once the section has scrolled past the viewport bottom
+  // The strip belongs to this wrapper only: it hides once the wrapper has scrolled past the viewport bottom
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [barVisible, setBarVisible] = useState(true);
-  const barRef = useRef<HTMLDivElement>(null);
 
   // A string key, so the listener only re-attaches when the section list really changes
   const sectionIdsKey = sections.map(s => s.id).join(",");
@@ -1489,7 +1751,6 @@ function ScrollyTelling({ project }: { project: any }) {
 
     const update = () => {
       frame = 0;
-      // The section whose top has crossed the middle of the viewport is the one being read
       const readingLine = window.innerHeight * 0.5;
       let current = ids[0] ?? "";
       for (const id of ids) {
@@ -1518,67 +1779,50 @@ function ScrollyTelling({ project }: { project: any }) {
   if (!sections.length) return null;
 
   return (
-    <div ref={wrapperRef} className="relative w-full bg-white border-t border-black">
-      {/* Sticky UI Overlay */}
+    <div ref={wrapperRef} className="tp relative w-full bg-white border-t border-black">
+      {/* Floating paper strip: the chapter index */}
       <div className={`sticky top-0 h-[100dvh] -mb-[100dvh] w-full pointer-events-none flex flex-col justify-end z-50 transition-opacity duration-200 ${barVisible ? "opacity-100" : "opacity-0"}`}>
-        <div ref={barRef} className="w-full bg-white border-t border-black py-8 px-6 pointer-events-auto">
-          <div className="max-w-7xl mx-auto flex justify-between items-end">
-            {/* Index */}
-            <div className="flex flex-col gap-2 w-1/2">
-              {sections.map(s => (
+        <nav className="tp-sheet tp-strip" aria-label="Case study chapters">
+          <span className="tp-mark" aria-hidden="true"><span /><span /><span /><span /></span>
+          <ul className="tp-strip-links">
+            {sections.map((s, idx) => (
+              <li key={s.id}>
                 <a
-                  key={s.id}
                   href={`#${s.id}`}
                   aria-current={activeSection === s.id ? "true" : undefined}
                   onClick={(e) => {
                     e.preventDefault();
                     const el = document.getElementById(s.id);
                     if (!el) return;
-                    // Centre the section in the space above the fixed bar
-                    const barH = barRef.current?.offsetHeight ?? 0;
-                    const sectionMid = el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2;
-                    window.scrollTo({ top: Math.max(0, sectionMid - (window.innerHeight - barH) / 2), behavior: "smooth" });
+                    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 88), behavior: "smooth" });
                   }}
-                  className={`text-[25px] md:text-[40px] leading-none transition-colors duration-200 ease-out ${
-                    activeSection === s.id ? "text-black font-semibold" : "text-neutral-600 font-medium hover:text-black"
-                  }`}
                 >
-                  {s.title}
+                  0{idx + 1} {s.title}
                 </a>
-              ))}
-            </div>
-            {/* Description */}
-            <div className="w-1/2 relative h-[100px] md:h-[120px] flex items-end justify-end">
-              {sections.map(s => (
-                <div
-                  key={s.id}
-                  aria-hidden={activeSection !== s.id}
-                  className={`absolute bottom-0 right-0 w-full md:w-[400px] text-right transition-all duration-200 ease-out ${
-                    activeSection === s.id ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2 pointer-events-none"
-                  }`}
-                >
-                  <span className="text-[18px] md:text-[25px] lg:text-[30px] leading-tight text-black font-medium block">
-                    {s.desc}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
-      {/* Content */}
+      {/* Chapters */}
       <div className="relative z-10 bg-white">
-        {sections.map(s => (
-          <div id={s.id} key={s.id} className={SECTION_Y}>
-            <div className="max-w-7xl mx-auto px-6 flex flex-col gap-24">
-              <div className="w-full h-px opacity-0" />
+        {sections.map((s, idx) => (
+          <section id={s.id} key={s.id} className="tp-sec" aria-labelledby={`${s.id}-title`}>
+            <div className="tp-wrap">
+              <div className="tp-chap">
+                <span className="tp-num">{idx + 1}</span>
+                <div>
+                  <h2 id={`${s.id}-title`} className="tp-h2">{s.title}</h2>
+                  <Note tilt={-1.5} className="tp-head-note">{s.desc}</Note>
+                </div>
+              </div>
               {s.content}
             </div>
-          </div>
+          </section>
         ))}
-        {/* Clearance so the last section can scroll clear of the fixed bar */}
-        <div aria-hidden="true" className="h-[40vh]" />
+        {/* Clearance so the last chapter can scroll clear of the strip */}
+        <div aria-hidden="true" className="h-[120px]" />
       </div>
     </div>
   );
@@ -1610,12 +1854,13 @@ export function ProjectDetail() {
   return (
     <div className="bg-white text-black min-h-screen font-sans">
       <Navbar />
+      <style>{tpCss}</style>
 
-      {/* overflow-x-clip (not overflow-hidden) keeps the sticky index/description bar fixed while scrolling */}
+      {/* overflow-x-clip (not overflow-hidden) keeps the sticky strip and sticky columns working while scrolling */}
       <main className="w-full overflow-x-clip bg-white">
 
         {/* ========================================================= */}
-        {/* 1. OVERVIEW & CONTEXT */}
+        {/* 1. OVERVIEW & CONTEXT (unchanged) */}
         {/* ========================================================= */}
         <section className="w-full bg-white pt-28 md:pt-32 pb-0">
           <div className="max-w-7xl mx-auto px-6">
@@ -1684,30 +1929,32 @@ export function ProjectDetail() {
           </div>
         </section>
 
+        {/* ========================================================= */}
+        {/* WHAT I DID: three price-style sheets */}
+        {/* ========================================================= */}
         {(project.video || project.contribution || project.disclosure) && (
-          <section className={`${SECTION_Y} w-full bg-white text-black`}>
-            <div className="max-w-5xl mx-auto px-6 flex flex-col gap-12">
-              {project.video && (/\.gif(\?|$)/i.test(project.video) ? (
-                <img src={project.video} alt={`${project.title} walkthrough`} loading="lazy" decoding="async" className="w-full rounded-2xl bg-white object-contain" />
-              ) : (
-                <video src={project.video} controls playsInline preload="metadata" className="w-full rounded-2xl bg-white" />
-              ))}
-              {project.contribution && (
-                <div className="flex flex-col gap-8">
-                  <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black">What I Did</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {project.contribution.map((item: any, idx: number) => (
-                      <div key={idx} className="flex flex-col gap-3 p-8 bg-white rounded-2xl border border-black">
-                        <h4 className="text-xl font-bold uppercase tracking-tight text-black">{item.title}</h4>
-                        <p className="text-base md:text-lg text-black leading-relaxed">{item.description}</p>
-                      </div>
-                    ))}
-                  </div>
+          <section className="tp tp-sec">
+            <div className="tp-wrap">
+              {project.video && (
+                <div style={{ marginBottom: "clamp(72px, 11svh, 120px)" }}>
+                  {/\.gif(\?|$)/i.test(project.video) ? (
+                    <Frame src={project.video} alt={`${project.title} walkthrough`} tilt={-0.8} taped />
+                  ) : (
+                    <Snap tilt={-0.8} className="tp-frame tp-taped">
+                      <video src={project.video} controls playsInline preload="metadata" style={{ display: "block", width: "100%" }} />
+                    </Snap>
+                  )}
                 </div>
               )}
+              {project.contribution && (
+                <>
+                  <Head title="What I Did" note="My part of the work" />
+                  <NumberedSheets items={project.contribution} />
+                </>
+              )}
               {project.disclosure && (
-                <p className="text-sm md:text-base text-black leading-relaxed border-l-2 border-black pl-4">
-                  <span className="font-bold uppercase tracking-widest text-black">Confidentiality. </span>
+                <p className="tp-small tp-foot" style={{ paddingLeft: 16, borderLeft: "2px solid #000" }}>
+                  <span style={{ fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em" }}>Confidentiality. </span>
                   {project.disclosure}
                 </p>
               )}
@@ -1716,70 +1963,62 @@ export function ProjectDetail() {
         )}
 
         {/* ========================================================= */}
-        {/* 3. PROBLEM SPACE */}
+        {/* 3. PROBLEM SPACE: snag-list split, benchmarking as price sheets */}
         {/* ========================================================= */}
         {(project.problem || project.problem2 || project.benchmarking) && (
-          <section className={`${SECTION_Y} w-full bg-white`}>
-            <div className="max-w-7xl mx-auto px-6">
+          <section className="tp tp-sec">
+            <div className="tp-wrap tp-stack">
               {project.problem && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-                  <div className="lg:col-span-4 flex flex-col justify-center">
-                    <h3 className="text-3xl md:text-4xl font-bold uppercase tracking-tight text-left text-black mb-6">The Problem</h3>
-                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.problem}</div>
+                <div className="tp-split tp-split--wide">
+                  <div>
+                    <h2 className="tp-h2" style={{ marginBottom: 24 }}>The Problem</h2>
+                    <div className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.problem}</div>
                   </div>
-                  <div className={`lg:col-span-8 flex items-center justify-center w-full ${project.id === 'soc' ? 'overflow-visible pt-32 pb-4' : 'overflow-hidden rounded-2xl'}`}>
-                    {project.id === 'soc' ? <ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} /> : (
-                      <img src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" className={`${mediaImg} rounded-2xl`} loading="lazy" decoding="async" />
-                    )}
-                  </div>
+                  {project.id === 'soc' ? (
+                    <div style={{ paddingTop: 128, paddingBottom: 16 }}>
+                      <ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} />
+                    </div>
+                  ) : (
+                    <Frame src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" tilt={1.2} taped />
+                  )}
                 </div>
               )}
               {project.problem2 && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mt-16 md:mt-24">
-                  <div className="lg:col-span-4 flex flex-col justify-center">
-                    <h4 className="text-xl md:text-2xl font-bold uppercase tracking-tight text-black mb-4">One Stakeholder, Not Enough</h4>
-                    <div className="text-base md:text-lg text-black leading-relaxed whitespace-pre-line">{project.problem2}</div>
+                <div className="tp-split tp-split--wide">
+                  <div>
+                    <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 18 }}>One Stakeholder, Not Enough</h3>
+                    <div className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.problem2}</div>
                   </div>
-                  <div className="lg:col-span-8 flex items-center justify-center w-full">
-                    <StakeholderTerminal />
-                  </div>
+                  <Snap tilt={-1}><StakeholderTerminal /></Snap>
                 </div>
               )}
               {project.benchmarking && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mt-16 md:mt-24 border-t border-black pt-16">
-                  <div className="lg:col-span-4 flex flex-col gap-4">
-                    <h4 className="text-2xl font-bold uppercase text-black">{project.benchmarking.title}</h4>
-                    <p className="text-black leading-relaxed">{project.benchmarking.description}</p>
-                  </div>
-                  <div className="lg:col-span-8 flex flex-col gap-8">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {project.benchmarking.competitors.map((c: any, idx: number) => (
-                        <div key={idx} className="border border-black rounded-2xl p-6 bg-white">
-                          <h5 className="font-bold text-lg uppercase text-black mb-4">{c.name}</h5>
-                          <div className="mb-4">
-                            <span className="font-bold text-xs uppercase text-black mb-1 block">Strengths</span>
-                            <ul className="list-disc pl-4 text-sm text-black space-y-1">
-                              {c.strengths.map((s: string, i: number) => <li key={i}>{s}</li>)}
-                            </ul>
-                          </div>
-                          <div>
-                            <span className="font-bold text-xs uppercase text-black mb-1 block">Weaknesses</span>
-                            <ul className="list-disc pl-4 text-sm text-black space-y-1">
-                              {c.weaknesses.map((w: string, i: number) => <li key={i}>{w}</li>)}
-                            </ul>
-                          </div>
+                <div>
+                  <Head level={3} title={project.benchmarking.title} note={project.benchmarking.subtitle} intro={project.benchmarking.description} />
+                  <ul className="tp-sheets">
+                    {project.benchmarking.competitors.map((c: any, idx: number) => (
+                      <Snap as="li" key={idx} tilt={SHEET_TILTS[idx % 3]} delay={(idx % 3) * 0.08} className="tp-sheet tp-psheet">
+                        <span className="tp-big">{c.name}</span>
+                        <div>
+                          <Note>Strengths</Note>
+                          <ul className="tp-dash" style={{ marginTop: 8 }}>
+                            {c.strengths.map((s: string, i: number) => <li key={i} className="tp-small">{s}</li>)}
+                          </ul>
                         </div>
-                      ))}
+                        <div>
+                          <Note>Weaknesses</Note>
+                          <ul className="tp-dash tp-dash--minus" style={{ marginTop: 8 }}>
+                            {c.weaknesses.map((w: string, i: number) => <li key={i} className="tp-small">{w}</li>)}
+                          </ul>
+                        </div>
+                      </Snap>
+                    ))}
+                  </ul>
+                  {project.benchmarking.findings && (
+                    <div style={{ maxWidth: 720, marginTop: "clamp(64px, 10svh, 100px)" }}>
+                      <SnagList title="Findings" note="Carried into the redesign" items={project.benchmarking.findings} />
                     </div>
-                    {project.benchmarking.findings && (
-                      <div className="border border-black rounded-2xl p-6 bg-white">
-                        <span className="font-bold text-xs uppercase text-black mb-3 block">Findings</span>
-                        <ul className="list-disc pl-4 text-base text-black space-y-2">
-                          {project.benchmarking.findings.map((f: string, i: number) => <li key={i}>{f}</li>)}
-                        </ul>
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </div>
               )}
             </div>
@@ -1787,17 +2026,13 @@ export function ProjectDetail() {
         )}
 
         {/* ========================================================= */}
-        {/* 2. PROCESS MAP */}
+        {/* 2. PROCESS MAP: sticky contact sheet beside the steps */}
         {/* ========================================================= */}
         {project.processMap && (
-          <section className={`${SECTION_Y} w-full bg-white`}>
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="mb-12 md:mb-16 max-w-3xl">
-                <p className="text-sm uppercase tracking-[0.22em] text-black mb-3">Process</p>
-                <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-black mb-4">Design Process Map</h2>
-                <p className="text-base md:text-lg text-black leading-relaxed">A structured overview of the research, definition, and design phases that shaped the project.</p>
-              </div>
-              <ProcessCarousel phases={project.processMap} />
+          <section className="tp tp-sec">
+            <div className="tp-wrap">
+              <Head title="Design Process Map" note="Process" intro="A structured overview of the research, definition, and design phases that shaped the project." />
+              <ProcessMethod phases={project.processMap} />
             </div>
           </section>
         )}
@@ -1807,18 +2042,21 @@ export function ProjectDetail() {
         {/* ========================================================= */}
         <ScrollyTelling project={project} />
 
-        {/* Next Project Footer */}
+        {/* Next Project: footer-style wordmark */}
         {project.nextProject && (
-          <section className="relative w-full h-[60vh] md:h-[50vh] overflow-hidden group bg-white border-t border-black">
-            {project.nextProject.image && (
-              <img src={project.nextProject.image} alt="Next Project" className="absolute inset-0 w-full h-full object-cover opacity-20" loading="lazy" decoding="async" />
-            )}
-            <div className="absolute inset-0 bg-white/90 transition-colors duration-500 group-hover:bg-white/70" />
-            <div className="relative z-10 h-full max-w-7xl mx-auto px-6 flex flex-col justify-center">
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-black mb-4 block">Next Project</span>
-              <Link to={project.nextProject.link} className="text-5xl md:text-7xl lg:text-8xl font-bold uppercase tracking-tighter text-black hover:text-gray-600 transition-colors inline-block">
-                {project.nextProject.title}
-              </Link>
+          <section className="tp tp-next">
+            <div className="tp-wrap tp-next-grid">
+              <div>
+                <Note tilt={-2}>Next project <Arrow /></Note>
+                <Link to={project.nextProject.link} className="tp-next-word">{project.nextProject.title}</Link>
+                <Link to={project.nextProject.link} className="tp-btn">
+                  <span className="tp-btn__tile"><ArrowRight size={16} /></span>
+                  Open case study
+                </Link>
+              </div>
+              {project.nextProject.image && (
+                <Frame src={project.nextProject.image} alt="Next Project" tilt={2} taped imgClassName="tp-img" />
+              )}
             </div>
           </section>
         )}
