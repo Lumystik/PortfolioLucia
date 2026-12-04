@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'motion/react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
@@ -865,7 +865,7 @@ const tpCss = `
 }
 `;
 
-const settleEase = [0.2, 0.7, 0.2, 1] as const;
+const settleEase: [number, number, number, number] = [0.2, 0.7, 0.2, 1];
 
 // Paper settling into place: drops a grid square from a small tilt and lands at its own tilt.
 function Snap({ as = "div", tilt = 0, delay = 0, className, style, children, ...rest }: any) {
