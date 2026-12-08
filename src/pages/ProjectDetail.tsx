@@ -1409,7 +1409,12 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
 }
 
 // Files in /public resolve against the site's base path, so the video works under a GitHub Pages sub-path too.
-const publicUrl = (path: string) => `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
+// Images and videos live in the repo's root images/ and videos/ folders (../../ from here). Listing them with
+// import.meta.glob makes Vite copy each file into dist and return its final URL, so GitHub Pages serves them.
+// Anything not matched falls back to the site's base path (a public/ folder), which is how the local preview works.
+// @ts-ignore: import.meta.glob is added by Vite at build time
+const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const publicUrl = (path: string) => bundled[`../../${path}`] ?? `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
 function FinalVideo({ src, poster }: { src: string; poster?: string }) {
   const reduce = useReducedMotion();
