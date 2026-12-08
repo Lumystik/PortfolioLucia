@@ -1,13 +1,15 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { TaxonomyQueue, CisoMini, CisoPlugin } from '../components/SocEmbeds';
 
 const projectsData: Record<string, any> = {
   "museon": {
     id: "museon",
+    sitemap: { title: "Information architecture", src: "images/museon-ia.png", alt: "Information architecture of Museon: dashboard, calendar, projects, staff and profile", caption: "Five main pages after log-in. Dashboard widgets link straight into the calendar, projects and staff pages." },
     title: "MUSE*ON",
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/988251ade7a50360d870b2b630818e7291a7d458/images/museon_hero.jpg?raw=true",
     overview: "Developing an all-in-one software for small museum staff that aims to streamline the workflow and improve the management of different areas of the institution, in order to optimize current museum resources.",
@@ -16,7 +18,7 @@ const projectsData: Record<string, any> = {
     timeline:"4 months",
     team: "Lucia Medina, Martina Braidotti, Ilario Pedone, Agnese Rosselli, Mark Waisara",
     prototypeLink: "https://www.figma.com/proto/16viMWZsHOU9SkmpbSpTd5/FINAL-UI-spaced?node-id=2248-9671&starting-point-node-id=703%3A8427&scaling=scale-down&content-scaling=fixed&t=aO2g8BW8sOtXyiVT-1",
-    problem: "Staff at small museums often face fragmented workflows. \n\n With only 4 full-time staff managing 59 events and exhibitions a year across 6 different tools, the team is constantly stretched thin.",
+    problem: "Staff at small museums often face fragmented workflows. \n\n Four full-time staff run 59 events and exhibitions a year across 6 different tools.",
     problemImage: "https://github.com/Lumystik/PortfolioLucia/blob/e26793d1c7a5be6de4360cc29f526af2d89a09e6/images/museon_problem.png?raw=true",
     processMap: [
       { phase: "Research", steps: ["Desk research", "On-site research", "Ecosystem map", "Research key findings"] },
@@ -35,13 +37,13 @@ const projectsData: Record<string, any> = {
       ]
     },
     testingObjectives: [
-      { title: "VALIDATE CONCEPT", description: "I wanted to ensure that the features are everything the user expects and wants out of this app. Hearing additional feedback and suggestions helped better tailor it towards the staff's needs." },
-      { title: "OBSERVE USER FLOW", description: "Watching first-time users navigate the dashboard determined if the onboarding screens were helpful and if users were able to easily complete their tasks without errors." },
-      { title: "BENCHMARK BRANDING", description: "As a new brand, I wanted to gauge how users responded to the name, color palette, and general aesthetics of the application." }
+      { title: "VALIDATE CONCEPT", description: "Check the features match what staff expect, and gather suggestions to tailor the app." },
+      { title: "OBSERVE USER FLOW", description: "Watch first-time users on the dashboard: did onboarding help, and could they finish tasks without errors?" },
+      { title: "BENCHMARK BRANDING", description: "See how users respond to a new brand: the name, the palette and the overall look." }
     ],
     usabilityResults: {
       title: "USABILITY RESULTS",
-      description: "Both museum staff and interns had very positive reactions to the app. Staff had follow-up questions about connecting their existing calendars and internal databases, which indicates that they were considering real-life integration. All of the above were slated on the product roadmap which was extremely validating."
+      description: "Staff and interns reacted very positively. Staff asked how to connect their existing calendars and databases, a sign they were picturing real use, and all of it went onto the product roadmap."
     },
     conversionRate: {
       title: "CONVERSION RATE SIMULATION",
@@ -70,9 +72,9 @@ const projectsData: Record<string, any> = {
       ]
     },
     userInsightsCards: [
-      { title: "INTEGRATION IS ESSENTIAL", description: "10 out of 11 users expected tasks, calendars, collections, and notes to work as one connected system." },
-      { title: "SHORTCUTS DRIVE EFFICIENCY", description: "9 out of 11 users looked for faster ways to create tasks, schedule events, or access project information." },
-      { title: "VISIBILITY REDUCES FRICTION", description: "10 out of 11 users relied on shared calendar and team information before making planning decisions." }
+      { title: "INTEGRATION IS ESSENTIAL", description: "10 of 11 users expected tasks, calendars, collections and notes to work as one system." },
+      { title: "SHORTCUTS DRIVE EFFICIENCY", description: "9 of 11 users wanted quicker ways to create tasks and schedule events." },
+      { title: "VISIBILITY REDUCES FRICTION", description: "10 of 11 users checked the shared calendar and team information before planning." }
     ],
     targetUsers: {
       description: "We identified two primary user archetypes within the museum staff ecosystem, each with distinct drivers and needs.",
@@ -84,7 +86,7 @@ const projectsData: Record<string, any> = {
     },
     branding: {
       description: "The design system was built to be clean, accessible, and highly functional, prioritizing data visualization and task management. It includes standardized colors, buttons, dropdown menus, and calendar components.",
-      logoDescription: "We were drawn to the asterisk as a symbol of connection, and wanted to incorporate its radiating structure as a mark that points toward information, toward people, toward the institution itself.",
+      logoDescription: "We chose the asterisk as a symbol of connection: a radiating mark that points toward information, people and the institution.",
       logoImage: "https://github.com/Lumystik/PortfolioLucia/blob/ac040a0ff68481a4ef9745568ded5b5c9b484a5b/images/museonlogo.png?raw=true",
       featuresImage: "https://github.com/Lumystik/PortfolioLucia/blob/dfc97077f6303fd7953feeb6d4e1a8efdce42b2e/images/button.png?raw=true",
       shapes: [
@@ -107,7 +109,7 @@ const projectsData: Record<string, any> = {
     finalPrototype: {
       link: "https://www.figma.com/proto/16viMWZsHOU9SkmpbSpTd5/FINAL-UI-spaced?node-id=2248-9671&starting-point-node-id=703%3A8427&scaling=scale-down&content-scaling=fixed&t=aO2g8BW8sOtXyiVT-1",
     },
-    takeaways: "We began with an in-depth research phase to understand the museum as an ecosystem of interconnected stakeholders, workflows, and responsibilities. This background-research process was complex and took over a month, as we needed to clearly define the core problem before moving into solutions. Through staff interviews and organizational mapping, we created visual schemas that helped us analyze how the museum operates and explain the problem from a top-down perspective. ",
+    takeaways: "Research came first. A month of staff interviews and organisational mapping let us define the problem top-down before designing.",
     nextProject: {
       title: "ART BEYOND DIMENSION",
       link: "/project/art-beyond-dimension",
@@ -159,8 +161,7 @@ const projectsData: Record<string, any> = {
       description: "Young adults seeking visual, social, and interactive cultural experiences.",
       personas: [
         { title: "Sara: The Explorer", description: "Student in Milan who enjoys visual discovery, social sharing, and memorable cultural experiences.", image: "https://github.com/Lumystik/PortfolioLucia/blob/45a4994bc6796acff20cf10557be4895111209d5/images/user_dimension.png?raw=true" }
-      ],
-      conclusion: "She wants museum experiences to feel personal, visual, and easy to engage with."
+      ]
     },
     pillars: [
       { title: "Scenario 1: Art Discovery", description: "Visitors explore artworks with audio guidance and visual interaction.", image: "https://github.com/Lumystik/PortfolioLucia/blob/8d6557cb60be6d6c688474d132989b0a8bec9580/images/scenario_1.png?raw=true" },
@@ -190,22 +191,22 @@ const projectsData: Record<string, any> = {
     team: "Kadam Tanishka, Lucia Medina Galan, Dilara Tanrıöven, Wang Xinyu, Wu Junxi",
     prototypeLink: "https://www.figma.com/design/MWvYkF7ybuKjE7SPnGi8po/Assignment?node-id=689-5581&p=f&t=Iu5EfBOZk9ZYcJA2-0",
     pillars2: [
-      { title: "Streamlined Architecture", description: "Reorganized the website structure to introduce a clear Home page, categorized Films (In Theaters vs. Archives), and simplified navigation to reduce cognitive load.", image: "https://github.com/Lumystik/PortfolioLucia/blob/480139cc265caba04a43d21ff472ecb4824be7ea/images/ia.png?raw=true" },
-      { title: "Timeless Rebranding", description: "Created a new visual identity using warm, earthy tones and a contemporary typography system to reflect the institution's historical and cultural significance.", image: "https://github.com/Lumystik/PortfolioLucia/blob/472122f8a272fe070e22e2dfd8f160e41befbb0f/images/timeless_rebrandingfilms.png?raw=true" },
-      { title: "Accessible Design", description: "Ensured the new interface passes color blindness accessibility tests (Protanomaly, Deuteranomaly, Achromatopsia) and features highly legible components.", image: "https://github.com/Lumystik/PortfolioLucia/blob/a6aa894fecb0c8e5cf48a6cb9971194b453a3e30/images/accessibility_test.gif?raw=true" }
+      { title: "Streamlined Architecture", description: "A clear Home page, films split into In Theaters and Archives, and simpler navigation.", image: "https://github.com/Lumystik/PortfolioLucia/blob/480139cc265caba04a43d21ff472ecb4824be7ea/images/ia.png?raw=true" },
+      { title: "Timeless Rebranding", description: "A new identity of warm, earthy tones and contemporary type, true to the institution's history.", image: "https://github.com/Lumystik/PortfolioLucia/blob/472122f8a272fe070e22e2dfd8f160e41befbb0f/images/timeless_rebrandingfilms.png?raw=true" },
+      { title: "Accessible Design", description: "Passes colour-blindness tests, with highly legible components.", image: "https://github.com/Lumystik/PortfolioLucia/blob/a6aa894fecb0c8e5cf48a6cb9971194b453a3e30/images/accessibility_test.gif?raw=true" }
     ],
     processMap: [
       { phase: "Analysis Phase", items: [
-        { title: "Website", description: "Provide a detailed summary of the website, explaining its main purpose, the type of content or functionality it offers, and the specific services it provides to users." },
-        { title: "Users", description: "Utilize personas to represent target users, allowing for a deeper analysis of their needs and challenges." },
-        { title: "Tasks", description: "Analyze the primary functions of the website while employing heuristic evaluation to identify potential issues and areas for improvement." },
-        { title: "Competitors", description: "Conduct a thorough analysis of similar websites' strengths and weaknesses, identifying their key features, functionalities, and areas for improvement to gain insights for comparison and potential enhancement." }
+        { title: "Website", description: "Summarise the site's purpose, content and the services it offers." },
+        { title: "Users", description: "Use personas to analyse users' needs and challenges." },
+        { title: "Tasks", description: "Map the main tasks and run a heuristic evaluation to find issues." },
+        { title: "Competitors", description: "Compare similar sites' strengths, weaknesses and key features." }
       ]},
       { phase: "Redesign Phase", items: [
-        { title: "Information Architecture", description: "Existing IA and its problematic areas, a few testing rounds, and the design of the new IA of the website." },
-        { title: "Wireframes", description: "Wireframes for Cineteca Milano are preliminary sketches that outline the website’s structure, navigation flow, and key user interactions, ensuring a seamless and user-focused design." },
+        { title: "Information Architecture", description: "Audit the current IA, test it, and design the new one." },
+        { title: "Wireframes", description: "Sketch the structure, navigation and key interactions." },
         { title: "Design System", description: "Design patterns and components ensure consistency in branding and user interface." },
-        { title: "High Fidelity", description: "Finalize the user interface design for Cineteca Milano on both desktop and mobile, and simulate interactions to ensure a better user experience." }
+        { title: "High Fidelity", description: "Final desktop and mobile UI, with the interactions prototyped." }
       ]}
     ],
     benchmarking: {
@@ -223,9 +224,9 @@ const projectsData: Record<string, any> = {
         { task: "Book Tickets", cineteca: "4 pages / 7 clicks", tate: "10 pages / 11 clicks", getty: "9 pages / 12 clicks", bologna: "7 pages / 11 clicks" }
       ],
       findings: [
-        "Event filtering and clear categorization were common strengths in competitor platforms.",
-        "Ticket booking often became fragmented when users were redirected or forced through long flows.",
-        "Search, filters, recommendations, and clear CTAs became key patterns to carry into the redesign."
+        "Event filtering and clear categories were common strengths.",
+        "Booking broke down when users were redirected or pushed through long flows.",
+        "Search, filters, recommendations and clear CTAs became patterns to carry over."
       ]
     },
     ideation: {
@@ -244,7 +245,7 @@ const projectsData: Record<string, any> = {
         role: "Painter",
         age: "27 years old",
         archetype: "The Enthusiast",
-        bio: "Marco finds inspiration in the imaginative worlds of sci-fi films, often incorporating futuristic elements into his artwork. Documentaries fuel his curiosity, helping him explore diverse subjects and perspectives. He aims to bridge the gap between art and cinema.",
+        bio: "Marco draws on sci-fi worlds for his artwork and on documentaries for his curiosity. He wants to bridge art and cinema.",
         image: "https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=800&q=80",
         personality: [
           { left: "Introvert", right: "Extrovert", value: 40 },
@@ -269,10 +270,10 @@ const projectsData: Record<string, any> = {
       rebranding: { title: "Rebranding", description: "From Bold to Timeless: The redesign moves away from a bold and playful identity to one that is timeless, mature, and elegant." },
       colorPalette: { title: "Color Palette", description: "Warm tones and a clean visual language resonate with the institution’s cultural significance.", colors: ["#B65929", "#762C06", "#2A1002", "#6F5548", "#A4948C", "#CDC5C0", "#F5F5F7"] },
       typography: [
-        { name: "New Spirit", role: "Display Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "Used for headings and key moments in the interface, New Spirit adds a timeless and expressive tone that feels cultural and distinctive." },
-        { name: "Satoshi", role: "Body Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "Chosen for body copy and UI labels, Satoshi offers smooth curves and understated elegance, making the interface readable, contemporary, and highly usable." }
+        { name: "New Spirit", role: "Display Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "Used for headings and key moments, New Spirit adds a timeless, cultural tone." },
+        { name: "Satoshi", role: "Body Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "For body copy and UI labels: smooth curves and understated elegance that keep the interface readable." }
       ],
-      iconSet: { title: "Icon Set", description: "Rounded edges contribute to a soft, welcoming aesthetic that matches the brand tone. The icon set aligns with the brand’s refined and cultural tone while remaining highly legible.", image: "https://github.com/Lumystik/PortfolioLucia/blob/90447a2f7ee111e8353ee9c4b73e1a751b76556a/images/logo_set.png?raw=true" },
+      iconSet: { title: "Icon Set", description: "Rounded edges give a soft, welcoming feel that fits the brand while staying legible.", image: "https://github.com/Lumystik/PortfolioLucia/blob/90447a2f7ee111e8353ee9c4b73e1a751b76556a/images/logo_set.png?raw=true" },
       logo: { title: "Logo Design", description: "The new logo introduces a distinctive symbol that is abstract yet clear, suggesting an archive.", image: "https://github.com/Lumystik/PortfolioLucia/blob/6217c5f1edc51584a17ffed9f0a84e2d957e8d24/images/logo_cineteca.png?raw=true" }
     },
     keyFunctions: {
@@ -294,7 +295,7 @@ const projectsData: Record<string, any> = {
     },
     bannerImage: "https://github.com/Lumystik/PortfolioLucia/blob/11d3fa9ee9136bb0c7e859de3eadc6867282e25b/images/finalinterface_films.png?raw=true",
     finalPrototype: { link: "https://www.figma.com/design/MWvYkF7ybuKjE7SPnGi8po/Assignment?node-id=689-5581&p=f&t=u3MsALKiA01A94Ii-0" },
-    takeaways: "By applying ergonomic principles to the design, we transformed a cluttered and confusing website into a highly usable, accessible, and aesthetically pleasing platform. The new design significantly reduces cognitive load, improves task efficiency (e.g., streamlining the ticket booking flow), and provides a responsive experience across desktop and mobile devices.",
+    takeaways: "Applying ergonomic principles turned a cluttered, confusing site into a usable, accessible and good-looking one, with lower cognitive load, a shorter booking flow and a responsive experience on desktop and mobile.",
     nextProject: { title: "SEEDTAG", link: "/project/seedtag" }
   },
 
@@ -313,7 +314,7 @@ const projectsData: Record<string, any> = {
       { title: "Collaboration", desc: "Working with sales teams and CSMs to align creatives with client objectives and campaign strategies.", image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80" },
       { title: "Quality Assurance", desc: "Ensuring high-quality visual standards across all digital assets produced for global publishers.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/starbucks5.gif?raw=true" }
     ],
-    takeaways: "Working with global brands requires adaptability and a deep understanding of interactive design principles. I developed a strong intuition for attention and engagement, learning exactly what makes users stop scrolling.",
+    takeaways: "Working with global brands taught me adaptability and a strong feel for attention: what makes people stop scrolling.",
     nextProject: { title: "AGENTIC SOC", link: "/project/soc" }
   },
 
@@ -330,7 +331,7 @@ const projectsData: Record<string, any> = {
       functions: [
         { title: "VINCENT VAN GOGH", description: "Achieve entering Van Gogh's bedroom and finding the exit door to pass through the portal. Van Gogh chases you, threatening to cut off your ear.", image: "https://images.unsplash.com/photo-1580136608260-4eb11f4b24fe?w=800&q=80" },
         { title: "SALVADOR DALÍ", description: "Correctly navigate through the maze to find the portal and try to find an object from Dalí's paintings to escape.", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80" },
-        { title: "M. C. ESCHER", description: "Find the portal by traversing a path with altered reality. Stairs that go up and down the ceiling and walls. Villains chase you, and if they catch you, you die.", image: "https://images.unsplash.com/photo-1550684376-efcbd6e3f031?w=800&q=80" }
+        { title: "M. C. ESCHER", description: "Find the portal along a path of altered reality, with stairs on walls and ceilings and villains on your heels.", image: "https://images.unsplash.com/photo-1550684376-efcbd6e3f031?w=800&q=80" }
       ]
     },
     takeaways: "Integrating AI into game mechanics opened up new possibilities for dynamic art generation, creating a unique experience for every player.",
@@ -347,7 +348,7 @@ const projectsData: Record<string, any> = {
     timeline: "Ongoing",
     cisoInterface: {
       label: "CISO & Executive Interface",
-      title: "The Big Picture, On Request",
+      title: "The big picture, on request",
       description: "I designed a dedicated interface for CISOs and executives, who need the overall picture rather than analyst detail.",
       image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_ciso_interface.jpg?raw=true",
       features: [
@@ -361,35 +362,123 @@ const projectsData: Record<string, any> = {
     },
     conversationalAgent: {
       label: "Conversational Agent",
-      title: "A Persistent Workspace, Not a Chat Log",
+      title: "A persistent workspace, not a chat log",
       description: "As a team, we designed a conversational agent built around a persistent workspace, so context, actions and assumptions stay visible while the analyst and the agent work through a problem together.",
       image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_agent_workspace.png?raw=true",
       features: [
         { title: "Session state rail", description: "Keeps the active goal, target host and timeframe in view." },
         { title: "Conversation feed", description: "Every tool call the agent makes is shown as it happens." },
         { title: "Visual canvas", description: "Anchors such as network topology diagrams, tied to the conversation." },
-        { title: "Ghost layer", description: "Shows the assumptions the agent inferred, so the analyst can check or correct them." }
+        { title: "Ghost layer", description: "Shows the assumptions the agent inferred, for the analyst to check." }
       ]
     },
-    disclosure: "Developed during my internship at AmagisTech Italia. Figures and case data shown are illustrative, and internal product details are omitted under my confidentiality agreement.",
+    disclosure: "Developed during my internship at AmagisTech Italia. Figures and case data are illustrative; internal product details are omitted under my confidentiality agreement.",
     contribution: [
-      { title: "Design System", description: "Building the platform's design system, from tokens and atoms to page templates, and preparing clean handoff files for the engineering team." },
+      { title: "Design System", description: "The design system, from tokens to page templates, plus clean handoff files for engineering." },
       { title: "CISO Interface", description: "Designed a dedicated interface for CISOs and executives with milestones, suggested questions and on-demand reports." },
-      { title: "Research & Prototyping", description: "Ran card sorting with CISOs and analysts, then worked from rough sketches to interactive Figma prototypes, documenting each iteration." }
+      { title: "Research & Prototyping", description: "Ran card sorting with CISOs and analysts, then took the ideas from sketches to interactive Figma prototypes." }
     ],
-    howMightWe: [ "make agent activity and human decisions readable in the same queue?", "keep a dense analyst interface calm and scannable over long sessions, while giving executives and CISOs the view they actually need?", "give a design system one shared vocabulary for an agentic system?" ],
     team: "AmagisTech. Andrea Curcio (senior designer), Antonio Cervadoro (developer)",
-    problem: "Security teams work across many disconnected tools, each with its own login and way of working. Much of the job is repetitive, manual work that doesn't scale as a provider takes on more customers. Analysts should spend their time on judgment, not data entry, and whatever an AI does on their behalf has to stay visible while it happens.",
-    problemImage: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/problem.png?raw=true",
-    problem2: "SOCs currently consider only one stakeholder: the analyst. But CISOs and executives need to understand what the SOC is doing too, including the risk it removes and the value it delivers, without digging through analyst-level detail.",
-    solution: "An AI layer that sits across the existing tools and handles the repetitive, well-defined work. A coordinating AI understands a request, such as onboarding a new customer or looking into an alert, and hands it to a specialised AI worker built for that one job. Analysts keep the judgment calls, and whoever oversees the system sees each tool call, finding and decision as it happens.",
+    problem: "Security providers juggle tools that don't talk to each other, so skilled analysts lose their day to manual work.",
+    problemIntro: "Managed security providers watch over other companies' environments. Their analysts jump between separate tools, each with its own login and its own way of working.",
+    problems: [
+      { n: "01", title: "Scattered tools", text: "Endpoint protection, threat intelligence, security information and ticketing all live apart." },
+      { n: "02", title: "Manual, repetitive work", text: "The same fact pulled from three places, the same onboarding checklist for every customer, alerts triaged one by one." },
+      { n: "03", title: "It doesn't scale", text: "Every new customer adds more of the same work for the same analysts." },
+      { n: "04", title: "AI that asks for trust", text: "In security, “trust me” isn't enough. Analysts need to see what the AI does while it does it." },
+      { n: "05", title: "The CISO is left out", text: "SOC tools are built for analysts. CISOs need the risk removed and the value delivered, without analyst detail." }
+    ],
+    roleLogin: { src: "videos/soc-roles.mp4", poster: "videos/soc-roles-poster.jpg", caption: "One entry, two ways in. The CISO lands in a browser extension with reports; the analyst lands in the full operations console." },
+    // First workshop, from the transcript: translated from Italian and shortened. Roles only, no names or companies.
+    feedback1: [
+      { who: "CISO", quote: "Many vendors sell me people who watch tickets. I don't like that at all.", change: "Agents take the repetitive triage; people make the calls." },
+      { who: "Head of security operations", quote: "Next to that 94% confidence, give me an arrow to see what it's based on.", change: "Every agent decision shows the evidence behind it." },
+      { who: "CISO", quote: "I don't open consoles. I want a brief of what the agent did overnight.", change: "A separate CISO way in: a browser extension and a morning brief." },
+      { who: "Security leader", quote: "Dashboards for executives never worked. Build it for the people who work in it.", change: "The console was designed for analysts first." },
+      { who: "CISO", quote: "If it makes the slides for the board, then it gets interesting.", change: "One-click reports as PDF or slides." },
+      { who: "CISO", quote: "Show the incidents we avoided and what we spent. That story works with the board.", change: "Impact this quarter: losses avoided and hours reclaimed." }
+    ],
+    // Second workshop, paraphrased and translated from the session notes. No names or companies, roles only.
+    feedback: [
+      { who: "Security leader", quote: "There's no single report that fits everyone, or every quarter. Let me save my own structure, not a static deck.", change: "Reports start by asking who they are for." },
+      { who: "Security analyst", quote: "Let me filter by asset type or site, and right-click a widget to send it to the prompt.", change: "Report filters and a right-click menu on every widget." },
+      { who: "Security analyst", quote: "I shouldn't need the chatbot to fix one word. Let me edit the text by hand.", change: "Widgets and report text are editable in place." },
+      { who: "Security leader", quote: "An expired token once wiped a staging environment. No agent should hold every permission.", change: "A pool of narrow agents, each with per-action guardrails." },
+      { who: "Security leader", quote: "Treat it like a new antivirus: log only first, then let it block.", change: "Autonomy grows per asset group, starting from logs only." },
+      { who: "Security analyst", quote: "When I log in, I want my open cases first.", change: "Open cases became the analyst's default home." }
+    ],
+    question: "How might we take the repetitive work off analysts, across every tool and customer, without asking anyone to trust a black box?",
+    solution: "An AI layer across the existing tools takes on the repetitive work. A coordinating agent hands each request to a specialist agent, analysts keep the judgment calls, and every step stays visible.",
+    // Workshop participants, anonymised: names changed, no employer or organisation named.
+    personas: [
+      {
+        name: "Davide",
+        role: "Security Operations Manager, retail",
+        techLiterate: "High",
+        quote: "If your detection happens after the user reports the issue, it's not detection. It's confirmation.",
+        bio: "His perspective puts detection ahead of user-reported incidents, alongside an interest in how retail fraud is evolving.",
+        needs: [
+          "Spot threats such as brand impersonation and phishing while they happen in the customer's session, not days later.",
+          "Extend a Zero Trust mindset to customer sessions.",
+          "Correlate attack infrastructure, attacker activity and exposed customers into one coherent, real-time picture."
+        ],
+        frustrations: [
+          "Detection that only happens after a customer reports an issue.",
+          "How quickly attackers can spin up highly convincing, polished scam sites.",
+          "Loyalty programs and gift cards increasingly being targeted."
+        ],
+        traits: ["Pragmatic and hands-on", "Protective (the guardian)"],
+        tools: ["Threat intelligence & defense", "API security platforms", "Enterprise SOC tools"]
+      },
+      {
+        name: "Stefano",
+        role: "Head of ICT Security",
+        techLiterate: "High",
+        quote: "AI agents are the real challenge ahead: great opportunities, but also great risks.",
+        bio: "He sees AI agents as the next big challenge, bringing both significant opportunities and significant risks.",
+        needs: [
+          "A wizard to build, format and narrate the data step by step.",
+          "A pool of narrow agents (one only triggers EDR, one only runs antivirus), each with strict permissions to limit the blast radius.",
+          "Tools that map directly to regulatory frameworks such as NIS2 and ISO 27001 and support business continuity and disaster recovery plans."
+        ],
+        frustrations: [
+          "Tools that put speed ahead of safety limits: the blast radius of the 1% of times an AI goes rogue.",
+          "Vendors who assume a single reporting template or automated workflow works for every company.",
+          "Recovery plans that do not match real disruption."
+        ],
+        traits: ["The pragmatic skeptic (highly risk-aware)", "Methodical", "Strategic"],
+        tools: ["Vulnerability management", "SIEM & data analytics", "Enterprise networking", "Cloud infrastructure", "Identity & access management", "Python and Excel"]
+      },
+      {
+        name: "Elena",
+        role: "CISO, retail",
+        age: "30",
+        techLiterate: "High",
+        quote: "There's a time for strict rules and a time for an attacker's mindset, but doing it all well also takes creativity, grace and a lot of talking.",
+        bio: "A former ethical hacker turned tech leader, more interested in people than systems. She leads with empathy and open communication.",
+        needs: [
+          "Patch and vulnerability management data in reports.",
+          "Reports customised by audience, with text and widgets she can edit directly.",
+          "Scheduled, automated reports.",
+          "An agent that says explicitly which information is missing.",
+          "Post-incident lessons learned in the case view.",
+          "Incident classification aligned with industry standards."
+        ],
+        frustrations: [
+          "A tool or service that stops an analysis because data is missing.",
+          "No granular filtering, such as filtering a report by company site or asset type."
+        ],
+        traits: ["Deeply curious (the why seeker)", "Straight-shooting and proactive", "Assertive"],
+        tools: ["AI ethics", "Human-centric work environments", "MSSPs"]
+      }
+    ],
     audiences: [
       { title: "Buyers", description: "Companies looking for centralised AI security management across their whole environment." },
       { title: "Users", description: "Security analysts who would use it every day inside a security operations centre." }
     ],
     testing: {
       title: "First Iteration: User Testing",
-      description: "A six-step interactive workshop run with participants. First, a card-sorting step to find which building blocks people actually rely on, as opposed to those that would only be nice to have. Then a peer-review round, in which participants reviewed consoles built by others and answered short agreement-scale statements about fit, ease of use and how they prefer to interact with the system."
+      description: "Security leaders card-sorted the building blocks they rely on, got a console built from their choices, then tried each other's. What they said, and what it changed:"
     },
     processMap: [
       { phase: "Research", steps: ["Webinar 1 co-design with Andrea Curcio (Senior Designer)", "Full SOC component map", "Vendor analysis", "Card sorting & CISO questionnaire (14 executive cybersecurity chiefs, CTF session)"] },
@@ -400,11 +489,20 @@ const projectsData: Record<string, any> = {
       description: "The workspace is built from a small set of reusable parts: a navigation rail, page header, filter bar, data table and an agent panel.",
       functions: [
         { title: "CENTRALIZED TOOLS", description: "One workspace brings the separate security tools together, so analysts no longer log in to and switch between each one.", visual: "chip" },
-        { title: "NO BLACK BOX FOR ANALYSTS", description: "Every action the AI takes is visible as it happens: which tool it called, what it found, and what decision it made.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_no_black_box.png?raw=true" },
-        { title: "ADAPTABLE TO CISOS TOO", description: "The same system serves executives looking at the overall picture and analysts working through individual cases.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_ciso_interface.jpg?raw=true" }
+        { title: "NO BLACK BOX FOR ANALYSTS", description: "Every action the AI takes is visible as it happens: which tool it called, what it found, and what decision it made.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_no_black_box.png?raw=true" }
       ]
     },
-    takeaways: "Designing for a dark analyst tool meant that structure, hierarchy and a restrained colour system do the work that shadows and decoration would do elsewhere. Writing the system down as tokens, atoms and regions made handoff to engineering much faster, and designing a separate CISO view showed how one system can serve very different users.",
+    sitemap: { src: "images/soc-sitemap.png", caption: "The analyst console: Home, five sections, and the links that cross between them." },
+    finalVideo: { src: "videos/soc-final.mp4", poster: "videos/soc-final-poster.jpg", caption: "The workspace end to end: an analyst opens a case and its activity, the CISO asks for a report and the agent builds it, then the policies behind the agents." },
+    takeaways: "In a dark analyst tool, structure, hierarchy and a restrained palette replace shadows and decoration. Writing the system as tokens, atoms and regions sped up handoff, and the CISO view showed one system can serve very different users.",
+    // Lucia's own words; only lightly edited for flow. Keep her phrasing when changing this.
+    reflection: [
+      "This was a very enriching experience: seeing the project from end to end, from the vendor analysis to discussing with the team how the backend would connect to the interface.",
+      "Interviewing people, detecting patterns, embracing uncertainty, and still finding the piece of the puzzle that was missing was one of the most rewarding experiences I have gone through. I am deeply thankful for everything I have learned.",
+      "I am very passionate about how far UX and UI can go in solving the mystery behind the lack of trust towards the black box: how AI agents work underneath the surface.",
+      "We saw that a one-size-fits-all model is only one foundation out of the many that make up a product. It matters for one section, but it leaves the other aspects out.",
+      "Stretched across a whole product, one size fits all becomes one size fits no one."
+    ],
     nextProject: { title: "PIXELA", link: "/project/pixela" }
   }
 };
@@ -624,1209 +722,1121 @@ function HoverTitle({ text }: { text: string }) {
   );
 }
 
+
 // =========================================================
-// TEMPLATE LAYER: the Squarefoot stationery layouts in black on white.
-// Paper sheets with hard offset shadows, 3px corners, small tilts, pencil notes,
-// a sticky contact sheet, a floor plan, price sheets, a notebook, a letter,
-// a snag list and a folder. Every class is prefixed tp- so nothing leaks
-// into the hero and the info block, which keep their own styles.
+// CASE STUDY LAYOUT, below the hero and its details. It follows the reference design (content.pdf): numbered
+// sections with a big number and a thick rule, two-column subsections, hairline cards, masonry insight cards,
+// accordion pills in dark, red and light blue, framed images, and a closing "Thank you for watching".
+// Every class is prefixed rf- so nothing reaches the hero, the info block or the rest of the site.
 // =========================================================
-const tpCss = `
-@import url('https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@400;500&display=swap');
-.tp { --tp-ink: #000; --tp-paper: #fff; --tp-line: rgba(0,0,0,.2); --tp-shadow: 3px 3px 0 rgba(0,0,0,.16); --tp-shadow-2: 0 22px 44px -22px rgba(0,0,0,.45); --tp-r: 3px; color: #000; background: #fff; }
-.tp *, .tp *::before, .tp *::after { box-sizing: border-box; }
-.tp h2, .tp h3, .tp h4, .tp p, .tp ul, .tp ol, .tp dl, .tp dd, .tp figure, .tp blockquote { margin: 0; }
-.tp-wrap { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
-.tp-sec { padding: clamp(80px, 12svh, 130px) 0; }
-.tp .tp-stack > * + * { margin-top: clamp(88px, 13svh, 150px); }
+const rfCss = `
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+.rf { --rf-ink: #000; --rf-text: #1d1d1f; --rf-muted: #8a8a8e; --rf-faint: #d9d9dc; --rf-line: #ececee; --rf-dark: #3e4145; --rf-red: #d03535; --rf-blue: #dbe9fb; --rf-panel: #f2f2f3;
+  color: var(--rf-ink); background: #fff; padding-bottom: 120px; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.rf *, .rf *::before, .rf *::after { box-sizing: border-box; }
+.rf h2, .rf h3, .rf h4, .rf p, .rf ol, .rf ul, .rf dl, .rf dd, .rf figure { margin: 0; }
+.rf-wrap { width: min(1172px, calc(100% - 48px)); margin: 0 auto; }
 
-.tp-h2 { font-size: clamp(38px, 5.2vw, 72px); font-weight: 500; line-height: .98; letter-spacing: -.035em; }
-.tp-h2--sm { font-size: clamp(30px, 3.6vw, 48px); line-height: 1.02; letter-spacing: -.03em; }
-.tp-h3 { font-size: 23px; font-weight: 500; line-height: 1.15; letter-spacing: -.015em; }
-.tp-body { font-size: 17px; line-height: 1.55; }
-.tp-small { font-size: 14px; line-height: 1.45; letter-spacing: .005em; }
-.tp-note { display: inline-block; font-family: "Playpen Sans", "Comic Sans MS", cursive; font-size: 15px; font-weight: 400; line-height: 1.25; letter-spacing: .04em; text-transform: uppercase; color: #000; }
-.tp-note svg { display: inline-block; width: 2.6em; height: 1.1em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Numbered section: big title, big number, thick rule */
+.rf-sec { padding-top: 88px; }
+.rf-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 6px solid var(--rf-ink); }
+.rf-sec-head h2, .rf-sec-head span { font-size: clamp(44px, 5vw, 72px); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
+.rf-sec-body { padding-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 96px; }
+.rf-sec-body > *, .rf-sub, .rf-sub-below, .rf-cols > * { min-width: 0; }
 
-.tp-sheet { background: #fff; color: #000; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow); }
-.tp-frame { display: block; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); padding: 8px; box-shadow: var(--tp-shadow); }
-.tp-frame figcaption { margin-top: 8px; }
-.tp-img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; margin: 0 auto; background: #fff; }
-.tp-taped { position: relative; }
-.tp-taped::before { content: ""; position: absolute; z-index: 2; top: -12px; left: 50%; width: 88px; height: 24px; margin-left: -44px; background: rgba(0,0,0,.12); transform: rotate(3deg); }
-.tp-rule { height: 2px; background: #000; transform-origin: 0 50%; }
+/* Subsection: title, then intro on the left and an aside on the right */
+.rf-sub h3 { font-size: clamp(30px, 2.8vw, 40px); font-weight: 400; line-height: 1.15; letter-spacing: -.005em; margin-bottom: 26px; }
+.rf-cols { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 462px); justify-content: space-between; gap: 32px 48px; align-items: start; }
+.rf-text { font-size: 20px; font-weight: 300; line-height: 1.45; letter-spacing: .005em; color: var(--rf-text); }
+.rf-text p + p { margin-top: 28px; }
+.rf-sub-below { margin-top: 56px; }
+.rf-note { font-size: 20px; font-weight: 300; line-height: 1.45; color: var(--rf-text); align-self: end; }
+.rf-num { align-content: start; list-style: decimal; padding-left: 1.3em; font-size: 20px; font-weight: 300; line-height: 1.45; color: var(--rf-text); display: grid; gap: 2px; }
+.rf-num li::marker { font-variant-numeric: tabular-nums; }
+.rf-num small { display: block; font-size: 16px; color: var(--rf-muted); margin-bottom: 8px; }
 
-.tp-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px 72px; align-items: end; margin-bottom: 48px; }
-.tp-head--solo { grid-template-columns: minmax(0, 1fr); }
-.tp-head-note { display: block; margin-top: 14px; width: fit-content; }
-.tp-head-intro { max-width: 32em; }
+/* Cards */
+.rf-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.rf-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rf-card { padding: 24px 24px 30px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; }
+.rf-card h4 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 400; line-height: 1.2; letter-spacing: -.005em; margin-bottom: 26px; }
+.rf-card h4 em { font-style: normal; color: var(--rf-faint); }
+.rf-card .rf-text { font-size: 20px; }
+.rf-check { list-style: none; padding: 0; display: grid; gap: 22px; font-size: 20px; font-weight: 300; line-height: 1.4; color: var(--rf-text); }
+.rf-check li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; }
+.rf-check svg { margin-top: 6px; }
+.rf-check--dash li::before { content: "–"; }
+.rf-ol { list-style: decimal; padding-left: 0; list-style-position: inside; display: grid; gap: 22px; font-size: 20px; font-weight: 300; line-height: 1.4; color: var(--rf-text); }
+.rf-big { font-size: clamp(48px, 5vw, 72px); font-weight: 400; line-height: 1; letter-spacing: -.02em; margin-bottom: 14px; }
 
-.tp-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 18px 6px 6px; border: 1px solid #000; border-radius: var(--tp-r); background: #000; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.1; text-decoration: none; cursor: pointer; transition: color .3s; }
-.tp-btn::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fff; clip-path: inset(6px calc(100% - 38px) 6px 6px); transition: clip-path .55s cubic-bezier(.3,.7,.2,1); }
-.tp-btn__tile { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 2px; background: #fff; color: #000; transition: background .3s, color .3s; }
-@media (hover: hover) {
-  .tp-btn:hover { color: #000; }
-  .tp-btn:hover::before { clip-path: inset(0 0 0 0); }
-  .tp-btn:hover .tp-btn__tile { background: #000; color: #fff; }
+/* Insight cards: three-column masonry of plain text */
+.rf-insights { columns: 3; column-gap: 32px; }
+.rf-insights > div { break-inside: avoid; margin-bottom: 18px; padding: 22px 24px; border: 1px solid var(--rf-line); border-radius: 16px; font-size: 22px; font-weight: 300; line-height: 1.35; color: var(--rf-text); }
+.rf-insights b { font-weight: 500; }
+
+/* Accordion pills */
+.rf-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 56px; align-items: start; }
+.rf-acc-col { display: grid; gap: 20px; align-content: start; }
+.rf-pill { border-radius: 14px; background: var(--rf-dark); color: #fff; }
+.rf-pill--red { background: var(--rf-red); }
+.rf-pill--blue { background: var(--rf-blue); color: var(--rf-text); }
+.rf-pill button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.rf-pill button svg { flex: none; opacity: .75; transition: transform .25s ease; }
+.rf-pill.is-open button svg { transform: rotate(180deg); }
+.rf-pill-body { display: grid; gap: 12px; padding: 0 16px 16px; }
+.rf-inner { padding: 20px; border-radius: 14px; background: #fff; color: var(--rf-text); font-size: 15px; line-height: 1.45; }
+.rf-inner b { display: block; font-weight: 600; margin-bottom: 4px; }
+.rf-inner b + span + b { margin-top: 14px; }
+.rf-inner img { display: block; width: 100%; height: auto; margin-top: 14px; border-radius: 8px; }
+
+/* Frames for images, diagrams and screens */
+.rf-frame { border: 1px solid var(--rf-line); border-radius: 12px; overflow: hidden; background: #fff; }
+.rf-frame img, .rf-frame video { display: block; width: 100%; height: auto; }
+.rf-frame--gray img { width: auto; max-width: 100%; max-height: 520px; margin: 0 auto; }
+.rf-frame--pad { padding: 24px; }
+.rf-frame--gray { background: var(--rf-panel); border-color: var(--rf-panel); }
+.rf-frame figcaption, .rf-cap { margin-top: 14px; font-size: 16px; font-weight: 300; color: var(--rf-muted); }
+.rf-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.rf-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.rf-swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+.rf-swatches div { display: grid; gap: 6px; width: 88px; font-size: 14px; font-weight: 300; color: var(--rf-muted); }
+.rf-swatches span { display: block; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--rf-line); }
+
+/* Buttons */
+.rf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 40px; border-radius: 10px; background: var(--rf-red); color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; box-shadow: 0 6px 16px -8px rgba(208,53,53,.6); transition: filter .2s; }
+.rf-btn:hover { filter: brightness(1.08); }
+
+/* Closing */
+.rf-end { width: min(720px, calc(100% - 48px)); margin: 160px auto 0; text-align: center; }
+.rf-end-title { padding: 90px 0 84px; border-top: 6px solid var(--rf-ink); border-bottom: 6px solid var(--rf-ink); font-size: clamp(40px, 5vw, 72px); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
+.rf-end-wip { margin-top: 220px; font-size: 26px; font-weight: 300; color: var(--rf-text); }
+.rf-end-links { margin-top: 72px; display: grid; justify-items: center; gap: 22px; }
+.rf-back { display: inline-block; padding-bottom: 14px; font-size: 28px; font-weight: 400; color: var(--rf-ink); text-decoration: none; border-bottom: 6px solid var(--rf-panel); transition: border-color .2s; }
+.rf-back:hover { border-bottom-color: var(--rf-ink); }
+.rf-next { font-size: 18px; font-weight: 300; color: var(--rf-muted); text-decoration: none; }
+.rf-next:hover { color: var(--rf-ink); }
+
+/* Process diagram: start box, pastel diamonds, dashed connectors */
+.rf-dd { overflow-x: auto; }
+.rf-dd svg { display: block; width: 100%; min-width: 880px; height: auto; font-family: inherit; }
+
+/* Chart cards and journey-map table */
+.rf-chart { padding: 28px 24px 24px; border: 1px solid var(--rf-line); border-radius: 16px; text-align: center; }
+.rf-chart h4 { font-size: 22px; font-weight: 400; line-height: 1.25; margin-bottom: 18px; }
+.rf-chart svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.rf-cjm { overflow-x: auto; border: 1px solid var(--rf-faint); border-radius: 12px; }
+.rf-cjm table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+.rf-cjm th, .rf-cjm td { padding: 12px 14px; border-right: 1px solid var(--rf-line); border-bottom: 1px solid var(--rf-line); text-align: left; vertical-align: top; }
+.rf-cjm tr > *:last-child { border-right: 0; }
+.rf-cjm tr:last-child > * { border-bottom: 0; }
+.rf-cjm thead th { font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--rf-text); }
+.rf-cjm thead th:first-child, .rf-cjm tbody th { font-size: 11px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--rf-muted); width: 170px; }
+.rf-cjm td { color: var(--rf-text); font-weight: 300; }
+.rf-cjm td.is-best { font-weight: 500; }
+.rf-cjm .rf-dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; }
+
+/* Mockups that stand on their own get the soft floor shadow */
+.rf-floor { position: relative; padding-bottom: 56px; }
+.rf-floor::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 44px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.16), rgba(0,0,0,0)); filter: blur(6px); }
+.rf-floor img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 12px; }
+
+/* Final prototype card */
+.rf-proto { padding: 8px 8px 28px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; box-shadow: 0 10px 24px -14px rgba(0,0,0,.25); text-align: center; }
+.rf .rf-proto-head { padding: 22px 16px; border-radius: 12px; background: var(--rf-panel); font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+.rf .rf-proto-title { margin: 30px 16px 8px; font-size: clamp(30px, 3vw, 40px); font-weight: 500; line-height: 1.1; color: var(--rf-muted); }
+.rf .rf-proto-note { margin: 0 24px 28px; font-size: 18px; font-weight: 400; line-height: 1.45; color: var(--rf-text); }
+
+/* SOC story */
+.rf-eyebrow { margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-muted); }
+.rf-aside-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+.rf-aside-stack .rf-note { align-self: auto; }
+.rf-answers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rf-answers li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 400; color: var(--rf-text); }
+.rf-answers li span, .rf-problems-n { display: inline-grid; place-items: center; min-width: 36px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--rf-red); color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .04em; }
+.rf-problems { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rf-line); }
+.rf-problems li { display: grid; grid-template-columns: 72px minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--rf-line); }
+.rf-problems-n { justify-self: start; transform: translateY(-3px); }
+.rf .rf-problems h4 { font-size: 24px; font-weight: 400; line-height: 1.25; }
+.rf .rf-question { max-width: 980px; font-size: clamp(28px, 3.2vw, 44px); font-weight: 300; line-height: 1.2; letter-spacing: -.01em; color: var(--rf-ink); }
+.rf-sprawl { padding: 48px 40px 40px; border-radius: 12px; background: var(--rf-panel); }
+.rf-sprawl-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.rf-win { display: grid; gap: 10px; padding: 0 0 18px; border: 1px solid #dcdce0; border-radius: 10px; background: #fff; overflow: hidden; }
+.rf-win-bar { display: flex; align-items: center; gap: 5px; padding: 9px 12px; border-bottom: 1px solid var(--rf-line); }
+.rf-win-bar i { width: 8px; height: 8px; border-radius: 50%; background: #d9d9dc; }
+.rf-win-bar span { margin-left: auto; font: 500 11px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--rf-muted); }
+.rf .rf-win p { margin: 4px 16px 0; font-size: 17px; font-weight: 500; }
+.rf-win-login { justify-self: start; margin: 0 16px; padding: 3px 9px; border-radius: 999px; border: 1px dashed var(--rf-red); color: var(--rf-red); font-size: 12px; font-weight: 500; }
+.rf-win b { display: block; height: 7px; margin: 0 16px; border-radius: 4px; background: #ececee; }
+.rf-sprawl-join { display: block; width: 100%; height: 64px; }
+.rf-sprawl-join path { fill: none; stroke: #b9b9be; stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.rf-sprawl-analyst { display: flex; align-items: center; gap: 12px; width: max-content; margin: 0 auto; padding: 8px 20px 8px 8px; border-radius: 999px; background: var(--rf-dark); color: #fff; }
+.rf-sprawl-analyst .rf-avatar { background: #fff; color: var(--rf-dark); }
+.rf-sprawl-analyst b { display: block; font-size: 15px; font-weight: 500; }
+.rf-sprawl-analyst small { display: block; font-size: 13px; font-weight: 300; opacity: .75; }
+.rf-sprawl-tasks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.rf-sprawl-tasks span { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid #dcdce0; font-size: 14px; }
+.rf-flow { padding: 40px; border-radius: 12px; background: var(--rf-panel); }
+.rf-flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+.rf-flow-steps li { position: relative; padding: 18px 18px 22px; border-radius: 10px; background: #fff; border: 1px solid #dcdce0; }
+.rf-flow-steps li:not(:last-child)::after { content: '→'; position: absolute; top: 50%; right: -22px; transform: translateY(-50%); color: #9a9aa0; font-size: 16px; }
+.rf-flow-steps li:nth-child(2) { background: var(--rf-dark); border-color: var(--rf-dark); color: #fff; }
+.rf-flow-steps li:nth-child(2) .rf-flow-k, .rf-flow-steps li:nth-child(2) .rf-flow-d { color: rgba(255,255,255,.72); }
+.rf-flow-k { display: block; font: 500 11px/1.2 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--rf-muted); }
+.rf .rf-flow-t { margin-top: 12px; font-size: 17px; font-weight: 500; line-height: 1.25; }
+.rf .rf-flow-d { margin-top: 8px; font-size: 14px; font-weight: 300; line-height: 1.4; color: #55555a; }
+.rf .rf-flow-watch { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 14px 18px; border-radius: 10px; border: 1px solid #dcdce0; background: #fff; font-size: 15px; }
+.rf-flow-watch span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #3ed3b0; box-shadow: 0 0 0 4px rgba(62,211,176,.18); }
+.rf-kf { display: flex; flex-direction: column; }
+.rf-kf-visual { display: grid; place-items: center; min-height: 300px; margin-top: 24px; padding: 16px; border-radius: 10px; background: var(--rf-panel); }
+.rf-kf-visual img { max-height: 280px; width: auto; max-width: 100%; }
+.rf-kf-visual .cc-main-container, .rf-kf-visual .cc-loader { width: 100%; height: 280px; display: grid; place-items: center; }
+.rf-kf-visual svg { height: 280px; width: auto; max-width: 100%; }
+.rf-kf .rf-kf-visual { margin-top: auto; }
+.rf-kf .rf-text { margin-bottom: 24px; }
+@media (max-width: 900px) {
+  .rf-problems li { grid-template-columns: 56px minmax(0, 1fr); gap: 8px 16px; }
+  .rf-problems li .rf-text { grid-column: 2; }
+  .rf-sprawl, .rf-flow { padding: 22px; }
+  .rf-sprawl-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .rf-sprawl-join { display: none; }
+  .rf-sprawl-analyst { margin-top: 20px; width: auto; }
+  .rf-flow-steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .rf-flow-steps li:not(:last-child)::after { content: '↓'; top: auto; bottom: -24px; right: 50%; transform: translateX(50%); }
+}
+.rf-feedback { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.rf-feedback li { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; }
+.rf .rf-feedback blockquote { margin: 0; font-size: 22px; font-weight: 300; line-height: 1.35; color: var(--rf-ink); }
+.rf .rf-feedback-who { margin-top: 14px; font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-muted); }
+.rf .rf-feedback-change { display: flex; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 20px; font-size: 16px; font-weight: 400; }
+.rf-feedback-change span { flex: none; padding: 3px 9px; border-radius: 999px; background: #e2f3ea; color: #1f6b4f; font-size: 12px; font-weight: 500; }
+@media (max-width: 900px) { .rf-feedback { grid-template-columns: minmax(0, 1fr); } .rf-feedback li { padding: 22px; } .rf .rf-feedback blockquote { font-size: 19px; } }
+.rf-reflection { display: grid; gap: 22px; max-width: 860px; padding-left: 28px; border-left: 2px solid var(--rf-ink); }
+.rf .rf-reflection p { font-size: clamp(20px, 1.9vw, 26px); font-weight: 300; line-height: 1.4; color: var(--rf-ink); }
+.rf .rf-reflection p:last-child { font-weight: 400; }
+@media (max-width: 900px) { .rf-reflection { padding-left: 18px; } }
+/* User personas */
+.rf .rf-pbadge { display: inline-flex; align-items: center; gap: 12px; max-width: 420px; padding: 8px 18px 8px 8px; border: 1px solid var(--rf-line); border-radius: 999px; background: #fff; text-align: left; cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
+.rf .rf-pbadge:hover { border-color: #c9c9cf; transform: translateY(-1px); }
+.rf .rf-pbadge:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 2px; }
+.rf .rf-pbadge b { display: block; font-size: 14px; font-weight: 500; line-height: 1.25; }
+.rf .rf-pbadge small { display: block; font-size: 13px; font-weight: 300; line-height: 1.35; color: var(--rf-muted); }
+.rf-aside-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+@media (prefers-reduced-motion: reduce) { .rf .rf-pbadge { transition: none; } .rf .rf-pbadge:hover { transform: none; } }
+.rf-ptabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.rf .rf-ptab { display: flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border: 1px solid var(--rf-line); border-radius: 999px; background: #fff; text-align: left; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+.rf .rf-ptab:hover { border-color: #c9c9cf; }
+.rf .rf-ptab:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 2px; }
+.rf .rf-ptab b { display: block; font-size: 16px; font-weight: 500; line-height: 1.2; }
+.rf .rf-ptab small { display: block; font-size: 13px; font-weight: 300; color: var(--rf-muted); }
+.rf .rf-ptab[aria-selected="true"] { background: var(--rf-dark); border-color: var(--rf-dark); color: #fff; }
+.rf .rf-ptab[aria-selected="true"] small { color: rgba(255,255,255,.7); }
+.rf .rf-ptab[aria-selected="true"] .rf-avatar { background: #fff; color: var(--rf-dark); }
+.rf-avatar--sm { width: 36px !important; height: 36px !important; font-size: 15px !important; }
+#rf-ppanel { animation: rf-pfade .28s ease-out; }
+@keyframes rf-pfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #rf-ppanel { animation: none; } }
+.rf-personas { display: grid; gap: 32px; }
+.rf-persona { padding: 32px; border: 1px solid var(--rf-line); border-radius: 16px; }
+.rf-persona-head { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
+.rf-avatar { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--rf-dark); color: #fff; font-size: 26px; font-weight: 500; }
+.rf .rf-persona-head h4 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
+.rf .rf-persona-head p { margin-top: 4px; font-size: 18px; font-weight: 300; color: var(--rf-muted); }
+.rf-persona-meta { display: flex; gap: 28px; margin-left: auto; }
+.rf-persona-meta dt, .rf-persona h5 { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-muted); }
+.rf-persona-meta dd { margin: 2px 0 0; font-size: 18px; font-weight: 400; }
+.rf .rf-persona-quote { margin: 28px 0 32px; padding: 24px 0; border-top: 1px solid var(--rf-line); border-bottom: 1px solid var(--rf-line); font-size: clamp(22px, 2vw, 28px); font-weight: 300; line-height: 1.35; letter-spacing: -.01em; }
+.rf-persona-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; align-items: start; }
+.rf-persona h5 { margin: 0 0 14px; }
+.rf-persona h5 + .rf-text, .rf-persona .rf-chips { margin-bottom: 26px; }
+.rf-persona .rf-check { gap: 14px; font-size: 17px; }
+.rf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-chips span { padding: 6px 12px; border-radius: 999px; background: var(--rf-panel); font-size: 14px; font-weight: 400; color: var(--rf-text); }
+
+@media (max-width: 900px) {
+  .rf-persona-grid { grid-template-columns: minmax(0, 1fr); }
+  .rf-persona { padding: 22px; }
+  .rf-persona-meta { margin-left: 0; width: 100%; }
 }
 
-/* Chapter head inside the scrolly wrapper */
-.tp-chap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 22px; align-items: start; padding-bottom: 28px; margin-bottom: clamp(56px, 9svh, 96px); border-bottom: 1px dashed #000; }
-.tp-num { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid #000; font-size: 18px; font-weight: 600; transition: background-color .4s, color .4s; }
-
-/* Method: sticky contact sheet beside the steps */
-.tp-mt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 72px; }
-.tp-stick { position: sticky; top: max(96px, calc(50svh - 230px)); align-self: start; display: grid; gap: 18px; }
-.tp-contact { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 6px; padding: 6px; aspect-ratio: 4 / 3; }
-.tp-cell { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid #000; border-radius: 2px; background: #fff; color: #000; text-align: left; font: inherit; cursor: pointer; transition: background-color .4s, color .4s; }
-.tp-cell--span { grid-column: 1 / -1; }
-.tp-cell.is-active { background: #000; color: #fff; }
-.tp-cell-num { font-size: clamp(36px, 4vw, 56px); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
-.tp-steps { list-style: none; margin: 0; padding: 0 0 4svh; }
-.tp-step { min-height: 60svh; padding: 26px 0 40px; border-top: 1px solid #000; }
-.tp-step .tp-num { margin-bottom: 18px; }
-.tp-step.is-active .tp-num { background: #000; color: #fff; }
-.tp-step h3 { margin-bottom: 16px; }
-
-/* Price sheets */
-.tp-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; list-style: none; margin: 0; padding: 0; align-items: start; }
-.tp-sheets > :nth-child(3n + 2) { margin-top: 18px; }
-.tp-sheets--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.tp-psheet { display: flex; flex-direction: column; gap: 18px; padding: 28px 26px 26px; }
-.tp-big { font-size: clamp(40px, 4.4vw, 58px); font-weight: 500; line-height: 1; letter-spacing: -.04em; }
-.tp-dash { display: grid; gap: 8px; list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px dashed #000; }
-.tp-dash > li { padding-left: 1.1em; text-indent: -1.1em; }
-.tp-dash > li::before { content: "+ "; }
-.tp-dash--minus > li::before { content: "\\2212  "; }
-.tp-dash--plain > li { padding-left: 0; text-indent: 0; }
-.tp-dash--plain > li::before { content: none; }
-.tp-foot { margin-top: 44px; max-width: 46em; }
-
-/* Floor plan */
-.tp-plan { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: minmax(132px, auto); padding: 3px; }
-.tp-room { position: relative; grid-column: var(--col, auto); grid-row: var(--row, auto); display: flex; flex-direction: column; gap: 16px; margin: -1.5px; padding: 22px 22px 20px; border: 3px solid #000; background: #fff; }
-.tp-room--door h3, .tp-room--door .tp-note:first-child { padding-right: 52px; }
-.tp-door { position: absolute; right: 14px; top: 14px; width: 46px; height: 46px; fill: none; stroke: #000; stroke-width: 1.5; }
-.tp-swatches { display: flex; flex-wrap: wrap; gap: 10px; }
-.tp-swatch { display: grid; gap: 6px; width: 84px; }
-.tp-swatch span:first-child { display: block; aspect-ratio: 1; border: 1px solid #000; border-radius: 2px; }
-
-/* Projects: sticky intro + staggered track of framed cards */
-.tp-pj { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr); gap: 40px 48px; align-items: start; }
-.tp-pj-intro { position: sticky; top: 110px; display: flex; flex-direction: column; gap: 18px; }
-.tp-pj-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 32px; align-items: start; }
-.tp-pj-track > :nth-child(2n) { margin-top: 64px; }
-.tp-pj-track--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.tp-pj-track--3 > :nth-child(2n) { margin-top: 0; }
-.tp-pj-track--3 > :nth-child(3n + 2) { margin-top: 40px; }
-.tp-card { display: flex; flex-direction: column; gap: 16px; }
-.tp-card-media { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; overflow: hidden; padding: 6px; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow); }
-.tp-card-media--tall { aspect-ratio: 2 / 3; }
-.tp-card-media--wide { aspect-ratio: 4 / 3; }
-.tp-card-media img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.tp-card-media--cover img { object-fit: cover; object-position: top; }
-.tp-cap { display: grid; gap: 6px; }
-
-/* Notebook */
-.tp-book { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow); }
-.tp-page { position: relative; padding: 40px 40px 48px 64px; background-image: linear-gradient(to right, transparent 46px, rgba(0,0,0,.4) 46px 47px, transparent 47px), repeating-linear-gradient(to bottom, transparent 0 31px, rgba(0,0,0,.08) 31px 32px); }
-.tp-page + .tp-page { border-left: 1px solid #000; }
-.tp-margin { position: absolute; top: 40px; left: 8px; width: 34px; font-size: 12px; writing-mode: vertical-rl; transform: rotate(180deg); }
-.tp-entries { display: grid; gap: 32px; list-style: none; margin: 0; padding: 0; }
-.tp-entry h3, .tp-entry h4 { font-size: 19px; font-weight: 600; line-height: 32px; }
-.tp-entry p, .tp-entry li { line-height: 32px; }
-.tp-entry .tp-rule { margin-top: 30px; }
-.tp-page .tp-frame { width: 78%; margin: 6px auto 36px; }
-.tp-trait { margin-top: 18px; }
-.tp-trait-ends { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
-.tp-trait-track { position: relative; height: 2px; background: #000; }
-.tp-trait-track span { position: absolute; top: -6px; width: 14px; height: 14px; margin-left: -7px; background: #000; border-radius: 2px; }
-
-/* Letter in an envelope */
-.tp-letter-head { width: min(920px, 100%); margin: 0 auto 56px; text-align: center; }
-.tp-letter-head .tp-note { margin-top: 16px; }
-.tp-env { position: relative; width: min(780px, 100%); margin: 0 auto; padding-bottom: 132px; }
-.tp-env-back { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); }
-.tp-paper { position: relative; z-index: 1; width: calc(100% - 56px); margin: 0 auto; padding: 40px 44px 120px; }
-.tp-paper-to { margin-bottom: 22px; }
-.tp-hmw { display: grid; gap: 22px; list-style: none; margin: 0; padding: 0; }
-.tp-hmw li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 16px; align-items: start; }
-.tp-hmw-q { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.35; letter-spacing: -.01em; }
-.tp-env-front { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 212px; background: #fff; border: 1px solid #000; border-radius: var(--tp-r); box-shadow: var(--tp-shadow-2); overflow: hidden; }
-.tp-env-front svg { width: 100%; height: 100%; fill: none; stroke: rgba(0,0,0,.35); stroke-width: 1.5; }
-.tp-stampbox { position: absolute; right: 22px; top: 22px; width: 58px; height: 68px; border: 2px dashed #000; }
-.tp-addr { position: absolute; left: 34px; bottom: 30px; }
-
-/* Snag list */
-.tp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px 80px; align-items: center; }
-.tp-split--wide { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); }
-.tp-split--top { align-items: start; }
-.tp-snag { position: relative; padding: 34px 34px 40px; }
-.tp-snag-list { display: grid; list-style: none; margin: 0; padding: 0; }
-.tp-snag-item { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--tp-line); }
-.tp-box { display: block; width: 26px; height: 26px; border: 2px solid #000; border-radius: 2px; }
-.tp-tick { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Review slips */
-.tp-slips { display: grid; grid-template-columns: 1.1fr .9fr 1fr; gap: 36px; align-items: start; list-style: none; margin: 0; padding: 0; }
-.tp-slips--2 { grid-template-columns: 1fr 1fr; }
-.tp-slips > :nth-child(3n + 2) { margin-top: 40px; }
-.tp-slip { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 30px 28px 24px; }
-.tp-slip::before { content: ""; position: absolute; top: -11px; left: 28px; width: 74px; height: 22px; background: rgba(0,0,0,.12); transform: rotate(-4deg); }
-.tp-quote { font-size: 21px; line-height: 1.35; letter-spacing: -.01em; }
-
-/* Folder */
-.tp-folder { position: relative; margin-top: 44px; padding: 56px 48px; background: #fff; border: 1px solid #000; border-radius: 0 var(--tp-r) var(--tp-r) var(--tp-r); box-shadow: var(--tp-shadow-2); }
-.tp-tab { position: absolute; left: -1px; bottom: calc(100% - 1px); padding: 10px 34px 6px; background: #fff; border: 1px solid #000; border-bottom: 0; border-radius: 12px 12px 0 0; font-size: 14px; }
-.tp-fq { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px 64px; }
-.tp-fq details { border-bottom: 1px dashed #000; }
-.tp-fq summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; cursor: pointer; list-style: none; }
-.tp-fq summary::-webkit-details-marker { display: none; }
-.tp-icon { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid #000; border-radius: var(--tp-r); background: #fff; color: #000; transition: color .3s; }
-.tp-icon::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #000; clip-path: circle(0% at 0% 100%); transition: clip-path .55s cubic-bezier(.3,.7,.2,1); }
-.tp-icon svg { transition: transform .4s; }
-.tp-fq details[open] .tp-icon svg { transform: rotate(45deg); }
-@media (hover: hover) { .tp-fq summary:hover .tp-icon { color: #fff; } .tp-fq summary:hover .tp-icon::before { clip-path: circle(142% at 0% 100%); } }
-.tp-fq details .tp-body { padding: 0 60px 22px 0; }
-
-/* Contact-style split: copy and list beside a framed photo */
-.tp-ct { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px 72px; align-items: start; }
-.tp-ct--flip { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
-.tp-dl { display: grid; gap: 14px; margin: 10px 0 0; }
-.tp-dl > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--tp-line); }
-.tp-dl dt { font-weight: 600; }
-.tp-dl--narrow > div { grid-template-columns: 110px minmax(0, 1fr); }
-.tp-photo { position: relative; }
-.tp-photo-tag { position: absolute; left: 12px; bottom: -14px; z-index: 2; padding: 4px 10px 3px; background: #fff; border: 1px solid #000; }
-
-/* Personas */
-.tp-personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 36px; align-items: start; }
-.tp-personas--1 { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
-.tp-persona { display: grid; gap: 28px; }
-.tp-persona .tp-frame img { aspect-ratio: 4 / 3; object-fit: contain; width: 100%; }
-.tp-persona-sheet { display: grid; gap: 18px; padding: 28px 26px; }
-.tp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.tp-chip { padding: 3px 9px; border: 1px solid #000; border-radius: 2px; font-size: 13px; }
-.tp-bars { display: grid; gap: 12px; padding-top: 14px; border-top: 1px dashed #000; }
-.tp-bar-label { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; margin-bottom: 5px; }
-.tp-bar { height: 10px; border: 1px solid #000; border-radius: 2px; overflow: hidden; }
-.tp-bar span { display: block; height: 100%; background: #000; }
-
-/* Next project */
-.tp-next { padding: clamp(80px, 12svh, 130px) 0 clamp(64px, 10svh, 100px); border-top: 1px solid #000; }
-.tp-next-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr); gap: 40px 56px; align-items: end; }
-.tp-next-word { display: block; margin: 18px 0 28px; font-size: clamp(48px, 9vw, 140px); font-weight: 600; line-height: .88; letter-spacing: -.06em; color: #000; text-decoration: none; overflow-wrap: anywhere; }
-
-/* Floating index strip */
-.tp-strip { pointer-events: auto; display: flex; align-items: center; gap: 14px; width: min(1020px, calc(100% - 24px)); margin: 0 auto 14px; padding: 7px 7px 7px 14px; }
-.tp-mark { display: grid; grid-template-columns: repeat(2, 8px); gap: 2px; flex: none; }
-.tp-mark span { width: 8px; height: 8px; background: #000; border-radius: 1px; }
-.tp-strip-links { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0; padding: 0; }
-.tp-strip-links::-webkit-scrollbar { display: none; }
-.tp-strip-links a { display: block; padding: 8px 10px; border-radius: var(--tp-r); font-size: 14px; font-weight: 500; white-space: nowrap; color: #000; text-decoration: none; transition: background-color .25s, color .25s; }
-.tp-strip-links a[aria-current="true"] { background: #000; color: #fff; }
-
-@media (max-width: 1020px) {
-  .tp-room { padding: 18px 16px; }
-}
-@media (max-width: 960px) {
-  .tp-sheets, .tp-sheets--2 { grid-template-columns: 1fr; gap: 22px; }
-  .tp-sheets > :nth-child(3n + 2) { margin-top: 0; }
-}
-@media (max-width: 860px) {
-  .tp-wrap { width: calc(100% - 32px); }
-  .tp-head, .tp-mt, .tp-split, .tp-split--wide, .tp-ct, .tp-ct--flip, .tp-pj, .tp-fq, .tp-book, .tp-personas, .tp-next-grid { grid-template-columns: minmax(0, 1fr); }
-  .tp-head { margin-bottom: 32px; }
-  .tp-mt { gap: 0; }
-  .tp-stick { top: 76px; z-index: 2; padding-bottom: 12px; background: #fff; }
-  .tp-contact { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); aspect-ratio: auto; }
-  .tp-cell { padding: 10px; }
-  .tp-cell--span { grid-column: auto; }
-  .tp-cell-num { font-size: 28px; }
-  .tp-step { min-height: 56svh; }
-  .tp-plan { grid-template-columns: 1fr; grid-auto-rows: auto; }
-  .tp-room { grid-column: 1 / -1; grid-row: auto; min-height: 150px; }
-  .tp-pj-intro { position: static; }
-  .tp-pj-track, .tp-pj-track--3 { grid-template-columns: minmax(0, 1fr); gap: 56px; }
-  .tp-pj-track > *, .tp-pj-track--3 > * { margin-top: 0 !important; }
-  .tp-page { padding: 28px 18px 36px 56px; }
-  .tp-page + .tp-page { border-left: 0; border-top: 1px solid #000; }
-  .tp-page .tp-frame { width: 100%; }
-  .tp-paper { width: calc(100% - 20px); padding: 26px 20px 110px; }
-  .tp-env { padding-bottom: 110px; }
-  .tp-env-front { height: 176px; }
-  .tp-slips, .tp-slips--2 { grid-template-columns: 1fr; gap: 30px; }
-  .tp-slips > :nth-child(3n + 2) { margin-top: 0; }
-  .tp-folder { padding: 40px 20px 36px; }
-  .tp-fq details .tp-body { padding-right: 0; }
-  .tp-dl > div, .tp-dl--narrow > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .tp-snag { padding: 26px 20px 32px; }
-  .tp-chap { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 900px) {
+  .rf-cols, .rf-cards, .rf-cards--2, .rf-acc, .rf-grid3, .rf-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .rf-insights { columns: 1; }
+  .rf-sec { padding-top: 80px; }
+  .rf-sec-body { padding-top: 48px; gap: 72px; }
+  .rf-text, .rf-num, .rf-note { font-size: 18px; }
+  .rf-insights > div { font-size: 19px; }
+  .rf-end { margin-top: 112px; }
+  .rf-end-title { padding: 56px 0 52px; }
+  .rf-end-wip { margin-top: 120px; font-size: 21px; }
 }
 `;
 
-const settleEase: [number, number, number, number] = [0.2, 0.7, 0.2, 1];
+const Check = () => (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+const Chevron = () => (
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" strokeWidth="1.2" /><path d="M5.8 7.6L9 10.8l3.2-3.2" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
 
-// Paper settling into place: drops a grid square from a small tilt and lands at its own tilt.
-function Snap({ as = "div", tilt = 0, delay = 0, className, style, children, ...rest }: any) {
-  const reduce = useReducedMotion();
-  const Comp = (motion as any)[as];
-  if (reduce) {
-    return <Comp className={className} style={{ ...style, rotate: tilt }} {...rest}>{children}</Comp>;
-  }
+// All-caps names from the data, in title case: "SALVADOR DALÍ" becomes "Salvador Dalí". Words like MUSE*ON stay as written.
+const titleCase = (t: string) => t.split(' ').map((w) => /[^\p{L}.'-]/u.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+
+const paragraphs = (text?: string) => (text ?? '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+
+function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
-    <Comp
-      className={className}
-      style={style}
-      initial={{ opacity: 0, y: -24, rotate: tilt + 4 }}
-      whileInView={{ opacity: 1, y: 0, rotate: tilt }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ type: "spring", bounce: 0.35, duration: 0.75, delay }}
-      {...rest}
-    >
-      {children}
-    </Comp>
+    <section className="rf-sec rf-wrap" aria-label={title}>
+      <div className="rf-sec-head"><h2>{title}</h2><span aria-hidden="true">{String(n).padStart(2, '0')}</span></div>
+      <div className="rf-sec-body">{children}</div>
+    </section>
   );
 }
 
-// Handwritten note, wiped in left to right.
-function Note({ children, className = "", tilt = 0 }: any) {
-  const reduce = useReducedMotion();
+function Sub({ title, intro, aside, children }: { title?: string; intro?: ReactNode; aside?: ReactNode; children?: ReactNode }) {
   return (
-    <motion.span
-      className={`tp-note ${className}`}
-      style={{ rotate: tilt }}
-      initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
-      whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.9, ease: [0.33, 1, 0.67, 1] }}
-    >
-      {children}
-    </motion.span>
-  );
-}
-
-function Arrow() {
-  return <svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 9c8-5 20-5 34-1M30 3l6 5-7 4" /></svg>;
-}
-
-function Rule({ className = "" }: { className?: string }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      aria-hidden="true"
-      className={`tp-rule ${className}`}
-      style={{ originX: 0 }}
-      initial={reduce ? false : { scaleX: 0 }}
-      whileInView={{ scaleX: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8, ease: [0.65, 0, 0.35, 1] }}
-    />
-  );
-}
-
-function Tick({ delay = 0 }: { delay?: number }) {
-  const reduce = useReducedMotion();
-  return (
-    <span className="tp-box" aria-hidden="true">
-      <svg viewBox="0 0 26 26" className="tp-tick">
-        <motion.path d="M6 13.5l4.5 4.5L20 8" initial={reduce ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 0.45, delay }} />
-      </svg>
-    </span>
-  );
-}
-
-function Head({ title, note, intro, level = 2, className = "" }: any) {
-  const H: any = level === 2 ? "h2" : "h3";
-  return (
-    <div className={`tp-head ${intro ? "" : "tp-head--solo"} ${className}`}>
-      <div>
-        <H className={level === 2 ? "tp-h2" : "tp-h2 tp-h2--sm"}>{title}</H>
-        {note && <Note tilt={-2} className="tp-head-note">{note}</Note>}
-      </div>
-      {intro && <p className="tp-body tp-head-intro">{intro}</p>}
-    </div>
-  );
-}
-
-function Frame({ src, alt, caption, tilt = 0, taped = false, className = "", imgClassName = "tp-img" }: any) {
-  return (
-    <Snap as="figure" tilt={tilt} className={`tp-frame${taped ? " tp-taped" : ""} ${className}`}>
-      <img src={src} alt={alt} className={imgClassName} loading="lazy" decoding="async" />
-      {caption && <figcaption className="tp-small">{caption}</figcaption>}
-    </Snap>
-  );
-}
-
-function Door() {
-  return (
-    <svg className="tp-door" viewBox="0 0 46 46" aria-hidden="true">
-      <path d="M1 45V1" />
-      <path d="M1 1a44 44 0 0 1 44 44" />
-    </svg>
-  );
-}
-
-// A room of the floor plan: starts apart and slides together, snapping to 24px squares.
-function Room({ col, row, dx = 0, dy = 0, door = false, className = "", children }: any) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.div
-      className={`tp-room${door ? " tp-room--door" : ""} ${className}`}
-      style={{ ["--col" as any]: col, ["--row" as any]: row }}
-      initial={reduce ? false : { x: dx * 24, y: dy * 24, opacity: 0 }}
-      whileInView={{ x: 0, y: 0, opacity: 1 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.9, ease: settleEase }}
-    >
-      {door && <Door />}
-      {children}
-    </motion.div>
-  );
-}
-
-function PaperButton({ href, children, external = false }: any) {
-  return (
-    <a href={href} className="tp-btn" {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-      <span className="tp-btn__tile"><ArrowRight size={16} /></span>
-      {children}
-    </a>
-  );
-}
-
-// Numbered price-style sheets: three tilted sheets with a big figure and a dashed rule.
-const SHEET_TILTS = [-1.2, 0.8, -0.5];
-function NumberedSheets({ items, two = false }: { items: any[]; two?: boolean }) {
-  return (
-    <ul className={`tp-sheets${two ? " tp-sheets--2" : ""}`}>
-      {items.map((item: any, idx: number) => (
-        <Snap as="li" key={idx} tilt={SHEET_TILTS[idx % 3]} delay={(idx % 3) * 0.08} className="tp-sheet tp-psheet">
-          <span className="tp-big">{item.big ?? `0${idx + 1}`}</span>
-          <h4 className="tp-h3">{item.title}</h4>
-          {item.description && (
-            <ul className="tp-dash tp-dash--plain"><li className="tp-body">{item.description}</li></ul>
-          )}
-        </Snap>
-      ))}
-    </ul>
-  );
-}
-
-function Slips({ items }: { items: { label: string; title: string; description: string }[] }) {
-  const tilts = [-1.6, 1.2, -0.6];
-  return (
-    <ul className={`tp-slips${items.length === 2 ? " tp-slips--2" : ""}`}>
-      {items.map((item, idx) => (
-        <Snap as="li" key={idx} tilt={tilts[idx % 3]} delay={(idx % 3) * 0.08} className="tp-sheet tp-slip">
-          <Note>{item.label}</Note>
-          <h4 className="tp-quote">{item.title}</h4>
-          <p className="tp-body">{item.description}</p>
-        </Snap>
-      ))}
-    </ul>
-  );
-}
-
-function SnagList({ title, note, items }: { title: string; note?: string; items: string[] }) {
-  return (
-    <Snap tilt={-1} className="tp-sheet tp-snag">
-      <h4 className="tp-h3" style={{ marginBottom: 8 }}>{title}</h4>
-      {note && <p className="tp-note" style={{ marginBottom: 18 }}>{note}</p>}
-      <ul className="tp-snag-list">
-        {items.map((item, idx) => (
-          <li key={idx} className="tp-snag-item">
-            <Tick delay={0.15 + idx * 0.12} />
-            <span className="tp-body">{item}</span>
-          </li>
-        ))}
-      </ul>
-    </Snap>
-  );
-}
-
-// Stationery letter that rises out of its envelope.
-function Letter({ title, questions, prefix }: { title: string; questions: string[]; prefix: boolean }) {
-  const reduce = useReducedMotion();
-  return (
-    <div>
-      <div className="tp-letter-head">
-        <h3 className="tp-h2">How might we…</h3>
-        <Note tilt={-2}>{questions.length === 1 ? "The one question we wrote down" : `${questions.length} questions we wrote down`}</Note>
-      </div>
-      <div className="tp-env">
-        <div className="tp-env-back" aria-hidden="true" />
-        <motion.div
-          className="tp-sheet tp-paper"
-          initial={reduce ? false : { y: 120 }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-          transition={{ duration: 1.1, ease: settleEase }}
-        >
-          <p className="tp-small tp-paper-to">Re: {title}</p>
-          <ol className="tp-hmw">
-            {questions.map((q, idx) => (
-              <li key={idx}>
-                <span className="tp-num">{idx + 1}</span>
-                <p className="tp-hmw-q">{prefix ? `…${q}` : q}</p>
-              </li>
-            ))}
-          </ol>
-        </motion.div>
-        <div className="tp-env-front" aria-hidden="true">
-          <svg viewBox="0 0 780 212" preserveAspectRatio="none">
-            <path d="M0 0L390 120L780 0" vectorEffect="non-scaling-stroke" />
-            <path d="M0 212L300 104" vectorEffect="non-scaling-stroke" />
-            <path d="M780 212L480 104" vectorEffect="non-scaling-stroke" />
-          </svg>
-          <span className="tp-stampbox" />
-          <span className="tp-note tp-addr">{title}</span>
+    <div className="rf-sub">
+      {title && <h3>{title}</h3>}
+      {(intro || aside) && (
+        <div className="rf-cols">
+          <div className="rf-text">{typeof intro === 'string' ? paragraphs(intro).map((p, i) => <p key={i}>{p}</p>) : intro}</div>
+          {aside ? <div>{aside}</div> : <div />}
         </div>
-      </div>
+      )}
+      {children && <div className={intro || aside ? 'rf-sub-below' : undefined}>{children}</div>}
     </div>
   );
 }
 
-// Projects layout: sticky intro on the left, a staggered track of framed cards on the right.
-function CardTrack({ title, intro, note, cards, media = "", cover = false }: any) {
+function NumList({ items }: { items: { title: string; description?: string }[] }) {
   return (
-    <div className="tp-pj">
-      <div className="tp-pj-intro">
-        <h3 className="tp-h2 tp-h2--sm">{title}</h3>
-        {intro && <p className="tp-body">{intro}</p>}
-        {note && <Note tilt={-2}>{note} <Arrow /></Note>}
+    <ol className="rf-num">
+      {items.map((it, i) => <li key={i}>{it.title}{it.description && <small>{it.description}</small>}</li>)}
+    </ol>
+  );
+}
+
+function Checklist({ items, dash = false }: { items: string[]; dash?: boolean }) {
+  return (
+    <ul className={`rf-check${dash ? ' rf-check--dash' : ''}`}>
+      {items.map((t, i) => <li key={i}>{dash ? null : <Check />}<span>{t}</span></li>)}
+    </ul>
+  );
+}
+
+function Frame({ src, alt, caption, pad = false, gray = false }: { src: string; alt: string; caption?: string; pad?: boolean; gray?: boolean }) {
+  return (
+    <figure>
+      <div className={`rf-frame${pad ? ' rf-frame--pad' : ''}${gray ? ' rf-frame--gray' : ''}`}>
+        <img src={src} alt={alt} loading="lazy" decoding="async" />
       </div>
-      <div className="tp-pj-track">
-        {cards.map((card: any, idx: number) => (
-          <Snap key={idx} className="tp-card" delay={(idx % 2) * 0.08}>
-            <div className={`tp-card-media ${media}${cover ? " tp-card-media--cover" : ""}`}>
-              {card.visual ?? <img src={card.image} alt={card.title} loading="lazy" decoding="async" />}
-            </div>
-            <div className="tp-cap">
-              <Note>{card.label ?? `0${idx + 1}`}</Note>
-              <h4 className="tp-h3">{card.title}</h4>
-              {card.description && <p className="tp-body">{card.description}</p>}
-            </div>
-          </Snap>
-        ))}
-      </div>
+      {caption && <figcaption className="rf-cap">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+function Insights({ items }: { items: { title?: string; text: string }[] }) {
+  return (
+    <div className="rf-insights">
+      {items.map((it, i) => <div key={i}>{it.title && <b>{it.title}</b>}{it.title && ' — '}{it.text}</div>)}
     </div>
   );
 }
 
-// Design Process Map: the template's method section. A sticky contact sheet of phases
-// beside the steps; the phase being read lights up in black.
-function ProcessMethod({ phases }: { phases: any[] }) {
-  const [active, setActive] = useState(0);
-  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
-
-  useEffect(() => {
-    const els = stepRefs.current.filter(Boolean) as HTMLLIElement[];
-    if (!els.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index));
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px" }
+type AccItem = { label: string; blocks: { label?: string; text: string }[]; image?: string; visual?: ReactNode };
+// Pills in three columns; the first one starts open, every one opens and closes on click.
+function Accordion({ items, tone = 'dark' }: { items: AccItem[]; tone?: 'dark' | 'red' | 'blue' }) {
+  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
+  const toggle = (i: number) => setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; });
+  // Fill the columns left to right, like the reference: the open card stands alone in the first column.
+  const cols: number[][] = [[0], [], []];
+  items.slice(1).forEach((_, k) => cols[1 + (k % 2)].push(k + 1));
+  const pill = (i: number) => {
+    const it = items[i];
+    const isOpen = open.has(i);
+    return (
+      <div key={i} className={`rf-pill${tone === 'red' ? ' rf-pill--red' : tone === 'blue' ? ' rf-pill--blue' : ''}${isOpen ? ' is-open' : ''}`}>
+        <button type="button" aria-expanded={isOpen} onClick={() => toggle(i)}><span>{it.label}</span><Chevron /></button>
+        {isOpen && (
+          <div className="rf-pill-body">
+            <div className="rf-inner">
+              {it.blocks.map((b, k) => <span key={k} style={{ display: 'block', marginTop: k ? 14 : 0 }}>{b.label && <b>{b.label}</b>}<span>{b.text}</span></span>)}
+              {it.image && <img src={it.image} alt={it.label} loading="lazy" decoding="async" />}
+              {it.visual && <div style={{ height: 260, marginTop: 14 }}>{it.visual}</div>}
+            </div>
+          </div>
+        )}
+      </div>
     );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [phases]);
-
-  const cols = phases.length === 1 ? 1 : 2;
-  const spanLast = cols === 2 && phases.length % 2 === 1;
-
+  };
   return (
-    <div className="tp-mt">
-      <div className="tp-stick">
-        <div className="tp-sheet tp-contact" style={{ ["--cols" as any]: cols, ["--n" as any]: phases.length }}>
-          {phases.map((phase: any, idx: number) => (
-            <button
-              type="button"
-              key={idx}
-              aria-label={`Go to phase ${idx + 1}: ${phase.phase}`}
-              className={`tp-cell${idx === active ? " is-active" : ""}${spanLast && idx === phases.length - 1 ? " tp-cell--span" : ""}`}
-              onClick={() => stepRefs.current[idx]?.scrollIntoView({ behavior: "smooth", block: "center" })}
-            >
-              <span className="tp-cell-num">0{idx + 1}</span>
-              <span className="tp-small">{phase.phase}</span>
-            </button>
+    <div className="rf-acc">
+      {cols.map((c, ci) => <div key={ci} className="rf-acc-col">{c.map(pill)}</div>)}
+    </div>
+  );
+}
+
+// The double-diamond style process diagram: a dark start box, one pastel diamond per phase with its steps,
+// dashed connectors between phases and a dashed loop back to the first one.
+const DD_FILLS = ['#dbe9fb', '#f1e5fd', '#e2f3ea', '#fdf0d9'];
+function ProcessDiagram({ phases, start }: { phases: { name: string; steps: string[] }[]; start: string }) {
+  const W = 1172, startW = 140, lead = startW + 56;
+  const n = phases.length, gap = n > 2 ? 56 : 150;
+  const D = Math.min(400, (W - lead - gap * (n - 1)) / n);
+  const x0 = lead + (W - lead - (n * D + (n - 1) * gap)) / 2;
+  const cy = D / 2 + 24, H = D + 70;
+  const side = D / Math.SQRT2;
+  const centers = phases.map((_, i) => x0 + i * (D + gap) + D / 2);
+  // The step lists sit in a grid whose columns line up with the diamonds above them.
+  const cols: number[] = [x0];
+  phases.forEach((_, i) => { cols.push(D); if (i < n - 1) cols.push(gap); });
+  cols.push(W - (x0 + n * D + (n - 1) * gap));
+  const pct = (v: number) => `${(v / W) * 100}%`;
+  return (
+    <div className="rf-dd">
+      <div style={{ minWidth: 880 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Process: ${phases.map((p) => p.name).join(', ')}`}>
+          <defs>
+            {centers.map((cx, i) => <clipPath key={i} id={`rf-dd-${i}`}><rect x={cx - side / 2} y={cy - side / 2} width={side} height={side} rx={32} transform={`rotate(45 ${cx} ${cy})`} /></clipPath>)}
+            <marker id="rf-dd-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#b7b7bc" strokeWidth="1.4" /></marker>
+          </defs>
+          <rect x="0" y={cy - startW / 2} width={startW} height={startW} rx="24" fill="#444446" />
+          <text x={startW / 2} y={cy + 9} textAnchor="middle" fontSize="26" fill="#fff">{start}</text>
+          <line x1={startW + 8} x2={centers[0] - D * 0.47} y1={cy} y2={cy} stroke="#c9c9ce" strokeWidth="1.6" strokeDasharray="4 5" />
+          {centers.map((cx, i) => {
+            const left = cx - D / 2, split = left + D * 0.36;
+            return (
+              <g key={i}>
+                <rect x={cx - side / 2} y={cy - side / 2} width={side} height={side} rx={32} transform={`rotate(45 ${cx} ${cy})`} fill={DD_FILLS[i % DD_FILLS.length]} />
+                <g clipPath={`url(#rf-dd-${i})`}><line x1={split} x2={split} y1={0} y2={H} stroke="#fff" strokeWidth="5" /></g>
+                <text x={left + D * 0.215} y={cy + 11} textAnchor="middle" fontSize={D < 320 ? 28 : 34} fontWeight="300" fill="#2a2a2e">{String(i + 1).padStart(2, '0')}</text>
+                <text x={split + D * 0.06} y={cy + 8} fontSize={D < 320 ? 21 : 26} fontWeight="500" fill="#2a2a2e">{phases[i].name.replace(/ Phase$/i, '')}</text>
+                {i < n - 1 && [cy - D * 0.16, cy + D * 0.16].map((y) => <line key={y} x1={cx + D * 0.34} x2={centers[i + 1] - D * 0.34} y1={y} y2={y} stroke="#c9c9ce" strokeWidth="1.6" strokeDasharray="4 5" />)}
+              </g>
+            );
+          })}
+          {n > 1 && <path d={`M ${centers[n - 1] - D * 0.16} ${cy + D * 0.36} Q ${(centers[0] + centers[n - 1]) / 2} ${cy + D * 0.72} ${centers[0] + D * 0.18} ${cy + D * 0.34}`} fill="none" stroke="#b7b7bc" strokeWidth="1.5" strokeDasharray="14 10" markerEnd="url(#rf-dd-arrow)" />}
+        </svg>
+        <div style={{ display: 'grid', gridTemplateColumns: cols.map(pct).join(' '), marginTop: 8 }}>
+          <div />
+          {phases.map((ph, i) => (
+            <Fragment key={i}>
+              <ol className="rf-num" style={{ fontSize: 15, gap: 6, color: '#8a8a8e', paddingLeft: '1.4em' }}>{ph.steps.map((st, k) => <li key={k}>{st}</li>)}</ol>
+              {i < n - 1 && <div />}
+            </Fragment>
           ))}
+          <div />
         </div>
-        <Note tilt={-2}>Phase {active + 1} of {phases.length}</Note>
       </div>
-      <ol className="tp-steps">
-        {phases.map((phase: any, idx: number) => {
-          const items = phase.items || phase.steps?.map((step: string) => ({ title: step, description: "" })) || [];
+    </div>
+  );
+}
+
+// A bar chart card in the reference style: red bars, bold values on top, labels underneath.
+function BarCard({ title, bars, unit }: { title: string; bars: { label: string; value: number }[]; unit?: string }) {
+  const max = Math.max(...bars.map((b) => b.value), 1);
+  const bw = 44, gap = (300 - bars.length * bw) / (bars.length + 1);
+  return (
+    <div className="rf-chart">
+      <h4>{title}</h4>
+      <svg viewBox="0 0 300 250" role="img" aria-label={`${title}: ${bars.map((b) => `${b.label} ${b.value}${unit ? ' ' + unit : ''}`).join(', ')}`}>
+        {bars.map((b, i) => {
+          const h = Math.max(6, (b.value / max) * 160), x = gap + i * (bw + gap), y = 200 - h;
           return (
-            <li key={idx} data-index={idx} ref={(el) => { stepRefs.current[idx] = el; }} className={`tp-step${idx === active ? " is-active" : ""}`}>
-              <span className="tp-num">{idx + 1}</span>
-              <h3 className="tp-h2 tp-h2--sm">{phase.phase}</h3>
-              <ul className="tp-dash">
-                {items.map((item: any, itemIdx: number) => (
-                  <li key={itemIdx}>
-                    <span className="tp-body" style={{ fontWeight: 600 }}>{item.title}</span>
-                    {item.description && <span className="tp-small" style={{ display: "block", textIndent: 0, marginTop: 4 }}>{item.description}</span>}
-                  </li>
-                ))}
-              </ul>
-            </li>
+            <g key={b.label}>
+              <rect x={x} y={y} width={bw} height={h} rx="6" fill="#e2393f" />
+              <text x={x + bw / 2} y={y - 10} textAnchor="middle" fontSize="18" fontWeight="600" fill="#000">{b.value}</text>
+              <text x={x + bw / 2} y={226} textAnchor="middle" fontSize="15" fill="#1d1d1f">{b.label}</text>
+            </g>
           );
         })}
-      </ol>
+      </svg>
+      {unit && <p className="rf-cap" style={{ marginTop: 4 }}>{unit}</p>}
     </div>
   );
 }
 
-// ScrollyTelling wrapper: the chapters of the case study, with a floating paper strip as the index
-function ScrollyTelling({ project }: { project: any }) {
-  const sections = [];
+// Files in /public resolve against the site's base path, so the video works under a GitHub Pages sub-path too.
+const publicUrl = (path: string) => `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
-  // 4. Research & Empathy
-  if (project.audiences || project.targetUsers || project.targetUsers2 || project.researchObjectives || project.researchInsights || project.userInsightsCards || project.keyFindings) {
-    sections.push({
-      id: "research",
-      title: "Research & Empathy",
-      desc: "Target Users, Personas, Insights, Research Objectives",
-      content: (
-        <div className="tp-stack">
-          {project.audiences && (
-            <div>
-              <Head level={3} title="Who it is for" note="Two audiences" />
-              <Slips items={project.audiences.map((aud: any, idx: number) => ({ label: `Audience 0${idx + 1}`, title: aud.title, description: aud.description }))} />
+function FinalVideo({ src, poster }: { src: string; poster?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className="rf-frame rf-frame--gray" style={{ background: '#0c0c11', borderColor: '#0c0c11' }}>
+      <video src={publicUrl(src)} poster={poster ? publicUrl(poster) : undefined} controls muted loop playsInline autoPlay={!reduce} preload="metadata" style={{ aspectRatio: '1280 / 800' }} />
+    </div>
+  );
+}
+
+// Personas as avatar tabs: one card at a time, so three personas don't triple the page length.
+function PersonaTabs({ personas }: { personas: any[] }) {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const pick = (e: Event) => setActive((e as CustomEvent<number>).detail);
+    window.addEventListener('rf-persona', pick);
+    return () => window.removeEventListener('rf-persona', pick);
+  }, []);
+  const u = personas[active];
+  const onKey = (e: KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = (active + d + personas.length) % personas.length;
+    setActive(next);
+    document.getElementById(`rf-ptab-${next}`)?.focus();
+  };
+  return (
+    <div>
+      <div id="rf-personas" className="rf-ptabs" role="tablist" aria-label="User personas" onKeyDown={onKey}>
+        {personas.map((x, i) => (
+          <button key={x.name} id={`rf-ptab-${i}`} role="tab" type="button" aria-selected={i === active} aria-controls="rf-ppanel" tabIndex={i === active ? 0 : -1} className="rf-ptab" onClick={() => setActive(i)}>
+            <span className="rf-avatar rf-avatar--sm" aria-hidden="true">{x.name.charAt(0)}</span>
+            <span><b>{x.name}</b><small>{x.role}</small></span>
+          </button>
+        ))}
+      </div>
+      <article id="rf-ppanel" role="tabpanel" aria-labelledby={`rf-ptab-${active}`} className="rf-persona" key={u.name}>
+        <div className="rf-persona-head">
+          <span className="rf-avatar" aria-hidden="true">{u.name.charAt(0)}</span>
+          <div><h4>{u.name}</h4><p>{u.role}</p></div>
+          <dl className="rf-persona-meta">
+            {u.age && <div><dt>Age</dt><dd>{u.age}</dd></div>}
+            {u.techLiterate && <div><dt>Tech literate</dt><dd>{u.techLiterate}</dd></div>}
+          </dl>
+        </div>
+        <blockquote className="rf-persona-quote">“{u.quote}”</blockquote>
+        <div className="rf-persona-grid">
+          <div>
+            <h5>Bio</h5><p className="rf-text" style={{ fontSize: 17 }}>{u.bio}</p>
+            <h5>Personality</h5><div className="rf-chips">{u.traits.map((t: string) => <span key={t}>{t}</span>)}</div>
+            <h5>Interests & tools</h5><div className="rf-chips">{u.tools.map((t: string) => <span key={t}>{t}</span>)}</div>
+          </div>
+          <div><h5>Core needs</h5><Checklist items={u.needs} /></div>
+          <div><h5>Frustrations</h5><Checklist items={u.frustrations} dash /></div>
+        </div>
+      </article>
+    </div>
+  );
+}
+
+// "Designed for" badge: ties a screen back to the persona whose need it answers; clicking opens that persona.
+function PersonaBadge({ personas, name, need }: { personas: any[]; name: string; need: string }) {
+  const i = personas.findIndex((x) => x.name === name);
+  if (i < 0) return null;
+  const open = () => {
+    window.dispatchEvent(new CustomEvent('rf-persona', { detail: i }));
+    document.getElementById('rf-personas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  return (
+    <button type="button" className="rf-pbadge" onClick={open} aria-label={`Designed for ${name}: ${need}. Show ${name}'s persona`}>
+      <span className="rf-avatar rf-avatar--sm" aria-hidden="true">{name.charAt(0)}</span>
+      <span><b>Designed for {name}</b><small>{need}</small></span>
+    </button>
+  );
+}
+
+function CaseShell({ p, sections }: { p: any; sections: { title: string; body: ReactNode }[] }) {
+  return (
+    <div className="rf">
+      <style>{rfCss}</style>
+      {sections.map((s, i) => <Section key={s.title} n={i} title={s.title}>{s.body}</Section>)}
+      <div className="rf-end">
+        <p className="rf-end-title">Thank you for watching</p>
+        {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-end-wip">Work in progress — the platform is still being built...</p>}
+        <div className="rf-end-links" style={p.timeline?.toLowerCase().includes('ongoing') ? undefined : { marginTop: 140 }}>
+          <Link to="/#work" className="rf-back">Back to projects</Link>
+          {p.nextProject && <Link to={p.nextProject.link} className="rf-next">Next: {titleCase(p.nextProject.title)} →</Link>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SitemapSub({ sitemap }: { sitemap: any }) {
+  const title = sitemap.title ?? 'Sitemap';
+  return (
+    <Sub title={title} intro={sitemap.caption}>
+      <a href={publicUrl(sitemap.src)} target="_blank" rel="noopener noreferrer" aria-label={`Open the ${title.toLowerCase()} full size`} style={{ display: 'block' }}>
+        <figure>
+          <div className="rf-frame rf-frame--gray rf-frame--pad"><img src={publicUrl(sitemap.src)} alt={sitemap.alt ?? 'Sitemap of the SOC analyst console'} loading="lazy" decoding="async" /></div>
+          <figcaption className="rf-cap">Click to open it full size.</figcaption>
+        </figure>
+      </a>
+    </Sub>
+  );
+}
+
+/* ------------------------------------------------------------------ SOC story
+   The SOC page reads as one story: where it started, five numbered problems, the question,
+   the idea, then screens that each say which problem they answer and which persona they serve. */
+
+function Answers({ problems, ids }: { problems: any[]; ids: string[] }) {
+  return (
+    <div className="rf-answers">
+      <p className="rf-eyebrow">Answers</p>
+      <ul>
+        {ids.map((id) => {
+          const pr = problems.find((x) => x.n === id);
+          return pr ? <li key={id}><span>{id}</span>{pr.title}</li> : null;
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function ToolSprawl() {
+  const tools: [string, string][] = [['Endpoint protection', 'EDR'], ['Threat intelligence', 'Feeds'], ['Security information', 'SIEM'], ['Ticketing', 'Tickets']];
+  return (
+    <div className="rf-sprawl" role="img" aria-label="Four separate security tools, each with its own login, handled by hand by one analyst">
+      <div className="rf-sprawl-tools">
+        {tools.map(([name, tag]) => (
+          <div key={name} className="rf-win">
+            <div className="rf-win-bar"><i /><i /><i /><span>{tag}</span></div>
+            <p>{name}</p>
+            <span className="rf-win-login">Own login</span>
+            <b /><b /><b style={{ width: '55%' }} />
+          </div>
+        ))}
+      </div>
+      <svg className="rf-sprawl-join" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
+        {[125, 375, 625, 875].map((x) => <path key={x} d={`M${x} 0 V32 H500`} />)}
+        <path d="M500 32 V64" />
+      </svg>
+      <div className="rf-sprawl-analyst">
+        <span className="rf-avatar rf-avatar--sm" aria-hidden="true">A</span>
+        <div><b>One analyst</b><small>switching between all of them, by hand</small></div>
+      </div>
+      <div className="rf-sprawl-tasks">
+        {['Same fact, pulled from 3 places', 'Same checklist, every new customer', 'Alerts triaged one at a time'].map((t) => <span key={t}>{t}</span>)}
+      </div>
+    </div>
+  );
+}
+
+function ProblemList({ items }: { items: { n: string; title: string; text: string }[] }) {
+  return (
+    <ol className="rf-problems">
+      {items.map((pr) => (
+        <li key={pr.n}>
+          <span className="rf-problems-n">{pr.n}</span>
+          <h4>{pr.title}</h4>
+          <p className="rf-text">{pr.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function RequestFlow() {
+  const steps = [
+    { k: 'Request', t: '“Look into this alert”', d: 'Briefed like a colleague, in plain language.' },
+    { k: 'Coordinator', t: 'Main orchestrator', d: 'Understands the request and picks who does it.' },
+    { k: 'Specialists', t: 'Narrow agents', d: 'Triage, onboarding, threat intel, compliance: one job each.' },
+    { k: 'Policy gate', t: 'Your rules', d: 'Every action is checked against its autonomy level.' },
+    { k: 'Tools', t: 'EDR · SIEM · Intel · Tickets', d: 'The existing tools, called on the analyst’s behalf.' },
+  ];
+  return (
+    <div className="rf-flow">
+      <ol className="rf-flow-steps">
+        {steps.map((st, i) => (
+          <li key={st.k}>
+            <span className="rf-flow-k">{String(i + 1).padStart(2, '0')} · {st.k}</span>
+            <p className="rf-flow-t">{st.t}</p>
+            <p className="rf-flow-d">{st.d}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="rf-flow-watch"><span aria-hidden="true" />Visible to the analyst at every step: which tool was called, what it found, what was decided.</p>
+    </div>
+  );
+}
+
+function FeedbackGrid({ items }: { items: { who: string; quote: string; change: string }[] }) {
+  return (
+    <ul className="rf-feedback">
+      {items.map((it) => (
+        <li key={it.quote}>
+          <blockquote>“{it.quote}”</blockquote>
+          <p className="rf-feedback-who">{it.who}</p>
+          <p className="rf-feedback-change"><span>Changed</span>{it.change}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function socSections(p: any, forPersona: (name: string, need: string) => ReactNode) {
+  const answers = (...ids: string[]) => <Answers problems={p.problems} ids={ids} />;
+  const side = (a: ReactNode, b?: ReactNode) => <div className="rf-aside-stack">{a}{b}</div>;
+  const ca = p.conversationalAgent, ci = p.cisoInterface, kf = p.keyFunctions;
+  const phases = p.processMap.map((ph: any) => ({ name: ph.phase, steps: ph.steps as string[] }));
+  return [
+    {
+      title: 'Summary',
+      body: (
+        <>
+          <div className="rf-cards">
+            <div className="rf-card"><h4>Context</h4><p className="rf-text">{p.problem}</p></div>
+            <div className="rf-card"><h4>Goal</h4><p className="rf-text">{p.question}</p></div>
+            <div className="rf-card"><h4>Results <em>ongoing</em></h4><Checklist items={p.contribution.map((c: any) => c.title)} /></div>
+          </div>
+          <Sub title="What I did" intro={p.disclosure}>
+            <div className="rf-cards">
+              {p.contribution.map((c: any) => <div key={c.title} className="rf-card"><h4>{c.title}</h4><p className="rf-text">{c.description}</p></div>)}
             </div>
+          </Sub>
+        </>
+      ),
+    },
+    {
+      title: 'Design Process',
+      body: <Sub title="Process"><ProcessDiagram start="Problem" phases={phases} /></Sub>,
+    },
+    {
+      title: 'The Problem',
+      body: (
+        <>
+          <Sub title="Where it started" intro={p.problemIntro}><ToolSprawl /></Sub>
+          <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
+          <Sub title="The question"><p className="rf-question">{p.question}</p></Sub>
+          <Sub title="Who it is for">
+            <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
+          </Sub>
+          <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Pick one to see their needs.">
+            <PersonaTabs personas={p.personas} />
+          </Sub>
+        </>
+      ),
+    },
+    {
+      title: 'The Solution',
+      body: (
+        <>
+          <Sub title="An AI layer across the tools" intro={p.solution} aside={side(answers('01', '02', '03'))}><RequestFlow /></Sub>
+          {p.roleLogin && (
+            <Sub title="Two ways in" intro={p.roleLogin.caption} aside={side(answers('05'))}>
+              <FinalVideo src={p.roleLogin.src} poster={p.roleLogin.poster} />
+            </Sub>
           )}
+          <Sub title={ca.title} intro={ca.description} aside={side(answers('04'), forPersona('Davide', 'Attack, activity and exposure in one live picture'))}>
+            <Frame src={ca.image} alt="Persistent workspace" gray pad />
+            <div style={{ marginTop: 32 }}><Insights items={ca.features.map((f: any) => ({ title: f.title, text: f.description }))} /></div>
+          </Sub>
+        </>
+      ),
+    },
+    {
+      title: 'Design',
+      body: (
+        <>
+          {p.sitemap && <SitemapSub sitemap={p.sitemap} />}
+          <Sub title="One workspace, nothing hidden" intro={kf.description} aside={side(answers('01', '04'))}>
+            <div className="rf-cards rf-cards--2">
+              {kf.functions.map((fn: any) => (
+                <div key={fn.title} className="rf-card rf-kf">
+                  <h4>{titleCase(fn.title)}</h4>
+                  <p className="rf-text">{fn.description}</p>
+                  <div className="rf-kf-visual">{fn.visual === 'chip' ? <CentralizedChip /> : <img src={fn.image} alt={titleCase(fn.title)} loading="lazy" decoding="async" />}</div>
+                </div>
+              ))}
+            </div>
+          </Sub>
+          <Sub title="One queue, four ways to classify it" intro="Switch the taxonomy and every case is relabelled: MITRE ATT&CK, ENISA, the Italian ACN Perimeter types or the NIS notification codes." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
+            <Screen><TaxonomyQueue /></Screen>
+          </Sub>
+          <Sub title="How far the agent goes" intro="Every request passes a policy gate. Each asset group has an autonomy level that decides which actions run alone and which wait for a person." aside={side(answers('04'), forPersona('Stefano', 'Strict permissions that limit the blast radius'))}>
+            <FinalVideo src="videos/soc-policies.mp4" poster="videos/soc-policies-poster.jpg" />
+          </Sub>
+          <Sub title={ci.title} intro={ci.description} aside={side(answers('05'), forPersona('Elena', 'Reports shaped for each audience, editable in place'))}>
+            <Screen><CisoMini /></Screen>
+          </Sub>
+          <Sub title="The CISO plugin" intro="For the CISO, the same agent lives in a browser extension: reports and decisions one click from the toolbar, with no operations." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
+            <Screen><CisoPlugin /></Screen>
+          </Sub>
+        </>
+      ),
+    },
+    {
+      title: 'Iterations',
+      body: (
+        <>
+          <Sub title="Session 1: build your own console" intro={p.testing.description}>
+            {p.feedback1 && <FeedbackGrid items={p.feedback1} />}
+          </Sub>
+          {p.feedback && (
+            <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. Their feedback, paraphrased from the session notes, and what it changed.">
+              <FeedbackGrid items={p.feedback} />
+            </Sub>
+          )}
+          <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>
+        </>
+      ),
+    },
+    {
+      title: 'Results',
+      body: (
+        <>
+          <Sub title="The final result" intro={p.finalVideo.caption} aside={side(answers('01', '02', '04', '05'), forPersona('Elena', 'From a case to a board-ready report'))}>
+            <FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} />
+          </Sub>
+          {p.reflection
+            ? <Sub title="Takeaways"><div className="rf-reflection">{p.reflection.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></Sub>
+            : <Sub title="Takeaways" intro={p.takeaways} />}
+        </>
+      ),
+    },
+  ];
+}
 
-          {project.targetUsers && (
-            <div>
-              <Head level={3} title="Target Users" intro={project.targetUsers.description} />
-              <div className={`tp-personas${project.targetUsers.personas.length === 1 ? " tp-personas--1" : ""}`}>
-                {project.targetUsers.personas.map((persona: any, idx: number) => {
-                  const descriptionParts = persona.description.split('\n').map((part: string) => part.trim());
-                  const hasStructuredDetails = descriptionParts.some((part: string) => part.includes(':'));
-                  const personaMetrics = project.id === 'museon' && persona.title.toLowerCase().includes('alex')
-                    ? [ { label: 'Planning', value: 95 }, { label: 'Team coordination', value: 90 }, { label: 'Task management', value: 85 } ]
-                    : project.id === 'museon'
-                    ? [ { label: 'Task clarity', value: 95 }, { label: 'Accessibility', value: 85 }, { label: 'Guided workflow', value: 80 } ]
-                    : project.id === 'art-beyond-dimension'
-                    ? [ { label: 'Interactivity', value: 95 }, { label: 'Visual discovery', value: 90 }, { label: 'Ease of use', value: 85 } ]
-                    : project.id === 'films-foundation' && persona.title.toLowerCase().includes('creator')
-                    ? [ { label: 'Archive access', value: 95 }, { label: 'Searchability', value: 90 }, { label: 'Creative inspiration', value: 85 } ]
-                    : [ { label: 'Easy booking', value: 95 }, { label: 'Event discovery', value: 85 }, { label: 'Mobile clarity', value: 80 } ];
+// The SOC screens are real snapshots of the product; they sit in the same frames as every other image.
+const Screen = ({ children }: { children: ReactNode }) => <div>{children}</div>;
 
-                  const personaTags = project.id === 'museon' && persona.title.toLowerCase().includes('alex')
-                    ? ['Museum staff', 'Planning', 'Collaboration', 'Office workflow']
-                    : project.id === 'museon'
-                    ? ['Intern', 'On-site support', 'Clear tasks', 'Learning']
-                    : project.id === 'art-beyond-dimension'
-                    ? ['Young adult', 'Visual discovery', 'Social sharing', 'Interactive learning']
-                    : project.id === 'films-foundation' && persona.title.toLowerCase().includes('creator')
-                    ? ['Creative research', 'Archive access', 'Film references', 'Inspiration']
-                    : ['Cultural visitor', 'Events', 'Ticket booking', 'Mobile use'];
+function CaseStudy({ project }: { project: any }) {
+  const p = project;
+  const sections: { title: string; body: ReactNode }[] = [];
+  const forPersona = (name: string, need: string) => (p.personas ? <PersonaBadge personas={p.personas} name={name} need={need} /> : null);
+  if (p.id === 'soc') return <CaseShell p={p} sections={socSections(p, forPersona)} />;
 
+  // ---------------------------------------------------------------- Summary
+  const goals: string[] = p.howMightWe ? p.howMightWe.map((q: string) => `How might we ${q}`) : p.howMightWe2 ?? p.researchObjectives ?? [];
+  const results: string[] = p.conversionRate ? p.conversionRate.metrics.map((m: any) => `${m.value} ${m.label.toLowerCase()}`)
+    : p.contribution ? p.contribution.map((c: any) => c.title)
+    : p.keyFunctions ? p.keyFunctions.functions.map((f: any) => titleCase(f.title))
+    : p.responsibilities ? p.responsibilities.map((r: any) => r.title) : [];
+  const context = paragraphs(p.problem);
+  sections.push({
+    title: 'Summary',
+    body: (
+      <>
+        <div className="rf-cards">
+          {context.length > 0 && <div className="rf-card"><h4>Context</h4><div className="rf-text">{context.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></div>}
+          {goals.length > 0 && <div className="rf-card"><h4>Goals</h4><ol className="rf-ol">{goals.map((g, i) => <li key={i}>{g}</li>)}</ol></div>}
+          {results.length > 0 && <div className="rf-card"><h4>Results {p.timeline && <em>{p.timeline.toLowerCase()}</em>}</h4><Checklist items={results} /></div>}
+        </div>
+        {p.contribution && (
+          <Sub title="What I did" intro={p.disclosure}>
+            <div className="rf-cards">
+              {p.contribution.map((c: any) => <div key={c.title} className="rf-card"><h4>{c.title}</h4><p className="rf-text">{c.description}</p></div>)}
+            </div>
+          </Sub>
+        )}
+        {p.video && <div className="rf-frame"><video src={p.video} controls playsInline preload="metadata" /></div>}
+      </>
+    ),
+  });
+
+  // ---------------------------------------------------------------- Design process
+  if (p.processMap || p.benchmarking) {
+    sections.push({
+      title: 'Design Process',
+      body: (
+        <>
+          {p.processMap && (() => {
+            const phases = p.processMap.map((ph: any) => ({ name: ph.phase, items: (ph.items ?? ph.steps?.map((t: string) => ({ title: t })) ?? []) as { title: string; description?: string }[] }));
+            const needsDetail = phases.some((ph: any) => ph.items.some((it: any) => it.description));
+            return (
+              <>
+                <Sub title="Process">
+                  <ProcessDiagram start="Problem" phases={phases.map((ph: any) => ({ name: ph.name, steps: ph.items.map((it: any) => it.title) }))} />
+                </Sub>
+                {needsDetail && phases.map((ph: any, i: number) => <Sub key={i} title={ph.name} intro={<NumList items={ph.items} />} />)}
+              </>
+            );
+          })()}
+          {p.benchmarking && (
+            <Sub title={p.benchmarking.title} intro={p.benchmarking.description} aside={<p className="rf-note">{p.benchmarking.subtitle}</p>}>
+              <div className="rf-cards">
+                {p.benchmarking.competitors.map((c: any) => (
+                  <div key={c.name} className="rf-card">
+                    <h4>{c.name}</h4>
+                    <Checklist items={c.strengths} />
+                    <div style={{ height: 26 }} />
+                    <Checklist items={c.weaknesses} dash />
+                  </div>
+                ))}
+              </div>
+              {p.benchmarking.findings && <div style={{ marginTop: 32 }}><Insights items={p.benchmarking.findings.map((f: string) => ({ text: f }))} /></div>}
+            </Sub>
+          )}
+          {p.benchmarking?.taskMatrix && (() => {
+            const sites: [string, string][] = [['cineteca', 'Cineteca Milano'], ['tate', 'Tate'], ['getty', 'Getty'], ['bologna', 'Cineteca Bologna']];
+            const clicks = (v: string) => Number((/(\d+)\s*click/.exec(v) ?? [])[1] ?? 0);
+            return (
+              <Sub title="Task analysis" intro="The same three tasks on each platform, counted in pages and clicks.">
+                <div className="rf-grid3">
+                  {p.benchmarking.taskMatrix.map((row: any) => (
+                    <BarCard key={row.task} title={row.task} unit="clicks" bars={sites.map(([k, label]) => ({ label: label === 'Cineteca Milano' ? 'Milano' : label === 'Cineteca Bologna' ? 'Bologna' : label, value: clicks(row[k]) }))} />
+                  ))}
+                </div>
+                <div className="rf-cjm" style={{ marginTop: 32 }}>
+                  <table>
+                    <thead><tr><th>Task</th>{sites.map(([, label]) => <th key={label}>{label}</th>)}</tr></thead>
+                    <tbody>
+                      {p.benchmarking.taskMatrix.map((row: any) => {
+                        const best = Math.min(...sites.map(([k]) => clicks(row[k])));
+                        return (
+                          <tr key={row.task}>
+                            <th scope="row">{row.task}</th>
+                            {sites.map(([k]) => <td key={k} className={clicks(row[k]) === best ? 'is-best' : undefined}>{clicks(row[k]) === best && <span className="rf-dot" style={{ background: '#3ed3b0' }} />}{row[k]}</td>)}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Sub>
+            );
+          })()}
+        </>
+      ),
+    });
+  }
+
+  // ---------------------------------------------------------------- Problems and research
+  if (p.problem || p.problem2 || p.audiences || p.targetUsers || p.targetUsers2 || p.researchObjectives || p.userInsightsCards || p.researchInsights) {
+    sections.push({
+      title: 'Problems',
+      body: (
+        <>
+          {p.problem && (p.id === 'soc' || p.problemImage) && (
+            <Sub title="The problem">
+              {p.id === 'soc'
+                ? <div style={{ paddingTop: 140, maxWidth: 520, margin: '0 auto' }}><ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} /></div>
+                : <div style={{ maxWidth: 720, margin: '0 auto' }}><Frame src={p.problemImage} alt="The problem" /></div>}
+            </Sub>
+          )}
+          {p.problem2 && <Sub title="One stakeholder, not enough" intro={p.problem2} aside={<StakeholderTerminal />} />}
+          {p.audiences && (
+            <Sub title="Who it is for">
+              <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
+            </Sub>
+          )}
+          {p.personas && (
+            <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Pick one to see their needs.">
+              <PersonaTabs personas={p.personas} />
+            </Sub>
+          )}
+          {p.targetUsers && (
+            <Sub title="Target users" intro={p.targetUsers.description} aside={p.targetUsers.conclusion ? <p className="rf-note">{p.targetUsers.conclusion}</p> : undefined}>
+              <div className={`rf-cards${p.targetUsers.personas.length === 2 ? ' rf-cards--2' : ''}`}>
+                {p.targetUsers.personas.map((persona: any) => {
+                  const parts = persona.description.split('\n').map((s: string) => s.trim()).filter(Boolean);
+                  const structured = parts.some((s: string) => s.includes(':'));
                   return (
-                    <div key={idx} className="tp-persona" style={{ marginTop: idx % 2 === 1 ? 48 : 0 }}>
-                      <Frame src={persona.image} alt={persona.title} tilt={idx % 2 ? 1.6 : -2} taped imgClassName="" />
-                      <Snap className="tp-sheet tp-persona-sheet" tilt={idx % 2 ? -0.5 : 0.6} delay={0.08}>
-                        <Note>Persona 0{idx + 1}</Note>
-                        <h4 className="tp-h3">{persona.title}</h4>
-                        {!hasStructuredDetails && <p className="tp-body">{persona.description}</p>}
-                        <div className="tp-chips">
-                          {personaTags.map((tag: string, tagIdx: number) => <span key={tagIdx} className="tp-chip">{tag}</span>)}
-                        </div>
-                        {hasStructuredDetails && (
-                          <dl className="tp-dl tp-dl--narrow">
-                            {descriptionParts.map((part: string, partIdx: number) => {
-                              const [label, ...rest] = part.split(':');
-                              return (
-                                <div key={partIdx}>
-                                  <dt className="tp-small">{label}</dt>
-                                  <dd className="tp-small">{rest.join(':').trim()}</dd>
-                                </div>
-                              );
-                            })}
-                          </dl>
-                        )}
-                        <div className="tp-bars">
-                          <Note>Key needs</Note>
-                          {personaMetrics.map((item: any, metricIdx: number) => (
-                            <div key={metricIdx}>
-                              <div className="tp-bar-label"><span>{item.label}</span><span>{item.value}%</span></div>
-                              <div className="tp-bar"><span style={{ width: `${item.value}%` }} /></div>
-                            </div>
-                          ))}
-                        </div>
-                      </Snap>
+                    <div key={persona.title} className="rf-card">
+                      <div className="rf-frame" style={{ marginBottom: 24 }}><img src={persona.image} alt={persona.title} loading="lazy" decoding="async" style={{ aspectRatio: '4 / 3', objectFit: 'contain' }} /></div>
+                      <h4>{persona.title}</h4>
+                      {structured ? (
+                        <dl className="rf-text" style={{ display: 'grid', gap: 16, fontSize: 18 }}>
+                          {parts.map((s: string) => { const [k, ...v] = s.split(':'); return <div key={k}><dt style={{ fontWeight: 500 }}>{k.charAt(0) + k.slice(1).toLowerCase()}</dt><dd>{v.join(':').trim()}</dd></div>; })}
+                        </dl>
+                      ) : <p className="rf-text">{persona.description}</p>}
                     </div>
                   );
                 })}
               </div>
-              {project.targetUsers.conclusion && <p className="tp-body tp-foot">{project.targetUsers.conclusion}</p>}
-            </div>
+            </Sub>
           )}
-
-          {project.targetUsers2 && (
-            <div>
-              <Head level={3} title="Detailed Persona" note={`${project.targetUsers2.persona.name}'s notebook`} />
-              <Snap className="tp-book" tilt={0}>
-                <div className="tp-page">
-                  <span className="tp-note tp-margin">{project.targetUsers2.persona.role}</span>
-                  <Frame src={project.targetUsers2.persona.image} alt={project.targetUsers2.persona.name} tilt={-2.4} taped />
-                  <div className="tp-entry">
-                    <h4 className="tp-h2 tp-h2--sm" style={{ fontSize: "clamp(30px, 3.6vw, 48px)", lineHeight: "64px" }}>{project.targetUsers2.persona.name}</h4>
-                    <p className="tp-body">{project.targetUsers2.persona.archetype} • {project.targetUsers2.persona.age}</p>
-                    <p className="tp-body">{project.targetUsers2.persona.bio}</p>
-                    <Rule />
-                  </div>
-                  <div className="tp-entry" style={{ marginTop: 32 }}>
-                    <h4>Goals</h4>
-                    <ul className="tp-dash" style={{ borderTop: 0, paddingTop: 0 }}>
-                      {project.targetUsers2.persona.goals?.map((p: string, i: number) => <li key={i}>{p}</li>)}
-                    </ul>
-                  </div>
-                  <div className="tp-entry" style={{ marginTop: 32 }}>
-                    <h4>Pain Points</h4>
-                    <ul className="tp-dash tp-dash--minus" style={{ borderTop: 0, paddingTop: 0 }}>
-                      {project.targetUsers2.persona.painPoints?.map((p: string, i: number) => <li key={i}>{p}</li>)}
-                    </ul>
-                  </div>
+          {p.targetUsers2 && (() => {
+            const m = p.targetUsers2.persona;
+            return (
+              <Sub title={`${m.name}, ${m.archetype.toLowerCase()}`} intro={m.bio} aside={<Frame src={m.image} alt={m.name} caption={`${m.role} · ${m.age}`} />}>
+                <div className="rf-cards">
+                  {(['say', 'think', 'does', 'feel'] as const).map((k) => <div key={k} className="rf-card"><h4>{k.charAt(0).toUpperCase() + k.slice(1)}</h4><p className="rf-text">{m.empathyMap[k]}</p></div>)}
+                  <div className="rf-card"><h4>Goals</h4><Checklist items={m.goals} /></div>
+                  <div className="rf-card"><h4>Pain points</h4><Checklist items={m.painPoints} dash /></div>
                 </div>
-                <div className="tp-page">
-                  <span className="tp-note tp-margin">Empathy map</span>
-                  <ul className="tp-entries">
-                    {[
-                      ["Say", `"${project.targetUsers2.persona.empathyMap.say}"`],
-                      ["Think", project.targetUsers2.persona.empathyMap.think],
-                      ["Does", project.targetUsers2.persona.empathyMap.does],
-                      ["Feel", project.targetUsers2.persona.empathyMap.feel],
-                    ].map(([label, text], i) => (
-                      <li key={i} className="tp-entry">
-                        <h4>{label}</h4>
-                        <p className="tp-body">{text}</p>
-                        {i % 2 === 0 && <Rule />}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="tp-entry" style={{ marginTop: 32 }}>
-                    <h4>Personality</h4>
-                    {project.targetUsers2.persona.personality.map((trait: any, i: number) => (
-                      <div key={i} className="tp-trait">
-                        <div className="tp-trait-ends"><span>{trait.left}</span><span>{trait.right}</span></div>
-                        <div className="tp-trait-track"><span style={{ left: `${trait.value}%` }} /></div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Snap>
-            </div>
+              </Sub>
+            );
+          })()}
+          {p.researchObjectives && (
+            <Sub title="Research objectives" intro="Through user interviews and surveys, I wanted to:" aside={<NumList items={p.researchObjectives.map((t: string) => ({ title: t }))} />} />
           )}
-
-          {project.researchObjectives && (
-            <div className="tp-split">
-              <div>
-                <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 20 }}>Research Objectives</h3>
-                <p className="tp-body">Through user interviews and surveys, I wanted to:</p>
-              </div>
-              {Array.isArray(project.researchObjectives) ? (
-                <SnagList title="Objectives" note="Ticked off in research" items={project.researchObjectives} />
-              ) : (
-                <Snap tilt={-1} className="tp-sheet tp-snag"><div className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.researchObjectives}</div></Snap>
-              )}
-            </div>
+          {(p.userInsightsCards || p.researchInsights) && (
+            <Sub title="Insights">
+              <Insights items={[...(p.userInsightsCards ?? []), ...(p.researchInsights ?? [])].map((c: any) => ({ title: c.title.charAt(0) + c.title.slice(1).toLowerCase(), text: c.description }))} />
+            </Sub>
           )}
-
-          {project.researchInsights && (
-            <Slips items={project.researchInsights.map((insight: any, idx: number) => ({ label: `Insight 0${idx + 1}`, title: insight.title, description: insight.description }))} />
-          )}
-
-          {(project.userInsights || project.userInsightsCards) && (
-            <div>
-              <Head level={3} title="User Insights" note="Research signal" />
-              {project.userInsights && (project.userInsights.benefitsImage || project.userInsights.insightsImage) && (
-                <div className="tp-split tp-split--top" style={{ marginBottom: 72 }}>
-                  {project.userInsights.benefitsImage && <Frame src={project.userInsights.benefitsImage} alt="User Benefits" caption="User perceived benefits" tilt={-1.5} taped />}
-                  {project.userInsights.insightsImage && <Frame src={project.userInsights.insightsImage} alt="User Insights" caption="User priorities" tilt={1.2} taped />}
-                </div>
-              )}
-              {project.userInsightsCards && project.userInsightsCards.length > 0 && (
-                <Slips items={project.userInsightsCards.map((card: any, idx: number) => ({ label: `Insight 0${idx + 1}`, title: card.title, description: card.description }))} />
-              )}
-            </div>
-          )}
-
-          {project.keyFindings && (
-            <div>
-              <Head level={3} title="Key Findings" />
-              <NumberedSheets items={project.keyFindings.map((f: any) => ({ big: f.stat, title: f.label, description: f.description }))} />
-            </div>
-          )}
-        </div>
-      )
+        </>
+      ),
     });
   }
 
-  // 5. Ideation & Definition
-  if (project.howMightWe || project.howMightWe2 || project.pillars || project.pillars2 || project.ideation || project.solution) {
+  // ---------------------------------------------------------------- Ideation
+  if (p.howMightWe || p.howMightWe2 || p.pillars || p.pillars2 || p.ideation || p.conversationalAgent) {
     sections.push({
-      id: "ideation",
-      title: "Ideation & Definition",
-      desc: "How Might We, Pillars, Ideation, Solution",
-      content: (
-        <div className="tp-stack">
-          {project.howMightWe && <Letter title={project.title} questions={project.howMightWe} prefix />}
-          {project.howMightWe2 && <Letter title={project.title} questions={[project.howMightWe2[0]]} prefix={false} />}
-
-          {project.pillars2 && project.pillars2.length > 0 && (
-            <CardTrack title="Design Pillars" note="Three ideas carry the redesign" media="tp-card-media--wide"
-              cards={project.pillars2.map((p: any, idx: number) => ({ ...p, label: `Pillar 0${idx + 1}` }))} />
-          )}
-
-          {project.pillars && (
-            <CardTrack title="Scenarios" note="How a visit unfolds" media="tp-card-media--wide"
-              cards={project.pillars.map((p: any, idx: number) => ({ ...p, label: `Scenario 0${idx + 1}` }))} />
-          )}
-
-          {project.ideation && (
-            <div>
-              <Head level={3} title="Ideation" intro={project.ideation.question} />
-              <Frame src={project.ideation.heroFlow} alt="Hero Flow" caption={project.ideation.heroFlowCaption} tilt={-0.8} taped />
-              <div style={{ marginTop: "clamp(72px, 11svh, 120px)" }}>
-                <Head level={3} title="Laying the Foundation" note="Initial wireframe iterations" />
-                <div className="tp-pj-track tp-pj-track--3">
-                  {project.ideation.wireframes.map((wire: any, idx: number) => {
-                    const [label, rest] = wire.caption.includes(':') ? wire.caption.split(':') : [wire.caption, ""];
-                    return (
-                      <Snap key={idx} className="tp-card" tilt={[-1.4, 1, -0.6][idx % 3]} delay={(idx % 3) * 0.08}>
-                        <div className="tp-card-media tp-card-media--tall tp-taped" style={{ overflow: "visible" }}>
-                          <img src={wire.image} alt={wire.caption} loading="lazy" decoding="async" />
-                        </div>
-                        <div className="tp-cap">
-                          <h4 className="tp-h3">{label}</h4>
-                          {rest && <p className="tp-body">{rest.trim()}</p>}
-                        </div>
-                      </Snap>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {project.solution && (
-            <div className="tp-split">
-              <div>
-                <h3 className="tp-h2 tp-h2--sm">The Solution</h3>
-                <Note tilt={-2} className="tp-head-note">One AI layer across every tool <Arrow /></Note>
-              </div>
-              <Snap tilt={-1} className="tp-sheet tp-snag"><p className="tp-body">{project.solution}</p></Snap>
-            </div>
-          )}
-        </div>
-      )
-    });
-  }
-
-  // 6. Design & Architecture
-  if (project.branding || project.branding2 || project.designSystem || project.keyFunctions || project.cisoInterface || project.conversationalAgent) {
-    sections.push({
-      id: "design",
-      title: "Design & Architecture",
-      desc: "Branding, Design System, Key Functions, Interfaces",
-      content: (
-        <div className="tp-stack">
-          {project.branding && (
-            <div>
-              <Head level={3} title="Building the Brand" note="The brand, room by room" />
-              <div className="tp-plan">
-                <Room col="1 / 6" row="1 / 3" dx={-3} dy={-1} door>
-                  <Note>Design system</Note>
-                  <p className="tp-body">{project.branding.description}</p>
-                </Room>
-                {project.branding.shapes && (
-                  <Room col="6 / 13" row="1 / 2" dx={3} dy={-1}>
-                    <Note>Palette</Note>
-                    <div className="tp-swatches">
-                      {project.branding.shapes.map((shape: any, idx: number) => (
-                        <div key={idx} className="tp-swatch">
-                          <span style={{ backgroundColor: shape.color ?? '#000' }} />
-                          <span className="tp-small">{shape.color}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </Room>
-                )}
-                {(project.branding.logoDescription || project.branding.logoImage) && (
-                  <Room col="6 / 13" row="2 / 3" dx={2} dy={1} door>
-                    <h4 className="tp-h3">Logo Design</h4>
-                    <div className="tp-split" style={{ gap: 24 }}>
-                      <p className="tp-body">{project.branding.logoDescription}</p>
-                      <img src={project.branding.logoImage} alt="Logo" className="tp-img" style={{ maxHeight: 180 }} loading="lazy" decoding="async" />
-                    </div>
-                  </Room>
-                )}
-                {project.branding.featuresImage && (
-                  <Room col="1 / 13" row="3 / 4" dy={2}>
-                    <Note>Components</Note>
-                    <img src={project.branding.featuresImage} alt="Feature" className="tp-img" loading="lazy" decoding="async" />
-                  </Room>
-                )}
-              </div>
-            </div>
-          )}
-
-          {project.branding2 && (
-            <div>
-              <Head level={3} title={project.branding2.title} note={project.branding2.sectionLabel} intro={project.branding2.intro} />
-              <div className="tp-plan">
-                <Room col="1 / 5" row="1 / 2" dx={-2} dy={-1} door>
-                  <h4 className="tp-h3">{project.branding2.rebranding.title}</h4>
-                  <p className="tp-body">{project.branding2.rebranding.description}</p>
-                </Room>
-                <Room col="1 / 5" row="2 / 4" dx={-3} dy={1}>
-                  <h4 className="tp-h3">{project.branding2.iconSet.title}</h4>
-                  <p className="tp-body">{project.branding2.iconSet.description}</p>
-                  {project.branding2.iconSet.image && <img src={project.branding2.iconSet.image} alt="Icon set" className="tp-img" style={{ maxHeight: 200 }} loading="lazy" decoding="async" />}
-                </Room>
-                <Room col="5 / 9" row="1 / 4" dy={-2}>
-                  <h4 className="tp-h3">Typography</h4>
-                  {project.branding2.typography.map((type: any, idx: number) => (
-                    <div key={idx} style={{ paddingTop: 14, borderTop: "1px dashed #000" }}>
-                      <p className="tp-h3" style={{ fontWeight: 600 }}>{type.name}</p>
-                      <Note>{type.role}</Note>
-                      <p className="tp-small" style={{ margin: "10px 0", overflowWrap: "anywhere" }}>{type.sample}</p>
-                      <p className="tp-small">{type.description}</p>
-                    </div>
-                  ))}
-                </Room>
-                <Room col="9 / 13" row="1 / 3" dx={3} dy={-1} door>
-                  <h4 className="tp-h3">{project.branding2.colorPalette.title}</h4>
-                  <p className="tp-body">{project.branding2.colorPalette.description}</p>
-                  <div className="tp-swatches">
-                    {project.branding2.colorPalette.colors.map((color: string, idx: number) => (
-                      <div key={idx} className="tp-swatch" style={{ width: 64 }}>
-                        <span style={{ backgroundColor: color }} />
-                        <span className="tp-small">{color}</span>
-                      </div>
-                    ))}
-                  </div>
-                </Room>
-                <Room col="9 / 13" row="3 / 4" dx={2} dy={2}>
-                  <h4 className="tp-h3">{project.branding2.logo.title}</h4>
-                  <p className="tp-body">{project.branding2.logo.description}</p>
-                  <img src={project.branding2.logo.image} alt="Films Foundation Logo" className="tp-img" style={{ maxHeight: 140 }} loading="lazy" decoding="async" />
-                </Room>
-              </div>
-            </div>
-          )}
-
-          {project.designSystem && (
-            <div>
-              <Head level={3} title={`Built with ${project.designSystem.method}`} note="Design system" intro={project.designSystem.description} />
-              {project.designSystem?.tokens && <Frame src={project.designSystem.tokens.atomsImage} alt="Atoms" tilt={-0.8} taped />}
-            </div>
-          )}
-
-          {project.keyFunctions && (
-            <CardTrack
-              title="Key Functions"
-              intro={project.keyFunctions.description}
-              note="What it does"
-              media={project.id === 'museon' || project.id === 'soc' ? "tp-card-media--tall" : "tp-card-media--wide"}
-              cover={project.id === 'soc'}
-              cards={project.keyFunctions.functions.map((func: any, idx: number) => ({
-                ...func,
-                label: `Function 0${idx + 1}`,
-                visual: func.visual === 'chip' ? <div style={{ width: "100%", height: "100%", padding: 24 }}><CentralizedChip /></div> : undefined,
-              }))}
-            />
-          )}
-
-          {project.cisoInterface && (
-            <div className="tp-ct">
-              <div>
-                <Note tilt={-2}>{project.cisoInterface.label}</Note>
-                <h3 className="tp-h2 tp-h2--sm" style={{ margin: "14px 0 18px" }}>{project.cisoInterface.title}</h3>
-                <p className="tp-body">{project.cisoInterface.description}</p>
-                <dl className="tp-dl" style={{ marginTop: 28 }}>
-                  {project.cisoInterface.features.map((f: any, idx: number) => (
-                    <div key={idx}>
-                      <dt className="tp-body">{f.title}</dt>
-                      <dd className="tp-body">{f.description}</dd>
-                    </div>
-                  ))}
-                </dl>
-                {project.cisoInterface.note && <p className="tp-small" style={{ marginTop: 16 }}>{project.cisoInterface.note}</p>}
-              </div>
-              <div className="tp-photo">
-                <Frame src={project.cisoInterface.image} alt="CISO interface" tilt={1.2} />
-                <span className="tp-note tp-photo-tag" style={{ transform: "rotate(-2deg)" }}>CISO view</span>
-              </div>
-            </div>
-          )}
-
-          {project.conversationalAgent && (
-            <div>
-              <Head level={3} title={project.conversationalAgent.title} note={project.conversationalAgent.label} intro={project.conversationalAgent.description} />
-              <div className="tp-plan">
-                <Room col="1 / 8" row="1 / 5" dx={-3}>
-                  <Note>The workspace</Note>
-                  <img src={project.conversationalAgent.image} alt="Persistent workspace" className="tp-img" loading="lazy" decoding="async" />
-                </Room>
-                {project.conversationalAgent.features.map((f: any, idx: number) => (
-                  <Room key={idx} col="8 / 13" row={`${idx + 1} / ${idx + 2}`} dx={3} dy={idx - 1.5} door={idx === 0}>
-                    <Note>0{idx + 1}</Note>
-                    <h4 className="tp-h3">{f.title}</h4>
-                    <p className="tp-small">{f.description}</p>
-                  </Room>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )
-    });
-  }
-
-  // 7. Prototyping & Testing
-  if (project.testing || project.testingObjectives || project.userTesting || project.usabilityResults || project.iterations) {
-    sections.push({
-      id: "testing",
-      title: "Prototyping & Testing",
-      desc: "Prototypes, Testing Objectives, Usability Results",
-      content: (
-        <div className="tp-stack">
-          {project.testing && <Head level={3} title={project.testing.title} intro={project.testing.description} />}
-
-          {project.testingObjectives && (
-            <div>
-              <Head level={3} title="Testing Objectives" note="What we set out to learn" />
-              <NumberedSheets items={project.testingObjectives} />
-            </div>
-          )}
-
-          {project.userTesting && (
-            <div className="tp-split">
-              <div>
-                <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 20 }}>{project.userTesting.title || "User Testing"}</h3>
-                <p className="tp-body">{project.userTesting.description}</p>
-              </div>
-              <div style={{ display: "grid", gap: 48 }}>
-                {project.userTesting.images.map((img: string, idx: number) => (
-                  <Frame key={idx} src={img} alt={`User Testing ${idx + 1}`} tilt={idx % 2 ? 1.8 : -2.4} taped />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {project.usabilityResults && (
-            <Snap tilt={-1.2} className="tp-sheet tp-slip" style={{ maxWidth: 860, marginLeft: "auto", marginRight: "auto" }}>
-              <Note>{project.usabilityResults.title}</Note>
-              <blockquote><p className="tp-quote" style={{ fontSize: "clamp(21px, 2.2vw, 28px)" }}>"{project.usabilityResults.description}"</p></blockquote>
-            </Snap>
-          )}
-
-          {project.iterations && (
-            <div>
-              <Head level={3} title={project.iterations.title} intro={project.iterations.description} />
-              <Snap className="tp-book">
-                {project.iterations.items.map((item: any, idx: number) => (
-                  <div key={idx} className="tp-page">
-                    <span className="tp-note tp-margin">Iteration 0{idx + 1}</span>
-                    <Frame src={item.image || "/placeholder-image.png"} alt={item.title} tilt={idx % 2 ? 1.8 : -2.4} taped />
-                    <div className="tp-entry">
-                      <h4>{item.title}</h4>
-                      <p className="tp-body">{item.description}</p>
-                      <Rule />
-                    </div>
-                  </div>
-                ))}
-              </Snap>
-            </div>
-          )}
-        </div>
-      )
-    });
-  }
-
-  // 8. Outcomes & Delivery
-  if (project.finalPrototype || project.conversionRate || project.niceToHaves || project.responsibilities || project.takeaways) {
-    sections.push({
-      id: "outcomes",
-      title: "Outcomes & Delivery",
-      desc: "Final Prototype, Conversion Rate, Nice to Haves, Takeaways",
-      content: (
-        <div className="tp-stack">
-          {project.conversionRate && (
-            <div>
-              <Head level={3} title={project.conversionRate.title} intro={project.conversionRate.description} />
-              <NumberedSheets items={project.conversionRate.metrics.map((m: any) => ({ big: m.value, title: m.label }))} />
-            </div>
-          )}
-
-          {project.niceToHaves && (
-            <Snap tilt={0} className="tp-folder">
-              <span className="tp-tab">Nice to haves</span>
-              <div className="tp-fq">
-                <div>
-                  <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 18 }}>{project.niceToHaves.title}</h3>
-                  <p className="tp-body">{project.niceToHaves.description}</p>
-                </div>
-                <div>
-                  {project.niceToHaves.items.map((item: any, idx: number) => (
-                    <details key={idx}>
-                      <summary>
-                        <span className="tp-h3" style={{ fontSize: 20 }}>{item.title}</span>
-                        <span className="tp-icon" aria-hidden="true"><Plus size={20} /></span>
-                      </summary>
-                      <p className="tp-body">{item.description}</p>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            </Snap>
-          )}
-
-          {project.responsibilities && (
-            <div>
-              <Head level={3} title="Key Responsibilities & Focus Areas" note={`${project.responsibilities.length} parts of the job`} />
-              <div style={{ display: "grid", gap: "clamp(72px, 11svh, 120px)" }}>
-                {project.responsibilities.map((item: any, index: number) => (
-                  <div key={index} className="tp-split">
-                    <div style={{ order: index % 2 === 0 ? 0 : 1 }}>
-                      <span className="tp-num" style={{ marginBottom: 18 }}>{index + 1}</span>
-                      <h4 className="tp-h2 tp-h2--sm" style={{ marginBottom: 16 }}>{item.title}</h4>
-                      <p className="tp-body">{item.desc}</p>
-                    </div>
-                    <Frame src={item.image} alt={item.title} tilt={index % 2 ? 1.8 : -2} taped />
+      title: 'Ideation',
+      body: (
+        <>
+          {(p.pillars2 || p.pillars) && (
+            <Sub title={p.pillars2 ? 'Design pillars' : 'Scenarios'}>
+              <div className="rf-grid3">
+                {(p.pillars2 ?? p.pillars).map((it: any) => (
+                  <div key={it.title}>
+                    <Frame src={it.image} alt={it.title} />
+                    <p className="rf-text" style={{ marginTop: 18 }}><span style={{ fontWeight: 500 }}>{it.title}</span><br />{it.description}</p>
                   </div>
                 ))}
               </div>
-            </div>
+            </Sub>
           )}
-
-          {project.takeaways && (
-            <div className="tp-split">
-              <div>
-                <h3 className="tp-h2 tp-h2--sm">Takeaways</h3>
-                <Note tilt={-2} className="tp-head-note">What I carry forward <Arrow /></Note>
+          {p.ideation && (
+            <Sub title="Hero flow" intro={p.ideation.question}>
+              <Frame src={p.ideation.heroFlow} alt="Hero flow" caption={p.ideation.heroFlowCaption} pad />
+              <div className="rf-grid3" style={{ marginTop: 56 }}>
+                {p.ideation.wireframes.map((w: any) => <Frame key={w.caption} src={w.image} alt={w.caption} caption={w.caption} gray pad />)}
               </div>
-              <Snap tilt={-1} className="tp-sheet tp-snag">
-                <p className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.takeaways}</p>
-              </Snap>
-            </div>
+            </Sub>
           )}
+          {p.conversationalAgent && (
+            <Sub title={p.conversationalAgent.title} intro={p.conversationalAgent.description} aside={<div className="rf-aside-stack"><p className="rf-note">{p.conversationalAgent.label}</p>{forPersona('Davide', 'Attack, activity and exposure in one live picture')}</div>}>
+              <Frame src={p.conversationalAgent.image} alt="Persistent workspace" pad />
+              <div style={{ marginTop: 32 }}><Insights items={p.conversationalAgent.features.map((f: any) => ({ title: f.title, text: f.description }))} /></div>
+            </Sub>
+          )}
+          {p.id === 'soc' && (
+            <Sub title="The CISO plugin" intro="For the CISO, the same agent lives in a browser extension: reports and decisions one click from the toolbar, with no operations." aside={forPersona('Elena', 'Reports and decisions without the console')}>
+              <Screen><CisoPlugin /></Screen>
+            </Sub>
+          )}
+        </>
+      ),
+    });
+  }
 
-          {project.finalPrototype && (
-            <div className="tp-ct">
-              <div>
-                <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 18 }}>Final Prototype</h3>
-                <p className="tp-body" style={{ marginBottom: 28 }}>The finished, clickable version in Figma.</p>
-                <PaperButton href={project.finalPrototype.link} external>View Final Version</PaperButton>
+  // ---------------------------------------------------------------- Design
+  if (p.sitemap || p.branding || p.branding2 || p.designSystem || p.keyFunctions || p.cisoInterface) {
+    sections.push({
+      title: 'Design',
+      body: (
+        <>
+          {p.sitemap && <SitemapSub sitemap={p.sitemap} />}
+          {p.branding && (
+            <Sub title="Building the brand" intro={p.branding.description} aside={p.branding.logoDescription ? <p className="rf-note">{p.branding.logoDescription}</p> : undefined}>
+              <div className="rf-grid2">
+                {p.branding.shapes && <div className="rf-card"><h4>Palette</h4><div className="rf-swatches">{p.branding.shapes.map((s: any) => <div key={s.color}><span style={{ background: s.color }} />{s.color}</div>)}</div></div>}
+                {p.branding.logoImage && <div className="rf-card"><h4>Logo</h4><img src={p.branding.logoImage} alt="Logo" style={{ display: 'block', maxHeight: 160, margin: '0 auto' }} /></div>}
               </div>
-              {project.bannerImage && (
-                <div className="tp-photo">
-                  <Frame src={project.bannerImage} alt="Final Prototype Showcase" tilt={1.2} />
-                  <span className="tp-note tp-photo-tag" style={{ transform: "rotate(-2deg)" }}>Final interface</span>
+              {p.branding.featuresImage && <div style={{ marginTop: 32 }}><Frame src={p.branding.featuresImage} alt="Components" pad /></div>}
+            </Sub>
+          )}
+          {p.branding2 && (
+            <Sub title={p.branding2.title} intro={p.branding2.intro} aside={<p className="rf-note">{p.branding2.rebranding.description}</p>}>
+              <div className="rf-cards">
+                <div className="rf-card"><h4>{p.branding2.colorPalette.title}</h4><p className="rf-text" style={{ marginBottom: 22 }}>{p.branding2.colorPalette.description}</p><div className="rf-swatches">{p.branding2.colorPalette.colors.map((c: string) => <div key={c}><span style={{ background: c }} />{c}</div>)}</div></div>
+                {p.branding2.typography.map((t: any) => <div key={t.name} className="rf-card"><h4>{t.name}</h4><p className="rf-text" style={{ color: 'var(--rf-muted)', marginBottom: 14 }}>{t.role}</p><p className="rf-text">{t.description}</p></div>)}
+                <div className="rf-card"><h4>{p.branding2.iconSet.title}</h4><p className="rf-text">{p.branding2.iconSet.description}</p>{p.branding2.iconSet.image && <img src={p.branding2.iconSet.image} alt="Icon set" style={{ display: 'block', maxWidth: '100%', maxHeight: 180, margin: '22px auto 0' }} />}</div>
+                <div className="rf-card"><h4>{p.branding2.logo.title}</h4><p className="rf-text">{p.branding2.logo.description}</p><img src={p.branding2.logo.image} alt="Logo" style={{ display: 'block', maxWidth: '100%', maxHeight: 120, margin: '22px auto 0' }} /></div>
+              </div>
+            </Sub>
+          )}
+          {p.designSystem && <Sub title={`Built with ${p.designSystem.method}`} intro={p.designSystem.description}>{p.designSystem.tokens && <Frame src={p.designSystem.tokens.atomsImage} alt="Atoms" />}</Sub>}
+          {p.keyFunctions && (
+            <Sub title="Key functions" intro={p.keyFunctions.description}>
+              <Accordion tone="red" items={p.keyFunctions.functions.map((f: any) => ({ label: f.title, blocks: [{ text: f.description }], image: f.image, visual: f.visual === 'chip' ? <CentralizedChip /> : undefined }))} />
+            </Sub>
+          )}
+          {p.cisoInterface && (
+            <Sub title={p.cisoInterface.title} intro={p.cisoInterface.description} aside={<div className="rf-aside-stack"><p className="rf-note">{p.cisoInterface.label}</p>{forPersona('Elena', 'Reports shaped for each audience, editable in place')}</div>}>
+              <Screen><CisoMini /></Screen>
+            </Sub>
+          )}
+          {p.id === 'soc' && (
+            <>
+              <Sub title="One queue, four ways to classify it" intro="Switch the taxonomy and every case is relabelled: MITRE ATT&CK, ENISA, the Italian ACN Perimeter types or the NIS notification codes." aside={forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks')}>
+                <Screen><TaxonomyQueue /></Screen>
+              </Sub>
+              <Sub title="How far the agent goes" intro="Every request passes a policy gate. Each asset group has an autonomy level that decides which actions run alone and which wait for a person." aside={forPersona('Stefano', 'Strict permissions that limit the blast radius')}>
+                <FinalVideo src="videos/soc-policies.mp4" poster="videos/soc-policies-poster.jpg" />
+              </Sub>
+            </>
+          )}
+        </>
+      ),
+    });
+  }
+
+  // ---------------------------------------------------------------- Iterations: testing and refinement
+  if (p.testing || p.testingObjectives || p.userTesting || p.usabilityResults || p.iterations) {
+    sections.push({
+      title: 'Iterations',
+      body: (
+        <>
+          {p.testing && <Sub title={p.testing.title} intro={p.testing.description} />}
+          {p.testingObjectives && (
+            <Sub title="Testing objectives">
+              <Accordion items={p.testingObjectives.map((o: any) => ({ label: o.title, blocks: [{ text: o.description }] }))} />
+            </Sub>
+          )}
+          {p.userTesting && <Sub title={p.userTesting.title ?? 'User testing'} intro={p.userTesting.description} aside={<Frame src={p.userTesting.images[0]} alt="User testing" />} />}
+          {p.usabilityResults && <Sub title={p.usabilityResults.title.charAt(0) + p.usabilityResults.title.slice(1).toLowerCase()} intro={p.usabilityResults.description} />}
+          {p.iterations && (
+            <Sub title={p.iterations.title.charAt(0) + p.iterations.title.slice(1).toLowerCase()} intro={p.iterations.description}>
+              <div style={{ display: 'grid', gap: 72 }}>
+                {p.iterations.items.map((it: any) => (
+                  <div key={it.title} className="rf-cols">
+                    <div className="rf-text"><p style={{ fontWeight: 500 }}>{it.title.charAt(0) + it.title.slice(1).toLowerCase()}</p><p style={{ marginTop: 12 }}>{it.description}</p></div>
+                    {it.image && <Frame src={it.image} alt={it.title} gray pad />}
+                  </div>
+                ))}
+              </div>
+            </Sub>
+          )}
+        </>
+      ),
+    });
+  }
+
+  // ---------------------------------------------------------------- Results
+  if (p.finalVideo || p.conversionRate || p.niceToHaves || p.responsibilities || p.takeaways || p.finalPrototype || p.bannerImage) {
+    sections.push({
+      title: 'Results',
+      body: (
+        <>
+          {p.finalVideo && <Sub title="The final result" intro={p.finalVideo.caption}><FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} /></Sub>}
+          {p.conversionRate && (
+            <Sub title={p.conversionRate.title.charAt(0) + p.conversionRate.title.slice(1).toLowerCase()} intro={p.conversionRate.description}>
+              <div className="rf-cards">{p.conversionRate.metrics.map((m: any) => <div key={m.label} className="rf-card" style={{ textAlign: 'center' }}><p className="rf-big">{m.value}</p><p className="rf-text">{m.label}</p></div>)}</div>
+            </Sub>
+          )}
+          {p.responsibilities && (
+            <Sub title="Key responsibilities">
+              <div style={{ display: 'grid', gap: 72 }}>
+                {p.responsibilities.map((r: any) => (
+                  <div key={r.title} className="rf-cols">
+                    <div className="rf-text"><p style={{ fontWeight: 500 }}>{r.title}</p><p style={{ marginTop: 12 }}>{r.desc}</p></div>
+                    <Frame src={r.image} alt={r.title} />
+                  </div>
+                ))}
+              </div>
+            </Sub>
+          )}
+          {p.niceToHaves && (
+            <Sub title="Nice to haves" intro={p.niceToHaves.description}>
+              <Accordion tone="blue" items={p.niceToHaves.items.map((n: any) => ({ label: n.title, blocks: [{ text: n.description }] }))} />
+            </Sub>
+          )}
+          {p.takeaways && <Sub title="Takeaways" intro={p.takeaways} />}
+          {(p.bannerImage || p.finalPrototype) && (
+            <div className="rf-cols" style={{ alignItems: 'center' }}>
+              {p.bannerImage ? <div className="rf-floor"><img src={p.bannerImage} alt="Final interface" loading="lazy" decoding="async" /></div> : <div />}
+              {p.finalPrototype && (
+                <div className="rf-proto">
+                  <p className="rf-proto-head">Final prototype</p>
+                  <p className="rf-proto-title">{titleCase(p.title)}</p>
+                  <p className="rf-proto-note">The interactive version, in Figma.</p>
+                  <a className="rf-btn" href={p.finalPrototype.link} target="_blank" rel="noopener noreferrer">Run Prototype</a>
                 </div>
               )}
             </div>
           )}
-        </div>
-      )
+        </>
+      ),
     });
   }
 
-  const [activeSection, setActiveSection] = useState(sections[0]?.id || "");
-  // The strip belongs to this wrapper only: it hides once the wrapper has scrolled past the viewport bottom
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const [barVisible, setBarVisible] = useState(true);
-
-  // A string key, so the listener only re-attaches when the section list really changes
-  const sectionIdsKey = sections.map(s => s.id).join(",");
-
-  useEffect(() => {
-    const ids = sectionIdsKey ? sectionIdsKey.split(",") : [];
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const readingLine = window.innerHeight * 0.5;
-      let current = ids[0] ?? "";
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= readingLine) current = id;
-      }
-      setActiveSection(current);
-      const wrapper = wrapperRef.current;
-      if (wrapper) setBarVisible(wrapper.getBoundingClientRect().bottom > window.innerHeight);
-    };
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [sectionIdsKey]);
-
-  if (!sections.length) return null;
-
-  return (
-    <div ref={wrapperRef} className="tp relative w-full bg-white border-t border-black">
-      {/* Floating paper strip: the chapter index */}
-      <div className={`sticky top-0 h-[100dvh] -mb-[100dvh] w-full pointer-events-none flex flex-col justify-end z-50 transition-opacity duration-200 ${barVisible ? "opacity-100" : "opacity-0"}`}>
-        <nav className="tp-sheet tp-strip" aria-label="Case study chapters">
-          <span className="tp-mark" aria-hidden="true"><span /><span /><span /><span /></span>
-          <ul className="tp-strip-links">
-            {sections.map((s, idx) => (
-              <li key={s.id}>
-                <a
-                  href={`#${s.id}`}
-                  aria-current={activeSection === s.id ? "true" : undefined}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const el = document.getElementById(s.id);
-                    if (!el) return;
-                    window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 88), behavior: "smooth" });
-                  }}
-                >
-                  0{idx + 1} {s.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-
-      {/* Chapters */}
-      <div className="relative z-10 bg-white">
-        {sections.map((s, idx) => (
-          <section id={s.id} key={s.id} className="tp-sec" aria-labelledby={`${s.id}-title`}>
-            <div className="tp-wrap">
-              <div className="tp-chap">
-                <span className="tp-num">{idx + 1}</span>
-                <div>
-                  <h2 id={`${s.id}-title`} className="tp-h2">{s.title}</h2>
-                  <Note tilt={-1.5} className="tp-head-note">{s.desc}</Note>
-                </div>
-              </div>
-              {s.content}
-            </div>
-          </section>
-        ))}
-        {/* Clearance so the last chapter can scroll clear of the strip */}
-        <div aria-hidden="true" className="h-[120px]" />
-      </div>
-    </div>
-  );
+  return <CaseShell p={p} sections={sections} />;
 }
+
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -1854,13 +1864,10 @@ export function ProjectDetail() {
   return (
     <div className="bg-white text-black min-h-screen font-sans">
       <Navbar />
-      <style>{tpCss}</style>
-
-      {/* overflow-x-clip (not overflow-hidden) keeps the sticky strip and sticky columns working while scrolling */}
       <main className="w-full overflow-x-clip bg-white">
 
         {/* ========================================================= */}
-        {/* 1. OVERVIEW & CONTEXT (unchanged) */}
+        {/* OVERVIEW & CONTEXT (unchanged) */}
         {/* ========================================================= */}
         <section className="w-full bg-white pt-28 md:pt-32 pb-0">
           <div className="max-w-7xl mx-auto px-6">
@@ -1930,136 +1937,9 @@ export function ProjectDetail() {
         </section>
 
         {/* ========================================================= */}
-        {/* WHAT I DID: three price-style sheets */}
+        {/* THE CASE STUDY, in the reference layout */}
         {/* ========================================================= */}
-        {(project.video || project.contribution || project.disclosure) && (
-          <section className="tp tp-sec">
-            <div className="tp-wrap">
-              {project.video && (
-                <div style={{ marginBottom: "clamp(72px, 11svh, 120px)" }}>
-                  {/\.gif(\?|$)/i.test(project.video) ? (
-                    <Frame src={project.video} alt={`${project.title} walkthrough`} tilt={-0.8} taped />
-                  ) : (
-                    <Snap tilt={-0.8} className="tp-frame tp-taped">
-                      <video src={project.video} controls playsInline preload="metadata" style={{ display: "block", width: "100%" }} />
-                    </Snap>
-                  )}
-                </div>
-              )}
-              {project.contribution && (
-                <>
-                  <Head title="What I Did" note="My part of the work" />
-                  <NumberedSheets items={project.contribution} />
-                </>
-              )}
-              {project.disclosure && (
-                <p className="tp-small tp-foot" style={{ paddingLeft: 16, borderLeft: "2px solid #000" }}>
-                  <span style={{ fontWeight: 700, textTransform: "uppercase", letterSpacing: ".1em" }}>Confidentiality. </span>
-                  {project.disclosure}
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================= */}
-        {/* 3. PROBLEM SPACE: snag-list split, benchmarking as price sheets */}
-        {/* ========================================================= */}
-        {(project.problem || project.problem2 || project.benchmarking) && (
-          <section className="tp tp-sec">
-            <div className="tp-wrap tp-stack">
-              {project.problem && (
-                <div className="tp-split tp-split--wide">
-                  <div>
-                    <h2 className="tp-h2" style={{ marginBottom: 24 }}>The Problem</h2>
-                    <div className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.problem}</div>
-                  </div>
-                  {project.id === 'soc' ? (
-                    <div style={{ paddingTop: 128, paddingBottom: 16 }}>
-                      <ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} />
-                    </div>
-                  ) : (
-                    <Frame src={project.problemImage || "/placeholder-phone-mockup.png"} alt="The Problem Illustration" tilt={1.2} taped />
-                  )}
-                </div>
-              )}
-              {project.problem2 && (
-                <div className="tp-split tp-split--wide">
-                  <div>
-                    <h3 className="tp-h2 tp-h2--sm" style={{ marginBottom: 18 }}>One Stakeholder, Not Enough</h3>
-                    <div className="tp-body" style={{ whiteSpace: "pre-line" }}>{project.problem2}</div>
-                  </div>
-                  <Snap tilt={-1}><StakeholderTerminal /></Snap>
-                </div>
-              )}
-              {project.benchmarking && (
-                <div>
-                  <Head level={3} title={project.benchmarking.title} note={project.benchmarking.subtitle} intro={project.benchmarking.description} />
-                  <ul className="tp-sheets">
-                    {project.benchmarking.competitors.map((c: any, idx: number) => (
-                      <Snap as="li" key={idx} tilt={SHEET_TILTS[idx % 3]} delay={(idx % 3) * 0.08} className="tp-sheet tp-psheet">
-                        <span className="tp-big">{c.name}</span>
-                        <div>
-                          <Note>Strengths</Note>
-                          <ul className="tp-dash" style={{ marginTop: 8 }}>
-                            {c.strengths.map((s: string, i: number) => <li key={i} className="tp-small">{s}</li>)}
-                          </ul>
-                        </div>
-                        <div>
-                          <Note>Weaknesses</Note>
-                          <ul className="tp-dash tp-dash--minus" style={{ marginTop: 8 }}>
-                            {c.weaknesses.map((w: string, i: number) => <li key={i} className="tp-small">{w}</li>)}
-                          </ul>
-                        </div>
-                      </Snap>
-                    ))}
-                  </ul>
-                  {project.benchmarking.findings && (
-                    <div style={{ maxWidth: 720, marginTop: "clamp(64px, 10svh, 100px)" }}>
-                      <SnagList title="Findings" note="Carried into the redesign" items={project.benchmarking.findings} />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================= */}
-        {/* 2. PROCESS MAP: sticky contact sheet beside the steps */}
-        {/* ========================================================= */}
-        {project.processMap && (
-          <section className="tp tp-sec">
-            <div className="tp-wrap">
-              <Head title="Design Process Map" note="Process" intro="A structured overview of the research, definition, and design phases that shaped the project." />
-              <ProcessMethod phases={project.processMap} />
-            </div>
-          </section>
-        )}
-
-        {/* ========================================================= */}
-        {/* SCROLLY TELLING WRAPPER FOR SECTIONS 4-8 */}
-        {/* ========================================================= */}
-        <ScrollyTelling project={project} />
-
-        {/* Next Project: footer-style wordmark */}
-        {project.nextProject && (
-          <section className="tp tp-next">
-            <div className="tp-wrap tp-next-grid">
-              <div>
-                <Note tilt={-2}>Next project <Arrow /></Note>
-                <Link to={project.nextProject.link} className="tp-next-word">{project.nextProject.title}</Link>
-                <Link to={project.nextProject.link} className="tp-btn">
-                  <span className="tp-btn__tile"><ArrowRight size={16} /></span>
-                  Open case study
-                </Link>
-              </div>
-              {project.nextProject.image && (
-                <Frame src={project.nextProject.image} alt="Next Project" tilt={2} taped imgClassName="tp-img" />
-              )}
-            </div>
-          </section>
-        )}
+        <CaseStudy project={project} />
 
       </main>
       <Footer />
