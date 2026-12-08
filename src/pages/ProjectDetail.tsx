@@ -3,13 +3,14 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { Fragment, useEffect, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { TaxonomyQueue, CisoMini, CisoPlugin } from '../components/SocEmbeds';
+import { createPortal } from 'react-dom';
 
 const projectsData: Record<string, any> = {
   "museon": {
     id: "museon",
-    sitemap: { title: "Information architecture", src: "images/museon-ia.png", alt: "Information architecture of Museon: dashboard, calendar, projects, staff and profile", caption: "Five main pages after log-in. Dashboard widgets link straight into the calendar, projects and staff pages." },
+    sitemap: { title: "Information architecture", src: "images/museon-ia.png", zoomWidth: 1500, alt: "Information architecture of Museon: dashboard, calendar, projects, staff and profile", caption: "Five main pages after log-in. Dashboard widgets link straight into the calendar, projects and staff pages." },
     title: "MUSE*ON",
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/988251ade7a50360d870b2b630818e7291a7d458/images/museon_hero.jpg?raw=true",
     overview: "Developing an all-in-one software for small museum staff that aims to streamline the workflow and improve the management of different areas of the institution, in order to optimize current museum resources.",
@@ -25,7 +26,7 @@ const projectsData: Record<string, any> = {
       { phase: "Define", steps: ["Design brief", "Personas & scenarios", "Hero flow & wireflow", "User test results"] },
       { phase: "Develop", steps: ["Design system", "Prototype"] }
     ],
-    howMightWe: [ "solve the complexity of creating a smooth experience for small museum staff?", "streamline the workflow and improve the management of different areas of the institution?", "optimize the current museum resources to help staff develop a better experience for visitors?" ],
+    howMightWe: [ "make the work of small museum staff simpler and smoother?", "streamline the workflow across the institution's different areas?", "use existing resources to give visitors a better experience?" ],
     ideation: {
       question: "How can we build a seamless workflow that maximizes museum staff efficiency? How can the platform adapt to different roles while maintaining a unified database?",
       heroFlow: "https://github.com/Lumystik/PortfolioLucia/blob/f8b832c9f326ed2f6d2fd32515316ec56fb143fa/images/workflow_museon.png?raw=true",
@@ -43,7 +44,7 @@ const projectsData: Record<string, any> = {
     ],
     usabilityResults: {
       title: "USABILITY RESULTS",
-      description: "Staff and interns reacted very positively. Staff asked how to connect their existing calendars and databases, a sign they were picturing real use, and all of it went onto the product roadmap."
+      description: "Staff and interns reacted very positively. Staff asked to connect their own calendars and databases, a sign of real use, and it all went onto the roadmap."
     },
     conversionRate: {
       title: "CONVERSION RATE SIMULATION",
@@ -59,22 +60,22 @@ const projectsData: Record<string, any> = {
       description: "While navigating their dashboard, users all had very similar behavior on the constraints page. This led me to implement a couple of changes:",
       items: [
         { title: "ADDING CLARIFICATION TO SETTINGS", description: "Users found themselves guessing what each input meant, and even though 100% of users correctly interpreted the title, I added a brief description to further clarify.", image: "https://github.com/Lumystik/PortfolioLucia/blob/be1755ca40682fbb1c571d38f3aa37d18cc7ada8/images/calendar_museo1.png?raw=true" },
-        { title: "UPDATING PRESET VIEWS", description: "4 out of the 5 staff members felt that the default monthly view was too broad and preferred a weekly view. Seeing as the majority chose this length, I updated the preset to reflect their preference.", image: "https://github.com/Lumystik/PortfolioLucia/blob/465f291d0d01afb736e1502a28db9b14b236e818/images/collection_museon1.png?raw=true" }
+        { title: "UPDATING PRESET VIEWS", description: "4 of the 5 staff members found the default monthly view too broad and preferred a weekly view, so I made weekly the preset.", image: "https://github.com/Lumystik/PortfolioLucia/blob/465f291d0d01afb736e1502a28db9b14b236e818/images/collection_museon1.png?raw=true" }
       ]
     },
     niceToHaves: {
       title: "NICE TO HAVES",
       description: "These ideas are not reflected in the prototype, but I believe would positively improve the user experience based on their feedback.",
       items: [
-        { title: "START OF SHIFT NOTIFICATION", description: "Staff can enable notifications to be alerted when priority tasks are due, so no matter where they are in the museum they'll never miss an update." },
-        { title: "LIVE TRACKING", description: "Major museums have their own dedicated apps for tracking foot traffic, so it would be helpful to centralize that into the app for floor staff." },
-        { title: "INSTANT NOTES", description: "Once a tour begins, staff will have the option to instantly send voice-transcribed notes for immediate documentation." }
+        { title: "START OF SHIFT NOTIFICATION", description: "Notifications alert staff when priority tasks are due, wherever they are in the museum." },
+        { title: "LIVE TRACKING", description: "Big museums track foot traffic in separate apps; bringing it into the app would help floor staff." },
+        { title: "INSTANT NOTES", description: "Once a tour begins, staff can send voice-transcribed notes for instant documentation." }
       ]
     },
     userInsightsCards: [
-      { title: "INTEGRATION IS ESSENTIAL", description: "10 of 11 users expected tasks, calendars, collections and notes to work as one system." },
-      { title: "SHORTCUTS DRIVE EFFICIENCY", description: "9 of 11 users wanted quicker ways to create tasks and schedule events." },
-      { title: "VISIBILITY REDUCES FRICTION", description: "10 of 11 users checked the shared calendar and team information before planning." }
+      { title: "INTEGRATION IS ESSENTIAL", description: "10 of 11 users wanted one connected system." },
+      { title: "SHORTCUTS DRIVE EFFICIENCY", description: "9 of 11 users wanted quicker task creation." },
+      { title: "VISIBILITY REDUCES FRICTION", description: "10 of 11 users checked the calendar before planning." }
     ],
     targetUsers: {
       description: "We identified two primary user archetypes within the museum staff ecosystem, each with distinct drivers and needs.",
@@ -85,7 +86,7 @@ const projectsData: Record<string, any> = {
       conclusion: "Both roles require a centralized dashboard, shared calendar, project tracking, and collection management to reduce switching costs."
     },
     branding: {
-      description: "The design system was built to be clean, accessible, and highly functional, prioritizing data visualization and task management. It includes standardized colors, buttons, dropdown menus, and calendar components.",
+      description: "A clean, accessible design system built for data visualization and task management: standard colors, buttons, dropdowns and calendar components.",
       logoDescription: "We chose the asterisk as a symbol of connection: a radiating mark that points toward information, people and the institution.",
       logoImage: "https://github.com/Lumystik/PortfolioLucia/blob/ac040a0ff68481a4ef9745568ded5b5c9b484a5b/images/museonlogo.png?raw=true",
       featuresImage: "https://github.com/Lumystik/PortfolioLucia/blob/dfc97077f6303fd7953feeb6d4e1a8efdce42b2e/images/button.png?raw=true",
@@ -102,7 +103,7 @@ const projectsData: Record<string, any> = {
       functions: [
         { title: "TASK & SHARED CALENDAR OVERVIEW", description: "See the busy and available times of people you have shared your calendar with and plan events accordingly.", image: "https://github.com/Lumystik/PortfolioLucia/blob/be1755ca40682fbb1c571d38f3aa37d18cc7ada8/images/calendar_museo1.png?raw=true" },
         { title: "COLLECTION MANAGEMENT", description: "A dedicated collection page to easily check contents, export them, and manage items for specific exhibitions.", image: "https://github.com/Lumystik/PortfolioLucia/blob/465f291d0d01afb736e1502a28db9b14b236e818/images/collection_museon1.png?raw=true" },
-        { title: "AI INTEGRATION", description: "AI utilizes conversation transcription to instantly detect tasks with a single click and direct users to the corresponding page.", image: "https://github.com/Lumystik/PortfolioLucia/blob/ccd5a596d938ff18c9cd80558a2f7d7f2df76b5e/images/smartnotes_museon1.png?raw=true" }
+        { title: "AI INTEGRATION", description: "AI transcribes conversations, detects tasks in one click and takes users to the right page.", image: "https://github.com/Lumystik/PortfolioLucia/blob/ccd5a596d938ff18c9cd80558a2f7d7f2df76b5e/images/smartnotes_museon1.png?raw=true" }
       ]
     },
     bannerImage: "https://github.com/Lumystik/PortfolioLucia/blob/988251ade7a50360d870b2b630818e7291a7d458/images/museon_finalinterface%20(10).gif?raw=true",
@@ -127,7 +128,7 @@ const projectsData: Record<string, any> = {
     timeline: "6 months · Master’s studio project",
     team: "Razieh Soleimani, Lucia Medina, Marjan Mehrabi, Fatemeh Khoshbazan",
     prototypeLink: "https://www.figma.com/proto/FnFqrWBxyChSOdL3aVzV9A/Prototype?node-id=616-1965&starting-point-node-id=564%3A1942&t=bIX74fMjWA7kTArF-1",
-    problem: "Young visitors often disengage from static museum displays and need more active ways to connect with art.",
+    problem: "Young visitors tune out static displays and need active ways to connect with art.",
     problemImage: "https://github.com/Lumystik/PortfolioLucia/blob/ffb517c91a1b42a32e021413db4899eddbdbe05f/images/problem_dimensionn.png?raw=true",
     researchObjectives: [
       "Understand how young adults engage with art in museums.",
@@ -160,7 +161,7 @@ const projectsData: Record<string, any> = {
     targetUsers: {
       description: "Young adults seeking visual, social, and interactive cultural experiences.",
       personas: [
-        { title: "Sara: The Explorer", description: "Student in Milan who enjoys visual discovery, social sharing, and memorable cultural experiences.", image: "https://github.com/Lumystik/PortfolioLucia/blob/45a4994bc6796acff20cf10557be4895111209d5/images/user_dimension.png?raw=true" }
+        { title: "Sara: The Explorer", description: "Milan student who loves visual discovery, sharing and memorable cultural moments.", image: "https://github.com/Lumystik/PortfolioLucia/blob/45a4994bc6796acff20cf10557be4895111209d5/images/user_dimension.png?raw=true" }
       ]
     },
     pillars: [
@@ -191,8 +192,8 @@ const projectsData: Record<string, any> = {
     team: "Kadam Tanishka, Lucia Medina Galan, Dilara Tanrıöven, Wang Xinyu, Wu Junxi",
     prototypeLink: "https://www.figma.com/design/MWvYkF7ybuKjE7SPnGi8po/Assignment?node-id=689-5581&p=f&t=Iu5EfBOZk9ZYcJA2-0",
     pillars2: [
-      { title: "Streamlined Architecture", description: "A clear Home page, films split into In Theaters and Archives, and simpler navigation.", image: "https://github.com/Lumystik/PortfolioLucia/blob/480139cc265caba04a43d21ff472ecb4824be7ea/images/ia.png?raw=true" },
-      { title: "Timeless Rebranding", description: "A new identity of warm, earthy tones and contemporary type, true to the institution's history.", image: "https://github.com/Lumystik/PortfolioLucia/blob/472122f8a272fe070e22e2dfd8f160e41befbb0f/images/timeless_rebrandingfilms.png?raw=true" },
+      { title: "Streamlined Architecture", description: "A clear Home, In Theaters vs Archives, and simpler navigation.", image: "https://github.com/Lumystik/PortfolioLucia/blob/480139cc265caba04a43d21ff472ecb4824be7ea/images/ia.png?raw=true" },
+      { title: "Timeless Rebranding", description: "Warm, earthy tones and contemporary type, true to its history.", image: "https://github.com/Lumystik/PortfolioLucia/blob/472122f8a272fe070e22e2dfd8f160e41befbb0f/images/timeless_rebrandingfilms.png?raw=true" },
       { title: "Accessible Design", description: "Passes colour-blindness tests, with highly legible components.", image: "https://github.com/Lumystik/PortfolioLucia/blob/a6aa894fecb0c8e5cf48a6cb9971194b453a3e30/images/accessibility_test.gif?raw=true" }
     ],
     processMap: [
@@ -226,7 +227,7 @@ const projectsData: Record<string, any> = {
       findings: [
         "Event filtering and clear categories were common strengths.",
         "Booking broke down when users were redirected or pushed through long flows.",
-        "Search, filters, recommendations and clear CTAs became patterns to carry over."
+        "Search, filters, suggestions and clear CTAs carried over."
       ]
     },
     ideation: {
@@ -260,8 +261,8 @@ const projectsData: Record<string, any> = {
     },
     howMightWe: [
       "simplify the ticket booking process to reduce clicks and user frustration?",
-      "reorganize the Information Architecture to make the film archive and current events easily discoverable?",
-      "modernize the brand identity while preserving the historical and artistic significance of Cineteca Milano?"
+      "make the film archive and current events easy to discover?",
+      "modernize the brand while honouring Cineteca Milano's history?"
     ],
     branding2: {
       sectionLabel: "Design System",
@@ -271,7 +272,7 @@ const projectsData: Record<string, any> = {
       colorPalette: { title: "Color Palette", description: "Warm tones and a clean visual language resonate with the institution’s cultural significance.", colors: ["#B65929", "#762C06", "#2A1002", "#6F5548", "#A4948C", "#CDC5C0", "#F5F5F7"] },
       typography: [
         { name: "New Spirit", role: "Display Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "Used for headings and key moments, New Spirit adds a timeless, cultural tone." },
-        { name: "Satoshi", role: "Body Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "For body copy and UI labels: smooth curves and understated elegance that keep the interface readable." }
+        { name: "Satoshi", role: "Body Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "For body copy and UI labels: understated curves that keep the interface readable." }
       ],
       iconSet: { title: "Icon Set", description: "Rounded edges give a soft, welcoming feel that fits the brand while staying legible.", image: "https://github.com/Lumystik/PortfolioLucia/blob/90447a2f7ee111e8353ee9c4b73e1a751b76556a/images/logo_set.png?raw=true" },
       logo: { title: "Logo Design", description: "The new logo introduces a distinctive symbol that is abstract yet clear, suggesting an archive.", image: "https://github.com/Lumystik/PortfolioLucia/blob/6217c5f1edc51584a17ffed9f0a84e2d957e8d24/images/logo_cineteca.png?raw=true" }
@@ -295,7 +296,7 @@ const projectsData: Record<string, any> = {
     },
     bannerImage: "https://github.com/Lumystik/PortfolioLucia/blob/11d3fa9ee9136bb0c7e859de3eadc6867282e25b/images/finalinterface_films.png?raw=true",
     finalPrototype: { link: "https://www.figma.com/design/MWvYkF7ybuKjE7SPnGi8po/Assignment?node-id=689-5581&p=f&t=u3MsALKiA01A94Ii-0" },
-    takeaways: "Applying ergonomic principles turned a cluttered, confusing site into a usable, accessible and good-looking one, with lower cognitive load, a shorter booking flow and a responsive experience on desktop and mobile.",
+    takeaways: "Ergonomic principles turned a cluttered, confusing site into a usable, accessible one: lower cognitive load, a shorter booking flow and a responsive layout.",
     nextProject: { title: "SEEDTAG", link: "/project/seedtag" }
   },
 
@@ -329,7 +330,7 @@ const projectsData: Record<string, any> = {
     keyFunctions: {
       description: "GAME MECHANICS: Travel through the minds of history's greatest artists, each with unique challenges and environments.",
       functions: [
-        { title: "VINCENT VAN GOGH", description: "Achieve entering Van Gogh's bedroom and finding the exit door to pass through the portal. Van Gogh chases you, threatening to cut off your ear.", image: "https://images.unsplash.com/photo-1580136608260-4eb11f4b24fe?w=800&q=80" },
+        { title: "VINCENT VAN GOGH", description: "Find the exit in Van Gogh's bedroom to reach the portal while he chases you, threatening your ear.", image: "https://images.unsplash.com/photo-1580136608260-4eb11f4b24fe?w=800&q=80" },
         { title: "SALVADOR DALÍ", description: "Correctly navigate through the maze to find the portal and try to find an object from Dalí's paintings to escape.", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80" },
         { title: "M. C. ESCHER", description: "Find the portal along a path of altered reality, with stairs on walls and ceilings and villains on your heels.", image: "https://images.unsplash.com/photo-1550684376-efcbd6e3f031?w=800&q=80" }
       ]
@@ -342,7 +343,7 @@ const projectsData: Record<string, any> = {
     id: "soc",
     title: "Agentic SOC",
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/Screenshot%202026-10-12%20at%2016.39.17.png?raw=true",
-    overview: "I'm building the design system for AmagisTech's Agentic SOC platform, which runs as a Google plugin: a dark, dense workspace where security analysts and AI agents work the same incident queue side by side.",
+    overview: "I'm designing the end-to-end UX and the design system for AmagisTech's Agentic SOC, developed with Google Cloud Security: a full operations console for analysts and a lightweight browser extension for CISOs, where people and AI agents work the same incident queue side by side.",
     scope: "Cybersecurity Design System, CISO Interface & Conversational Agent",
     role: "UX/UI Designer (Design System, CISO Interface, Prototyping, Handoff)",
     timeline: "Ongoing",
@@ -363,23 +364,43 @@ const projectsData: Record<string, any> = {
     conversationalAgent: {
       label: "Conversational Agent",
       title: "A persistent workspace, not a chat log",
-      description: "As a team, we designed a conversational agent built around a persistent workspace, so context, actions and assumptions stay visible while the analyst and the agent work through a problem together.",
+      description: "As a team, we designed the agent around a persistent workspace, so context, steps and reasoning stay visible while analyst and agent work together.",
+      panel: {
+        src: "images/soc-agent-panel.jpg",
+        alt: "The agent panel answering why a host was isolated: two numbered steps, then a card with the case, verdict, confidence, reasons and runner-up, and a Challenge verdict button.",
+        pins: [
+          { n: 1, label: "Knows where you are", text: "Answers start from the page you asked on, here Cases.", x: 79, y: 7.9 },
+          { n: 2, label: "Every step on show", text: "What the agent searched and picked, numbered and expandable.", x: 21, y: 16.3 },
+          { n: 3, label: "Reasons, not just answers", text: "Verdict, confidence, why, and the runner-up it ruled out.", x: 64, y: 31.5 },
+          { n: 4, label: "The analyst decides", text: "Challenge the verdict, or follow up in one tap.", x: 35.5, y: 67.1 }
+        ]
+      },
       image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_agent_workspace.png?raw=true",
       features: [
         { title: "Session state rail", description: "Keeps the active goal, target host and timeframe in view." },
         { title: "Conversation feed", description: "Every tool call the agent makes is shown as it happens." },
-        { title: "Visual canvas", description: "Anchors such as network topology diagrams, tied to the conversation." },
-        { title: "Ghost layer", description: "Shows the assumptions the agent inferred, for the analyst to check." }
+        { title: "Visual canvas", description: "Network topology and other diagrams, tied to the conversation." },
+        { title: "Ghost layer", description: "What the agent assumed, for the analyst to check." }
       ]
+    },
+    system: {
+      title: "Built for dense, high-trust work",
+      intro: "One dark token set and component library behind both the analyst console and the CISO extension.",
+      surfaces: [{ name: "Ground", hex: "#0c0c11" }, { name: "Surface", hex: "#13121a" }, { name: "Tile", hex: "#191821" }, { name: "Raised", hex: "#1b1f30" }],
+      status: [{ name: "Critical", hex: "#ff3d71" }, { name: "High", hex: "#ec835a" }, { name: "Attention", hex: "#f2b23f" }, { name: "OK", hex: "#4ff5dc" }, { name: "Accent", hex: "#a48cf2" }],
+      fonts: [{ name: "Archivo", use: "Titles", css: "'Archivo', sans-serif" }, { name: "Geist", use: "Interface", css: "'Geist', sans-serif" }, { name: "JetBrains Mono", use: "IDs, labels, numbers", css: "'JetBrains Mono', ui-monospace, monospace" }],
+      scale: [11, 12, 13, 14, 16, 20, 24, 32],
+      spacing: [4, 8, 12, 16, 24, 32],
+      motion: "160 · 280 · 420 ms"
     },
     disclosure: "Developed during my internship at AmagisTech Italia. Figures and case data are illustrative; internal product details are omitted under my confidentiality agreement.",
     contribution: [
       { title: "Design System", description: "The design system, from tokens to page templates, plus clean handoff files for engineering." },
-      { title: "CISO Interface", description: "Designed a dedicated interface for CISOs and executives with milestones, suggested questions and on-demand reports." },
-      { title: "Research & Prototyping", description: "Ran card sorting with CISOs and analysts, then took the ideas from sketches to interactive Figma prototypes." }
+      { title: "CISO Interface", description: "A dedicated CISO interface with milestones, suggested questions and on-demand reports." },
+      { title: "Research & Prototyping", description: "Ran card sorting with CISOs and analysts, then built interactive Figma prototypes." }
     ],
     team: "AmagisTech. Andrea Curcio (senior designer), Antonio Cervadoro (developer)",
-    problem: "Security providers juggle tools that don't talk to each other, so skilled analysts lose their day to manual work.",
+    problem: "Security tools don't talk to each other, so skilled analysts lose their day to manual work.",
     problemIntro: "Managed security providers watch over other companies' environments. Their analysts jump between separate tools, each with its own login and its own way of working.",
     problems: [
       { n: "01", title: "Scattered tools", text: "Endpoint protection, threat intelligence, security information and ticketing all live apart." },
@@ -400,15 +421,15 @@ const projectsData: Record<string, any> = {
     ],
     // Second workshop, paraphrased and translated from the session notes. No names or companies, roles only.
     feedback: [
-      { who: "Security leader", quote: "There's no single report that fits everyone, or every quarter. Let me save my own structure, not a static deck.", change: "Reports start by asking who they are for." },
-      { who: "Security analyst", quote: "Let me filter by asset type or site, and right-click a widget to send it to the prompt.", change: "Report filters and a right-click menu on every widget." },
-      { who: "Security analyst", quote: "I shouldn't need the chatbot to fix one word. Let me edit the text by hand.", change: "Widgets and report text are editable in place." },
-      { who: "Security leader", quote: "An expired token once wiped a staging environment. No agent should hold every permission.", change: "A pool of narrow agents, each with per-action guardrails." },
-      { who: "Security leader", quote: "Treat it like a new antivirus: log only first, then let it block.", change: "Autonomy grows per asset group, starting from logs only." },
-      { who: "Security analyst", quote: "When I log in, I want my open cases first.", change: "Open cases became the analyst's default home." }
+      { area: "Reports in the CISO plugin", who: "Security leader", quote: "There's no single report that fits everyone, or every quarter. Let me save my own structure, not a static deck.", change: "Reports start by asking who they are for." },
+      { area: "Reports in the CISO plugin", who: "Security analyst", quote: "Let me filter by asset type or site, and right-click a widget to send it to the prompt.", change: "Report filters and a right-click menu on every widget." },
+      { area: "Reports in the CISO plugin", who: "Security analyst", quote: "I shouldn't need the chatbot to fix one word. Let me edit the text by hand.", change: "Widgets and report text are editable in place." },
+      { area: "Agents and the analyst console", who: "Security leader", quote: "An expired token once wiped a staging environment. No agent should hold every permission.", change: "A pool of narrow agents, each with per-action guardrails." },
+      { area: "Agents and the analyst console", who: "Security leader", quote: "Treat it like a new antivirus: log only first, then let it block.", change: "Autonomy grows per asset group, starting from logs only." },
+      { area: "Agents and the analyst console", who: "Security analyst", quote: "When I log in, I want my open cases first.", change: "Open cases became the analyst's default home." }
     ],
-    question: "How might we take the repetitive work off analysts, across every tool and customer, without asking anyone to trust a black box?",
-    solution: "An AI layer across the existing tools takes on the repetitive work. A coordinating agent hands each request to a specialist agent, analysts keep the judgment calls, and every step stays visible.",
+    question: "How might we take the repetitive work off analysts without asking them to trust a black box?",
+    solution: "An AI layer across the tools takes on the repetitive work: specialist agents handle each request, analysts keep the judgment calls, every step stays visible.",
     // Workshop participants, anonymised: names changed, no employer or organisation named.
     personas: [
       {
@@ -428,6 +449,14 @@ const projectsData: Record<string, any> = {
           "Loyalty programs and gift cards increasingly being targeted."
         ],
         traits: ["Pragmatic and hands-on", "Protective (the guardian)"],
+        short: "SecOps Manager",
+        pronoun: "he",
+        about: "Davide runs security operations at a retailer hit by scam sites and gift card fraud. He's tired of hearing about attacks from shoppers first.",
+        wants: [
+          { lead: "Catch attacks mid-session", text: "Spot brand impersonation and phishing while the customer is still on the site, not days later." },
+          { lead: "One connected picture", text: "See attacker activity, threat intel and exposed customer accounts together, instead of switching between tools." },
+          { lead: "Transparent AI help", text: "Let AI handle the repetitive triage, as long as every step and tool call stays visible to his team." }
+        ],
         tools: ["Threat intelligence & defense", "API security platforms", "Enterprise SOC tools"]
       },
       {
@@ -447,6 +476,14 @@ const projectsData: Record<string, any> = {
           "Recovery plans that do not match real disruption."
         ],
         traits: ["The pragmatic skeptic (highly risk-aware)", "Methodical", "Strategic"],
+        short: "Head of ICT Security",
+        pronoun: "he",
+        about: "Stefano heads ICT security and answers for every risk the company takes. He sees AI agents as the next big challenge, and he's wary of tools that put speed ahead of safety.",
+        wants: [
+          { lead: "A small blast radius", text: "Narrow agents with strict permissions, so one going wrong can't do much damage." },
+          { lead: "Frameworks built in", text: "Labels and reports that map to NIS2 and ISO 27001, and support continuity and recovery plans." },
+          { lead: "Room to fit the company", text: "A step-by-step way to build and narrate the data, not one template for everyone." }
+        ],
         tools: ["Vulnerability management", "SIEM & data analytics", "Enterprise networking", "Cloud infrastructure", "Identity & access management", "Python and Excel"]
       },
       {
@@ -469,22 +506,77 @@ const projectsData: Record<string, any> = {
           "No granular filtering, such as filtering a report by company site or asset type."
         ],
         traits: ["Deeply curious (the why seeker)", "Straight-shooting and proactive", "Assertive"],
+        short: "CISO",
+        pronoun: "she",
+        about: "Elena is a CISO in retail and a former ethical hacker who cares more about people than systems. She leads with empathy, and loses patience with tools that stop because data is missing.",
+        wants: [
+          { lead: "Reports for each audience", text: "Text and widgets she can edit directly, with filters by site or asset type." },
+          { lead: "No dead ends", text: "An agent that says which information is missing, instead of stopping the analysis." },
+          { lead: "Lessons that stick", text: "Post-incident lessons in the case view, and reports that run on a schedule." }
+        ],
         tools: ["AI ethics", "Human-centric work environments", "MSSPs"]
       }
     ],
     audiences: [
-      { title: "Buyers", description: "Companies looking for centralised AI security management across their whole environment." },
-      { title: "Users", description: "Security analysts who would use it every day inside a security operations centre." }
+      { title: "Analysts", description: "Security analysts who use it every day inside a security operations centre." },
+      { title: "CISOs", description: "Security leaders who need the overall picture and the decisions, not analyst detail." }
     ],
     testing: {
       title: "First Iteration: User Testing",
-      description: "Security leaders card-sorted the building blocks they rely on, got a console built from their choices, then tried each other's. What they said, and what it changed:"
+      description: "It started with card sorting: before seeing any screen, security leaders chose the building blocks they rely on.",
+      deck: {
+        caption: "Try it: the 16 cards every participant saw, drawn with sample data. Swipe, click or use the arrow keys.",
+        cards: [
+          { name: "Why the Agent Decided", src: "images/deck/deck-02.jpg" },
+          { name: "Riskiest Misconfigured Assets", src: "images/deck/deck-01.jpg" },
+          { name: "Undo Agent Actions", src: "images/deck/deck-14.jpg" },
+          { name: "What This File Is", src: "images/deck/deck-16.jpg" },
+          { name: "Shared Root Cause", src: "images/deck/deck-03.jpg" },
+          { name: "Alert Verdict Breakdown", src: "images/deck/deck-04.jpg" },
+          { name: "What You Achieved", src: "images/deck/deck-15.jpg" },
+          { name: "CVEs to Patch First", src: "images/deck/deck-05.jpg" },
+          { name: "Most Targeted Machines", src: "images/deck/deck-10.jpg" },
+          { name: "Who and What Is Involved", src: "images/deck/deck-08.jpg" },
+          { name: "Which Model Does the Work", src: "images/deck/deck-13.jpg" },
+          { name: "All Exposure Findings", src: "images/deck/deck-06.jpg" },
+          { name: "How Fast We Resolve", src: "images/deck/deck-12.jpg" },
+          { name: "Overall Risk Score", src: "images/deck/deck-07.jpg" },
+          { name: "Exposures Opened vs Fixed", src: "images/deck/deck-11.jpg" },
+          { name: "From Events to Actions", src: "images/deck/deck-09.jpg" }
+        ]
+      },
+      findings: [
+          { title: "Nothing was thrown out", text: "No card was dismissed outright. The work wasn't cutting features, it was organising them by role." },
+          { title: "Trust ranked near the top", text: "Why the Agent Decided was one of the cards kept most often. Seeing the AI's reasoning was a must." },
+          { title: "Wanted by all, placed by none", text: "Riskiest Misconfigured Assets was kept by everyone, yet people placed it all over the console. Undo Agent Actions always went to Agents / Actions." }
+      ],
+      steps: [
+        { title: "Card sorting", text: "Security leaders and CISOs sorted a deck of 51 SOC components." },
+        { title: "Analysis", text: "We mapped who each component is for: CISOs, analysts, or both." },
+        { title: "Build and swap", text: "Each got a console built from their own picks, then tried someone else's." }
+      ]
     },
     processMap: [
-      { phase: "Research", steps: ["Webinar 1 co-design with Andrea Curcio (Senior Designer)", "Full SOC component map", "Vendor analysis", "Card sorting & CISO questionnaire (14 executive cybersecurity chiefs, CTF session)"] },
+      { phase: "Research", steps: ["Webinar 1 co-design", "Full SOC component map", "Vendor analysis", "Card sorting & CISO questionnaire (14 executive cybersecurity chiefs, CTF session)"] },
       { phase: "Define", steps: ["Analysis of card sorting & questionnaire data", "Component placement agreement (CISO & Analyst)", "Webinar 2: CISO and Analyst screens"] },
       { phase: "Develop", steps: ["Atomic design system (tokens, atoms, molecules, organisms)", "CISO interface & conversational agent", "UX/UI project scope document with the developer team", "Developer handoff"] }
     ],
+    workspace: {
+      intro: "Built from five reusable parts, a navigation rail, page header, filter bar, data table and live agent panel, so analysts never have to leave the screen.",
+      src: "images/soc-workspace.jpg",
+      alt: "The Cases page of the analyst console: navigation rail, page header, filter bar and case table, with the agent panel open on the right listing approvals that wait for the analyst",
+      pins: [
+        { n: 1, label: "Navigation rail", x: 3.4, y: 25 },
+        { n: 2, label: "Page header", x: 39.5, y: 4 },
+        { n: 3, label: "Filter bar", x: 60, y: 17.5 },
+        { n: 4, label: "Data table", x: 16, y: 23.2 },
+        { n: 5, label: "Agent panel", x: 78.5, y: 3.6 }
+      ],
+      values: [
+        { title: "Centralized tools", lead: "One login, every source.", text: "Instead of jumping between EDR, SIEM, threat feeds and ticketing, analysts pull context and act from a single queue." },
+        { title: "No black box for analysts", lead: "Every AI step stays visible.", text: "As the agent works an alert, analysts see which tool it called, what it found and why it proposed a decision, as it happens." }
+      ]
+    },
     keyFunctions: {
       description: "The workspace is built from a small set of reusable parts: a navigation rail, page header, filter bar, data table and an agent panel.",
       functions: [
@@ -492,13 +584,13 @@ const projectsData: Record<string, any> = {
         { title: "NO BLACK BOX FOR ANALYSTS", description: "Every action the AI takes is visible as it happens: which tool it called, what it found, and what decision it made.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_no_black_box.png?raw=true" }
       ]
     },
-    sitemap: { src: "images/soc-sitemap.png", caption: "The analyst console: Home, five sections, and the links that cross between them." },
+    sitemap: { src: "images/soc-sitemap.png", zoomWidth: 1124, caption: "The analyst console: Home, five sections, and the links that cross between them." },
     finalVideo: { src: "videos/soc-final.mp4", poster: "videos/soc-final-poster.jpg", caption: "The workspace end to end: an analyst opens a case and its activity, the CISO asks for a report and the agent builds it, then the policies behind the agents." },
     takeaways: "In a dark analyst tool, structure, hierarchy and a restrained palette replace shadows and decoration. Writing the system as tokens, atoms and regions sped up handoff, and the CISO view showed one system can serve very different users.",
     // Lucia's own words; only lightly edited for flow. Keep her phrasing when changing this.
     reflection: [
       "This was a very enriching experience: seeing the project from end to end, from the vendor analysis to discussing with the team how the backend would connect to the interface.",
-      "Interviewing people, detecting patterns, embracing uncertainty, and still finding the piece of the puzzle that was missing was one of the most rewarding experiences I have gone through. I am deeply thankful for everything I have learned.",
+      "Interviewing people, detecting patterns, embracing uncertainty and still finding the missing piece was one of the most rewarding experiences I've had. I'm deeply thankful for it.",
       "I am very passionate about how far UX and UI can go in solving the mystery behind the lack of trust towards the black box: how AI agents work underneath the surface.",
       "We saw that a one-size-fits-all model is only one foundation out of the many that make up a product. It matters for one section, but it leaves the other aspects out.",
       "Stretched across a whole product, one size fits all becomes one size fits no one."
@@ -903,6 +995,142 @@ const rfCss = `
   .rf-flow-steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .rf-flow-steps li:not(:last-child)::after { content: '↓'; top: auto; bottom: -24px; right: 50%; transform: translateX(50%); }
 }
+.rf .rf-ws { margin: 0; }
+.rf-ws-shot { position: relative; overflow: hidden; border-radius: 16px; background: #0c0c11; }
+.rf-ws-shot img { display: block; width: 100%; height: auto; }
+.rf-ws-pin { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #fff; color: #000; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 4px rgba(255, 255, 255, .22), 0 2px 8px rgba(0, 0, 0, .4); }
+.rf .rf-ws-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; font-size: 15px; font-weight: 300; color: var(--rf-text); }
+.rf-ws-legend b { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; background: var(--rf-ink); color: #fff; font-size: 11px; font-weight: 500; vertical-align: 1px; }
+.rf-ws-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--rf-line); }
+.rf .rf-ws-values h4 { margin: 0 0 12px; font-size: 20px; font-weight: 500; color: var(--rf-ink); }
+.rf .rf-ws-values h4 span { margin-right: 10px; font-weight: 300; color: var(--rf-muted); }
+.rf .rf-ws-values p { font-size: 18px; font-weight: 300; line-height: 1.55; color: var(--rf-text); }
+.rf .rf-ws-values b { font-weight: 500; color: var(--rf-ink); }
+@media (max-width: 900px) {
+  .rf-ws-pin { width: 20px; height: 20px; margin: -10px 0 0 -10px; font-size: 11px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
+  .rf-ws-shot { border-radius: 10px; }
+  .rf-ws-values { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 36px; }
+}
+.rf-zoom { position: relative; cursor: zoom-in; border-radius: 16px; outline: none; transition: box-shadow .2s ease; }
+.rf-zoom:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, .18), 0 0 0 4px rgba(0, 0, 0, .04); }
+.rf-zoom:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rf-ink); }
+.rf-zoom-pill { position: absolute; right: 14px; bottom: 14px; z-index: 3; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; background: rgba(0, 0, 0, .75); backdrop-filter: blur(8px); font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .92); opacity: .85; pointer-events: none; transition: opacity .2s ease; }
+.rf-zoom:hover .rf-zoom-pill, .rf-zoom:focus-visible .rf-zoom-pill { opacity: 1; }
+.rf.rf-lb { position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 0; background: rgba(8, 10, 15, .92); backdrop-filter: blur(8px); color: #fff; }
+.rf.rf-lb.is-anim { animation: rf-lb-in .16s ease-out; }
+@keyframes rf-lb-in { from { opacity: 0; } }
+.rf-lb-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 16px 20px; }
+.rf-lb-nav { display: flex; align-items: center; gap: 8px; margin-right: auto; font-size: 13px; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.rf-lb-bar button { height: 34px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; background: rgba(255, 255, 255, .08); font-size: 13px; font-weight: 500; color: #fff; cursor: pointer; transition: background .15s ease; }
+.rf-lb-bar button:hover { background: rgba(255, 255, 255, .18); }
+.rf-lb-bar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.rf-lb-zoom { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.rf-lb-zoom button { height: 28px; border-color: transparent; background: transparent; }
+.rf-lb-zoom button[aria-pressed="true"] { background: #fff; color: #000; }
+.rf-lb-close { background: #fff !important; color: #000 !important; }
+.rf-lb-close kbd { margin-left: 6px; padding: 1px 5px; border: 1px solid rgba(0, 0, 0, .2); border-radius: 4px; font: 500 11px/1.3 ui-monospace, monospace; color: #555; }
+.rf-lb-stage { display: flex; overflow: auto; padding: 8px 24px; cursor: zoom-out; overscroll-behavior: contain; }
+.rf-lb-sizer { flex: none; margin: auto; cursor: zoom-in; }
+.rf-lb-stage.is-zoomed .rf-lb-sizer { cursor: grab; }
+.rf-lb-stage.is-zoomed:active .rf-lb-sizer { cursor: grabbing; }
+.rf-lb-inner { transform-origin: 0 0; }
+.rf-lb-inner .rf-ws-shot { box-shadow: 0 0 0 1px rgba(255, 255, 255, .15), 0 24px 60px rgba(0, 0, 0, .5); }
+.rf .rf-lb-cap { padding: 12px 20px 18px; font-size: 13px; color: rgba(255, 255, 255, .78); text-align: center; }
+.rf-lb-cap span { color: rgba(255, 255, 255, .5); }
+@media (max-width: 700px) { .rf-lb-zoom, .rf-lb-cap span { display: none; } .rf-lb-stage { padding: 8px 12px; } }
+.rf .rf-ap { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px; align-items: center; margin: 0; }
+.rf-ap-shot { border-radius: 14px; }
+.rf-ap-legend { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
+.rf-ap-legend li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 16px; }
+.rf-ap-legend li > b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--rf-ink); color: #fff; font-size: 14px; font-weight: 500; }
+.rf .rf-ap-legend h4 { margin: 2px 0 6px; font-size: 20px; font-weight: 500; color: var(--rf-ink); }
+.rf .rf-ap-legend p { font-size: 17px; font-weight: 300; line-height: 1.5; color: var(--rf-text); }
+.rf-ds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; padding: 36px; border-radius: 16px; background: #0c0c11; color: #e9ebf3; }
+.rf .rf-ds h4 { margin: 0 0 20px; font-size: 16px; font-weight: 500; color: #e9ebf3; }
+.rf .rf-ds h4 span { margin-right: 10px; font-weight: 300; color: #6c7389; }
+.rf-ds code { font: 400 11px/1 ui-monospace, 'JetBrains Mono', monospace; color: #a3a9bb; }
+.rf-ds-ramp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid rgba(255, 255, 255, .18); }
+.rf-ds-ramp > div { display: grid; gap: 6px; padding: 48px 8px 10px; }
+.rf .rf-ds-ramp span { font-size: 12px; color: #e9ebf3; }
+.rf .rf-ds-status { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.rf .rf-ds-status li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; color: #e9ebf3; }
+.rf-ds-status i { width: 12px; height: 12px; border-radius: 50%; }
+.rf .rf-ds-fonts { display: grid; gap: 12px; margin: 0 0 20px; padding: 0 0 20px; list-style: none; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.rf .rf-ds-fonts li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rf .rf-ds-fonts span { font-size: 22px; color: #e9ebf3; }
+.rf .rf-ds small { font-size: 12px; color: #6c7389; }
+.rf .rf-ds-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); margin: 0 0 10px; font: 400 13px/1.4 ui-monospace, 'JetBrains Mono', monospace; color: #a3a9bb; }
+.rf-ds-kit { display: grid; gap: 16px; }
+.rf .rf-ds-sev { display: flex; gap: 16px; font-size: 14px; }
+.rf-ds-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rf .rf-ds-chip { padding: 5px 10px; border-radius: 999px; background: #13121a; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); font-size: 13px; color: #e9ebf3; }
+.rf .rf-ds-chip.is-on { background: #2a1d47; box-shadow: none; }
+.rf .rf-ds-exec { padding: 3px 8px; border: 1px solid #4ff5dc; border-radius: 999px; font: 500 10px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .08em; color: #4ff5dc; }
+.rf .rf-ds-field { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); font-size: 15px; color: #e9ebf3; }
+.rf .rf-ds-field small { font: 400 11px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .1em; color: #a3a9bb; }
+.rf .rf-ds-btn { padding: 7px 12px; border: 1px solid #a48cf2; border-radius: 10px; font-size: 13px; color: #e9ebf3; }
+.rf .rf-ds-btn.is-primary { border-color: #7f35f0; background: #7f35f0; color: #fff; }
+@media (max-width: 900px) {
+  .rf .rf-ap { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .rf-ap-shot { max-width: 360px; }
+  .rf-ds { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 24px 20px; }
+}
+.rf-split { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 56px; align-items: start; margin: 8px 0 64px; }
+.rf .rf-deckfig { margin: 0; }
+.rf .rf-deckfig .rf-cap { margin-top: 12px; }
+.rf-deck { padding: 28px 28px 20px; border-radius: 16px; background: #0c0c11; color: #e8e8ec; outline: none; }
+.rf-deck:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rf-dark); }
+.rf-deck-stage { position: relative; aspect-ratio: 672 / 500; touch-action: pan-y; }
+.rf-deck-card { position: absolute; inset: 0; cursor: grab; user-select: none; will-change: transform; }
+.rf-deck-card:not(.is-top) { cursor: default; pointer-events: none; filter: brightness(.7); }
+.rf-deck-card img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 12px 28px rgba(0, 0, 0, .45); -webkit-user-drag: none; }
+.rf-deck-stamp { position: absolute; top: 16px; padding: 5px 9px; border: 2px solid currentColor; background: #13131a; font: 500 12px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .12em; pointer-events: none; }
+.rf-deck-stamp.is-use { right: 16px; color: #3ed3b0; transform: rotate(8deg); }
+.rf-deck-stamp.is-skip { left: 16px; color: #ff8a8a; transform: rotate(-8deg); }
+.rf-deck-done { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; justify-items: center; border: 1px dashed #34354a; text-align: center; }
+.rf .rf-deck-done p { font-size: 16px; color: #e8e8ec; }
+.rf-deck-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.rf .rf-deck-controls button, .rf .rf-deck-done button { padding: 8px 14px; border: 1px solid #34354a; border-radius: 999px; background: transparent; color: #e8e8ec; font-size: 14px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
+.rf .rf-deck-controls button:hover:not(:disabled), .rf .rf-deck-done button:hover { border-color: #8b8c96; background: #17171f; }
+.rf .rf-deck-controls button:disabled { opacity: .35; cursor: default; }
+.rf-deck-count { font: 500 12px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .08em; color: #8b8c96; }
+.rf .rf-deck-result { min-height: 40px; margin-top: 14px; font-size: 14px; font-weight: 300; line-height: 1.45; color: #9a9ba5; text-align: center; }
+.rf .rf-deck-result b { font-weight: 500; color: #fff; }
+.rf-findings { display: grid; gap: 0; }
+.rf-findings > div { padding: 24px 0; border-top: 1px solid var(--rf-line); }
+.rf-findings > div:first-child { padding-top: 0; border-top: 0; }
+.rf .rf-findings h4, .rf .rf-steps h4 { margin: 0 0 10px; font-size: 18px; font-weight: 500; color: var(--rf-ink); }
+.rf .rf-findings h4 span, .rf .rf-steps h4 span { margin-right: 10px; font-weight: 300; color: var(--rf-muted); }
+.rf .rf-findings p { font-size: 16px; font-weight: 300; line-height: 1.55; color: var(--rf-text); }
+.rf-qt-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
+.rf .rf-qt-pills button { padding: 6px 14px; border: 1px solid var(--rf-line); border-radius: 999px; background: #fff; font-size: 14px; color: var(--rf-text); cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
+.rf .rf-qt-pills button span { margin-left: 4px; color: var(--rf-muted); }
+.rf .rf-qt-pills button[aria-pressed="true"] { border-color: var(--rf-ink); background: var(--rf-ink); color: #fff; }
+.rf .rf-qt-pills button[aria-pressed="true"] span { color: #bdbdc2; }
+.rf-qt-row { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 48px; padding: 18px 0; border-top: 1px solid var(--rf-line); }
+.rf-qt-head { padding: 0 0 10px; border-top: 0; }
+.rf-qt-head span { font-size: 13px; font-weight: 500; color: var(--rf-muted); }
+.rf-qt-area { padding: 28px 0 10px; border-top: 1px solid var(--rf-line); }
+.rf-qt-head + .rf-qt-area { padding-top: 14px; }
+.rf .rf-qt-area span { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--rf-ink); }
+.rf .rf-qt-row blockquote { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; color: var(--rf-text); }
+.rf .rf-qt-who { margin-top: 6px; font-size: 13px; color: var(--rf-muted); }
+.rf .rf-qt-change { display: flex; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--rf-ink); }
+.rf .rf-qt-change span { font-weight: 400; color: var(--rf-muted); }
+@media (max-width: 900px) {
+  .rf-split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .rf-deck { padding: 18px 16px 14px; }
+  .rf-qt-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rf-qt-head span:last-child { display: none; }
+  .rf-qt-pills { justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+}
+.rf .rf-steps { list-style: none; margin: 0 0 48px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.rf-steps li { padding: 20px 0 0; border-top: 1px solid var(--rf-line); }
+
+.rf .rf-steps p { margin: 0; font-size: 16px; font-weight: 300; line-height: 1.5; color: #55555a; }
+@media (max-width: 900px) { .rf .rf-steps { grid-template-columns: 1fr; gap: 20px; } }
 .rf-feedback { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .rf-feedback li { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; }
 .rf .rf-feedback blockquote { margin: 0; font-size: 22px; font-weight: 300; line-height: 1.35; color: var(--rf-ink); }
@@ -922,16 +1150,41 @@ const rfCss = `
 .rf .rf-pbadge small { display: block; font-size: 13px; font-weight: 300; line-height: 1.35; color: var(--rf-muted); }
 .rf-aside-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 @media (prefers-reduced-motion: reduce) { .rf .rf-pbadge { transition: none; } .rf .rf-pbadge:hover { transform: none; } }
-.rf-ptabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-.rf .rf-ptab { display: flex; align-items: center; gap: 12px; padding: 8px 20px 8px 8px; border: 1px solid var(--rf-line); border-radius: 999px; background: #fff; text-align: left; cursor: pointer; transition: background .2s ease, border-color .2s ease, color .2s ease; }
-.rf .rf-ptab:hover { border-color: #c9c9cf; }
-.rf .rf-ptab:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 2px; }
-.rf .rf-ptab b { display: block; font-size: 16px; font-weight: 500; line-height: 1.2; }
-.rf .rf-ptab small { display: block; font-size: 13px; font-weight: 300; color: var(--rf-muted); }
-.rf .rf-ptab[aria-selected="true"] { background: var(--rf-dark); border-color: var(--rf-dark); color: #fff; }
-.rf .rf-ptab[aria-selected="true"] small { color: rgba(255,255,255,.7); }
-.rf .rf-ptab[aria-selected="true"] .rf-avatar { background: #fff; color: var(--rf-dark); }
-.rf-avatar--sm { width: 36px !important; height: 36px !important; font-size: 15px !important; }
+.rf-sub, #rf-personas { scroll-margin-top: 104px; }
+.rf-ptabs { display: flex; flex-wrap: wrap; gap: 8px 36px; border-bottom: 1px solid var(--rf-line); }
+.rf .rf-ptab { position: relative; margin: 0 0 -1px; padding: 0 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 17px; font-weight: 500; color: var(--rf-muted); cursor: pointer; transition: color .2s ease, border-color .2s ease; }
+.rf .rf-ptab span { font-weight: 300; }
+.rf .rf-ptab:hover { color: var(--rf-ink); }
+.rf .rf-ptab[aria-selected="true"] { color: var(--rf-ink); border-bottom-color: var(--rf-ink); }
+.rf .rf-ptab:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 4px; }
+.rf-pe-panel { padding-top: 48px; }
+.rf-pe-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 64px; }
+.rf-pe-hero { align-items: start; }
+.rf-pe-body { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--rf-line); }
+.rf-pe-head { display: flex; align-items: center; gap: 16px; }
+.rf-pe-avatar { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--rf-panel); color: var(--rf-ink); font-size: 22px; font-weight: 500; }
+.rf .rf-pe-name { font-size: 24px; font-weight: 500; line-height: 1.15; color: var(--rf-ink); }
+.rf .rf-pe-role { margin-top: 4px; font-size: 16px; font-weight: 300; color: var(--rf-muted); }
+.rf .rf-pe-quote { margin: 0; font-size: clamp(24px, 2.3vw, 32px); font-weight: 300; line-height: 1.3; letter-spacing: -.01em; color: var(--rf-ink); }
+.rf .rf-pe-label { margin: 0 0 14px; font-size: 16px; font-weight: 500; color: var(--rf-ink); }
+.rf .rf-pe-about { font-size: 18px; font-weight: 300; line-height: 1.6; color: var(--rf-text); }
+.rf .rf-pe-needs { margin: 0; padding: 0; list-style: none; }
+.rf .rf-pe-needs li { padding: 14px 0; border-bottom: 1px solid var(--rf-line); font-size: 18px; font-weight: 300; line-height: 1.5; color: var(--rf-text); }
+.rf .rf-pe-needs li:first-child { padding-top: 0; }
+.rf .rf-pe-needs li:last-child { border-bottom: 0; }
+.rf .rf-pe-needs b { font-weight: 500; color: var(--rf-ink); }
+.rf .rf-pe-jump { margin-top: 36px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 400; color: var(--rf-muted); cursor: pointer; text-align: left; }
+.rf .rf-pe-jump span { margin: 0 4px; }
+.rf .rf-pe-jump:hover { color: var(--rf-ink); }
+.rf .rf-pe-jump:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 3px; }
+@media (max-width: 900px) {
+  .rf-ptabs { gap: 8px 24px; }
+  .rf .rf-ptab { font-size: 16px; }
+  .rf .rf-ptab span { display: none; }
+  .rf-pe-row { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .rf-pe-body { margin-top: 36px; padding-top: 28px; }
+  .rf .rf-pe-about, .rf .rf-pe-needs li { font-size: 17px; }
+}
 #rf-ppanel { animation: rf-pfade .28s ease-out; }
 @keyframes rf-pfade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #rf-ppanel { animation: none; } }
@@ -1167,7 +1420,190 @@ function FinalVideo({ src, poster }: { src: string; poster?: string }) {
   );
 }
 
-// Personas as avatar tabs: one card at a time, so three personas don't triple the page length.
+// One big workspace screenshot with numbered pins for its five parts, then the two ideas behind it in an open strip.
+function WorkspaceMap({ w }: { w: { src: string; alt: string; pins: { n: number; label: string; x: number; y: number }[]; values: { title: string; lead: string; text: string }[] } }) {
+  return (
+    <>
+      <figure className="rf-ws">
+        <Zoomable w={1600} caption="The Cases list with the agent panel open, its five parts pinned">
+          <div className="rf-ws-shot">
+            <img src={publicUrl(w.src)} alt={w.alt} loading="lazy" decoding="async" />
+            {w.pins.map((pin) => (
+              <span key={pin.n} className="rf-ws-pin" style={{ left: `${pin.x}%`, top: `${pin.y}%` }} aria-hidden="true">{pin.n}</span>
+            ))}
+          </div>
+        </Zoomable>
+        <figcaption className="rf-ws-legend">
+          {w.pins.map((pin) => <span key={pin.n}><b>{pin.n}</b>{pin.label}</span>)}
+        </figcaption>
+      </figure>
+      <div className="rf-ws-values">
+        {w.values.map((v, i) => (
+          <div key={v.title}>
+            <h4><span>{String(i + 1).padStart(2, '0')}</span>{v.title}</h4>
+            <p><b>{v.lead}</b> {v.text}</p>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+// Zoomable: any dense visual (a screenshot with its pins, a specimen) opens in a lightbox on the same page.
+// The same children render inside the lightbox, so pins stay aligned at every zoom. `w` is the content's width at 100%.
+// Arrow keys step through every zoomable on the page; Esc, the Close button or a click on the backdrop return to the
+// exact scroll position, because the page behind is only locked, never scrolled.
+function Zoomable({ w, caption, children }: { w: number; caption: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLDivElement>(null);
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true); } };
+  return (
+    <>
+      <div ref={trigger} className="rf-zoom" data-zoom="" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={`Expand view: ${caption}`}
+        onClick={() => setOpen(true)} onKeyDown={onKey}>
+        {children}
+        <span className="rf-zoom-pill" aria-hidden="true">⤢ Expand view</span>
+      </div>
+      {open && createPortal(<Lightbox w={w} caption={caption} trigger={trigger} onClose={() => setOpen(false)}>{children}</Lightbox>, document.body)}
+    </>
+  );
+}
+
+type ZoomMode = 'fit' | 1 | 1.5;
+function Lightbox({ w, caption, trigger, onClose, children }: { w: number; caption: string; trigger: { current: HTMLDivElement | null }; onClose: () => void; children: ReactNode }) {
+  const [mode, setMode] = useState<ZoomMode>('fit');
+  const [h, setH] = useState(0);
+  const [view, setView] = useState({ w: innerWidth, h: innerHeight });
+  const inner = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const pan = useRef<{ x: number; y: number; l: number; t: number; moved: boolean } | null>(null);
+  const reduce = useReducedMotion();
+  const all = [...document.querySelectorAll<HTMLElement>('[data-zoom]')];
+  const at = trigger.current ? all.indexOf(trigger.current) : -1;
+
+  const step = (d: number) => {
+    const next = all[(at + d + all.length) % all.length];
+    if (!next || next === trigger.current) return;
+    onClose();
+    window.setTimeout(() => next.click(), 0);
+  };
+  useEffect(() => {
+    const root = document.documentElement;
+    const gap = innerWidth - root.clientWidth;
+    const prev = { o: root.style.overflow, p: root.style.paddingRight };
+    root.style.overflow = 'hidden'; root.style.paddingRight = `${gap}px`;
+    box.current?.querySelector<HTMLElement>('.rf-lb-close')?.focus();
+    const resize = () => setView({ w: innerWidth, h: innerHeight });
+    addEventListener('resize', resize);
+    const ro = new ResizeObserver(() => setH(inner.current?.offsetHeight ?? 0));
+    if (inner.current) ro.observe(inner.current);
+    const back = trigger.current;
+    return () => {
+      root.style.overflow = prev.o; root.style.paddingRight = prev.p;
+      removeEventListener('resize', resize); ro.disconnect();
+      if (back && document.contains(back) && !document.querySelector('.rf-lb')) back.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const fit = h ? Math.min(1.25, (view.w * 0.92) / w, (view.h - 140) / h) : Math.min(1, (view.w * 0.92) / w);
+  const scale = mode === 'fit' ? fit : mode;
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+    else if (e.key === 'ArrowRight' && all.length > 1) { e.preventDefault(); step(1); }
+    else if (e.key === 'ArrowLeft' && all.length > 1) { e.preventDefault(); step(-1); }
+    else if (e.key === 'Tab') {
+      const f = [...(box.current?.querySelectorAll<HTMLElement>('button') ?? [])];
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  };
+  return (
+    <div ref={box} className={`rf rf-lb${reduce ? '' : ' is-anim'}`} role="dialog" aria-modal="true" aria-label={caption} onKeyDown={onKeyDown}>
+      <div className="rf-lb-bar">
+        {all.length > 1 && (
+          <div className="rf-lb-nav">
+            <button type="button" onClick={() => step(-1)} aria-label="Previous visual">←</button>
+            <span>{at + 1} / {all.length}</span>
+            <button type="button" onClick={() => step(1)} aria-label="Next visual">→</button>
+          </div>
+        )}
+        <div className="rf-lb-zoom" role="group" aria-label="Zoom">
+          {(['fit', 1, 1.5] as ZoomMode[]).map((m) => (
+            <button key={String(m)} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>{m === 'fit' ? 'Fit' : `${m * 100}%`}</button>
+          ))}
+        </div>
+        <button type="button" className="rf-lb-close" onClick={onClose}>✕ Close <kbd>Esc</kbd></button>
+      </div>
+      <div ref={stage} className={`rf-lb-stage${mode === 'fit' ? '' : ' is-zoomed'}`}
+        onClick={(e) => { if (e.target === e.currentTarget && !pan.current?.moved) onClose(); }}
+        onPointerDown={(e) => { if (mode === 'fit' || e.pointerType !== 'mouse' || !stage.current) return; pan.current = { x: e.clientX, y: e.clientY, l: stage.current.scrollLeft, t: stage.current.scrollTop, moved: false }; }}
+        onPointerMove={(e) => { const p = pan.current; if (!p || !stage.current) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; if (Math.abs(dx) + Math.abs(dy) > 4) p.moved = true; stage.current.scrollLeft = p.l - dx; stage.current.scrollTop = p.t - dy; }}
+        onPointerUp={() => { window.setTimeout(() => { pan.current = null; }, 0); }}>
+        <div className="rf-lb-sizer" style={{ width: w * scale, height: h * scale }}
+          onClick={() => { if (mode === 'fit') setMode(1); }}>
+          <div ref={inner} className="rf-lb-inner" style={{ width: w, transform: `scale(${scale})` }}>{children}</div>
+        </div>
+      </div>
+      <p className="rf-lb-cap">{caption}<span> · Esc or click outside to return</span></p>
+    </div>
+  );
+}
+
+// The agent panel as one tall crop with numbered pins, the legend beside it.
+type PanelPin = { n: number; label: string; text: string; x: number; y: number };
+function AgentPanelMap({ a }: { a: { src: string; alt: string; pins: PanelPin[] } }) {
+  return (
+    <figure className="rf-ap">
+      <Zoomable w={478} caption="The agent panel explaining a verdict, its four parts pinned">
+        <div className="rf-ws-shot rf-ap-shot">
+          <img src={publicUrl(a.src)} alt={a.alt} loading="lazy" decoding="async" />
+          {a.pins.map((pin) => <span key={pin.n} className="rf-ws-pin" style={{ left: `${pin.x}%`, top: `${pin.y}%` }} aria-hidden="true">{pin.n}</span>)}
+        </div>
+      </Zoomable>
+      <figcaption>
+        <ol className="rf-ap-legend">
+          {a.pins.map((pin) => <li key={pin.n}><b>{pin.n}</b><div><h4>{pin.label}</h4><p>{pin.text}</p></div></li>)}
+        </ol>
+      </figcaption>
+    </figure>
+  );
+}
+
+// The console's real tokens as a compact specimen: colour, type and spacing, and a few components drawn from them.
+type Swatch = { name: string; hex: string };
+type SystemData = { surfaces: Swatch[]; status: Swatch[]; fonts: { name: string; use: string; css: string }[]; scale: number[]; spacing: number[]; motion: string };
+function SystemSpec({ d }: { d: SystemData }) {
+  return (
+    <div className="rf-ds">
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Geist:wght@400&family=JetBrains+Mono:wght@400&display=swap" />
+      <div>
+        <h4><span>01</span>Colour</h4>
+        <div className="rf-ds-ramp">{d.surfaces.map((c) => <div key={c.hex} style={{ background: c.hex }}><span>{c.name}</span><code>{c.hex}</code></div>)}</div>
+        <ul className="rf-ds-status">{d.status.map((c) => <li key={c.hex}><i style={{ background: c.hex }} />{c.name}<code>{c.hex}</code></li>)}</ul>
+      </div>
+      <div>
+        <h4><span>02</span>Type and spacing</h4>
+        <ul className="rf-ds-fonts">{d.fonts.map((f) => <li key={f.name}><span style={{ fontFamily: f.css }}>{f.name}</span><small>{f.use}</small></li>)}</ul>
+        <p className="rf-ds-row"><small>Type</small>{d.scale.length} steps, {d.scale[0]} to {d.scale[d.scale.length - 1]} px</p>
+        <p className="rf-ds-row"><small>Space</small>{d.spacing.join(' · ')} px</p>
+        <p className="rf-ds-row"><small>Motion</small>{d.motion}</p>
+      </div>
+      <div>
+        <h4><span>03</span>Components</h4>
+        <div className="rf-ds-kit">
+          <div className="rf-ds-sev"><span style={{ color: '#ff3d71' }}>Critical</span><span style={{ color: '#ec835a' }}>High</span><span style={{ color: '#f2b23f' }}>Medium</span><span style={{ color: '#a3a9bb' }}>Low</span></div>
+          <div className="rf-ds-line"><span className="rf-ds-chip">Severity ▾</span><span className="rf-ds-chip is-on">7 d</span><span className="rf-ds-exec">EXECUTED</span></div>
+          <div className="rf-ds-field"><small>CONFIDENCE</small>92%</div>
+          <div className="rf-ds-line"><span className="rf-ds-btn">Challenge verdict</span><span className="rf-ds-btn is-primary">Review and decide</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Personas as a quiet editorial note: text tabs, a pull-quote, then who they are and what they need.
 function PersonaTabs({ personas }: { personas: any[] }) {
   const [active, setActive] = useState(0);
   useEffect(() => {
@@ -1184,35 +1620,62 @@ function PersonaTabs({ personas }: { personas: any[] }) {
     setActive(next);
     document.getElementById(`rf-ptab-${next}`)?.focus();
   };
+  // Images above the target load lazily while the page scrolls and push it down, so re-aim until it holds still.
+  const jump = () => {
+    const target = document.querySelector(`.rf-pbadge[data-persona="${u.name}"]`)?.closest('.rf-sub') as HTMLElement | null;
+    if (!target) return;
+    target.querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager'));
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    let tries = 0;
+    const settle = () => {
+      const off = target.getBoundingClientRect().top - 104;
+      if (Math.abs(off) > 8 && tries++ < 6) { target.scrollIntoView({ behavior: tries > 3 ? 'auto' : 'smooth', block: 'start' }); setTimeout(settle, 700); }
+    };
+    setTimeout(settle, 900);
+  };
+  // The title of the first section designed for this persona, read from the page so the link always names it right.
+  const [screen, setScreen] = useState<string | null>(null);
+  useEffect(() => {
+    const sub = document.querySelector(`.rf-pbadge[data-persona="${u.name}"]`)?.closest('.rf-sub');
+    setScreen(sub?.querySelector('h3')?.textContent ?? null);
+  }, [u.name]);
   return (
-    <div>
+    <div className="rf-pe">
       <div id="rf-personas" className="rf-ptabs" role="tablist" aria-label="User personas" onKeyDown={onKey}>
         {personas.map((x, i) => (
           <button key={x.name} id={`rf-ptab-${i}`} role="tab" type="button" aria-selected={i === active} aria-controls="rf-ppanel" tabIndex={i === active ? 0 : -1} className="rf-ptab" onClick={() => setActive(i)}>
-            <span className="rf-avatar rf-avatar--sm" aria-hidden="true">{x.name.charAt(0)}</span>
-            <span><b>{x.name}</b><small>{x.role}</small></span>
+            {x.name}{x.short && <span> · {x.short}</span>}
           </button>
         ))}
       </div>
-      <article id="rf-ppanel" role="tabpanel" aria-labelledby={`rf-ptab-${active}`} className="rf-persona" key={u.name}>
-        <div className="rf-persona-head">
-          <span className="rf-avatar" aria-hidden="true">{u.name.charAt(0)}</span>
-          <div><h4>{u.name}</h4><p>{u.role}</p></div>
-          <dl className="rf-persona-meta">
-            {u.age && <div><dt>Age</dt><dd>{u.age}</dd></div>}
-            {u.techLiterate && <div><dt>Tech literate</dt><dd>{u.techLiterate}</dd></div>}
-          </dl>
+      <article id="rf-ppanel" role="tabpanel" aria-labelledby={`rf-ptab-${active}`} className="rf-pe-panel" key={u.name}>
+        <div className="rf-pe-row rf-pe-hero">
+          <header className="rf-pe-head">
+            <span className="rf-pe-avatar" aria-hidden="true">{u.name.charAt(0)}</span>
+            <div>
+              <p className="rf-pe-name">{u.name}</p>
+              <p className="rf-pe-role">{u.role}</p>
+            </div>
+          </header>
+          <blockquote className="rf-pe-quote">“{u.quote}”</blockquote>
         </div>
-        <blockquote className="rf-persona-quote">“{u.quote}”</blockquote>
-        <div className="rf-persona-grid">
+        <div className="rf-pe-row rf-pe-body">
           <div>
-            <h5>Bio</h5><p className="rf-text" style={{ fontSize: 17 }}>{u.bio}</p>
-            <h5>Personality</h5><div className="rf-chips">{u.traits.map((t: string) => <span key={t}>{t}</span>)}</div>
-            <h5>Interests & tools</h5><div className="rf-chips">{u.tools.map((t: string) => <span key={t}>{t}</span>)}</div>
+            <h4 className="rf-pe-label">{u.pronoun ? `Who ${u.pronoun} is` : `About ${u.name}`}</h4>
+            <p className="rf-pe-about">{u.about ?? u.bio}</p>
           </div>
-          <div><h5>Core needs</h5><Checklist items={u.needs} /></div>
-          <div><h5>Frustrations</h5><Checklist items={u.frustrations} dash /></div>
+          <div>
+            <h4 className="rf-pe-label">{u.pronoun ? `What ${u.pronoun} needs` : `What ${u.name} needs`}</h4>
+            <ul className="rf-pe-needs">
+              {(u.wants ?? u.needs.map((n: string) => ({ text: n }))).map((w: { lead?: string; text: string }) => (
+                <li key={w.text}>{w.lead && <b>{w.lead}: </b>}{w.text}</li>
+              ))}
+            </ul>
+          </div>
         </div>
+        <button type="button" className="rf-pe-jump" onClick={jump}>
+          Where this shows up in the UI <span aria-hidden="true">→</span> {screen ?? `${u.name}'s screens`}
+        </button>
       </article>
     </div>
   );
@@ -1227,7 +1690,7 @@ function PersonaBadge({ personas, name, need }: { personas: any[]; name: string;
     document.getElementById('rf-personas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   return (
-    <button type="button" className="rf-pbadge" onClick={open} aria-label={`Designed for ${name}: ${need}. Show ${name}'s persona`}>
+    <button type="button" className="rf-pbadge" data-persona={name} onClick={open} aria-label={`Designed for ${name}: ${need}. Show ${name}'s persona`}>
       <span className="rf-avatar rf-avatar--sm" aria-hidden="true">{name.charAt(0)}</span>
       <span><b>Designed for {name}</b><small>{need}</small></span>
     </button>
@@ -1255,12 +1718,9 @@ function SitemapSub({ sitemap }: { sitemap: any }) {
   const title = sitemap.title ?? 'Sitemap';
   return (
     <Sub title={title} intro={sitemap.caption}>
-      <a href={publicUrl(sitemap.src)} target="_blank" rel="noopener noreferrer" aria-label={`Open the ${title.toLowerCase()} full size`} style={{ display: 'block' }}>
-        <figure>
-          <div className="rf-frame rf-frame--gray rf-frame--pad"><img src={publicUrl(sitemap.src)} alt={sitemap.alt ?? 'Sitemap of the SOC analyst console'} loading="lazy" decoding="async" /></div>
-          <figcaption className="rf-cap">Click to open it full size.</figcaption>
-        </figure>
-      </a>
+      <Zoomable w={sitemap.zoomWidth ?? 1200} caption={sitemap.caption ?? title}>
+        <div className="rf-frame rf-frame--gray rf-frame--pad"><img src={publicUrl(sitemap.src)} alt={sitemap.alt ?? 'Sitemap of the SOC analyst console'} loading="lazy" decoding="async" /></div>
+      </Zoomable>
     </Sub>
   );
 }
@@ -1350,17 +1810,123 @@ function RequestFlow() {
   );
 }
 
-function FeedbackGrid({ items }: { items: { who: string; quote: string; change: string }[] }) {
+// "What we heard -> what changed", as an open ledger: hairlines only, quotes left (55%), changes right (45%), rows grouped by area. Filter pills appear when the quotes come from more
+// than one role; roles that appear only once are grouped as "Other roles".
+type Quote = { who: string; quote: string; change: string; area?: string };
+function QuoteTable({ items }: { items: Quote[] }) {
+  const counts = items.reduce<Record<string, number>>((m, it) => ({ ...m, [it.who]: (m[it.who] ?? 0) + 1 }), {});
+  const group = (who: string) => (counts[who] > 1 ? who : 'Other roles');
+  const groups = [...new Set(items.map((it) => group(it.who)))];
+  const [pick, setPick] = useState('All');
+  const shown = pick === 'All' ? items : items.filter((it) => group(it.who) === pick);
+  const plural = (g: string) => (g === 'Other roles' ? g : `${g}s`);
   return (
-    <ul className="rf-feedback">
-      {items.map((it) => (
-        <li key={it.quote}>
-          <blockquote>“{it.quote}”</blockquote>
-          <p className="rf-feedback-who">{it.who}</p>
-          <p className="rf-feedback-change"><span>Changed</span>{it.change}</p>
-        </li>
+    <div className="rf-qt">
+      {groups.length > 1 && (
+        <div className="rf-qt-pills" role="group" aria-label="Filter quotes by role">
+          {['All', ...groups].map((g) => (
+            <button key={g} type="button" aria-pressed={pick === g} onClick={() => setPick(g)}>
+              {g === 'All' ? 'All' : plural(g)} <span>{g === 'All' ? items.length : items.filter((it) => group(it.who) === g).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="rf-qt-table" role="table" aria-label="What we heard and what changed">
+        <div className="rf-qt-row rf-qt-head" role="row">
+          <span role="columnheader">What we heard</span>
+          <span role="columnheader">What changed in the product</span>
+        </div>
+        {shown.map((it, i) => (
+          <Fragment key={it.quote}>
+            {it.area && it.area !== shown[i - 1]?.area && (
+              <div className="rf-qt-area" role="row"><span role="cell">{it.area}</span></div>
+            )}
+            <div className="rf-qt-row" role="row">
+              <div role="cell"><blockquote>“{it.quote}”</blockquote><p className="rf-qt-who">{it.who}</p></div>
+              <p role="cell" className="rf-qt-change"><span aria-hidden="true">→</span>{it.change}</p>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Card sort findings, stacked beside the deck: number, short title, two or three lines.
+function Findings({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <div className="rf-findings">
+      {items.map((f, i) => (
+        <div key={f.title}>
+          <h4><span>{String(i + 1).padStart(2, '0')}</span>{f.title}</h4>
+          <p>{f.text}</p>
+        </div>
       ))}
-    </ul>
+    </div>
+  );
+}
+
+// The workshop card sort, playable: drag a card, click the buttons or use the arrow keys (when the deck has focus).
+type DeckCard = { name: string; src: string };
+function SortDeck({ cards }: { cards: DeckCard[] }) {
+  const [i, setI] = useState(0);
+  const [last, setLast] = useState<{ card: DeckCard; vote: 'use' | 'skip' } | null>(null);
+  const [dx, setDx] = useState(0);
+  const [out, setOut] = useState<'use' | 'skip' | null>(null);
+  const drag = useRef<{ x: number; id: number } | null>(null);
+  const reduce = useReducedMotion();
+  const vote = (v: 'use' | 'skip') => {
+    if (out || i >= cards.length) return;
+    const card = cards[i];
+    setOut(v);
+    window.setTimeout(() => { setLast({ card, vote: v }); setI((n) => n + 1); setOut(null); setDx(0); }, reduce ? 0 : 240);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); vote('use'); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); vote('skip'); }
+  };
+  const done = i >= cards.length;
+  const f = Math.min(1, Math.abs(dx) / 110);
+  return (
+    <div className="rf-deck" tabIndex={0} onKeyDown={onKey} aria-label="Card sort: right arrow for I use it, left arrow for I don't">
+      <div className="rf-deck-stage">
+        {done ? (
+          <div className="rf-deck-done">
+            <p>You've sorted all {cards.length} cards.</p>
+            <button type="button" onClick={() => { setI(0); setLast(null); }}>Start over</button>
+          </div>
+        ) : (
+          [2, 1, 0].map((depth) => {
+            const c = cards[i + depth];
+            if (!c) return null;
+            const top = depth === 0;
+            const lift = depth - (out ? 1 : f);
+            const transform = top
+              ? out ? `translate(${out === 'use' ? 120 : -120}%, 0) rotate(${out === 'use' ? 18 : -18}deg)` : `translate(${dx}px, 0) rotate(${dx / 22}deg)`
+              : `translateY(${10 * lift}px) scale(${1 - 0.05 * lift})`;
+            return (
+              <div key={c.name} className={`rf-deck-card${top ? ' is-top' : ''}`} style={{ transform, zIndex: 10 - depth, transition: drag.current && top ? 'none' : 'transform 240ms ease-out, opacity 240ms ease-out', opacity: top && out ? 0 : 1 }}
+                onPointerDown={top ? (e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, id: e.pointerId }; } : undefined}
+                onPointerMove={top ? (e) => { if (drag.current) setDx(e.clientX - drag.current.x); } : undefined}
+                onPointerUp={top ? () => { drag.current = null; if (Math.abs(dx) > 110) vote(dx > 0 ? 'use' : 'skip'); else setDx(0); } : undefined}
+                onPointerCancel={top ? () => { drag.current = null; setDx(0); } : undefined}>
+                <img src={publicUrl(c.src)} alt={top ? `Card: ${c.name}` : ''} draggable={false} loading={depth > 1 ? 'lazy' : 'eager'} decoding="async" />
+                {top && dx > 0 && <span className="rf-deck-stamp is-use" style={{ opacity: f }}>I USE IT</span>}
+                {top && dx < 0 && <span className="rf-deck-stamp is-skip" style={{ opacity: f }}>I DON'T</span>}
+              </div>
+            );
+          })
+        )}
+      </div>
+      <div className="rf-deck-controls">
+        <button type="button" onClick={() => vote('skip')} disabled={done}>← Don't use</button>
+        <span className="rf-deck-count">{Math.min(i + 1, cards.length)} / {cards.length}</span>
+        <button type="button" onClick={() => vote('use')} disabled={done}>Use it →</button>
+      </div>
+      <p className="rf-deck-result" aria-live="polite">
+        {last ? <>{last.card.name}: <b>{last.vote === 'use' ? 'I use it' : "I don't"}</b></> : 'Swipe right if you would use the card, left if not.'}
+      </p>
+    </div>
   );
 }
 
@@ -1396,14 +1962,41 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       body: (
         <>
           <Sub title="Where it started" intro={p.problemIntro}><ToolSprawl /></Sub>
-          <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
-          <Sub title="The question"><p className="rf-question">{p.question}</p></Sub>
           <Sub title="Who it is for">
             <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
           </Sub>
-          <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Pick one to see their needs.">
+          <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Each dossier maps their friction to a design target.">
             <PersonaTabs personas={p.personas} />
           </Sub>
+          <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
+          <Sub title="The question"><p className="rf-question">{p.question}</p></Sub>
+        </>
+      ),
+    },
+    {
+      title: 'Research',
+      body: (
+        <>
+          <Sub title="Session 1: build your own console" intro={p.testing.description}>
+            {p.testing.steps && (
+              <ol className="rf-steps">
+                {p.testing.steps.map((st: { title: string; text: string }, i: number) => (
+                  <li key={st.title}><h4><span>{String(i + 1).padStart(2, '0')}</span>{st.title}</h4><p>{st.text}</p></li>
+                ))}
+              </ol>
+            )}
+            {p.testing.deck && (
+              <div className="rf-split">
+                <figure className="rf-deckfig">
+                  <SortDeck cards={p.testing.deck.cards} />
+                  <figcaption className="rf-cap">{p.testing.deck.caption}</figcaption>
+                </figure>
+                {p.testing.findings && <Findings items={p.testing.findings} />}
+              </div>
+            )}
+            {p.feedback1 && <QuoteTable items={p.feedback1} />}
+          </Sub>
+          <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>
         </>
       ),
     },
@@ -1417,10 +2010,6 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
               <FinalVideo src={p.roleLogin.src} poster={p.roleLogin.poster} />
             </Sub>
           )}
-          <Sub title={ca.title} intro={ca.description} aside={side(answers('04'), forPersona('Davide', 'Attack, activity and exposure in one live picture'))}>
-            <Frame src={ca.image} alt="Persistent workspace" gray pad />
-            <div style={{ marginTop: 32 }}><Insights items={ca.features.map((f: any) => ({ title: f.title, text: f.description }))} /></div>
-          </Sub>
         </>
       ),
     },
@@ -1429,42 +2018,58 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       body: (
         <>
           {p.sitemap && <SitemapSub sitemap={p.sitemap} />}
-          <Sub title="One workspace, nothing hidden" intro={kf.description} aside={side(answers('01', '04'))}>
-            <div className="rf-cards rf-cards--2">
-              {kf.functions.map((fn: any) => (
-                <div key={fn.title} className="rf-card rf-kf">
-                  <h4>{titleCase(fn.title)}</h4>
-                  <p className="rf-text">{fn.description}</p>
-                  <div className="rf-kf-visual">{fn.visual === 'chip' ? <CentralizedChip /> : <img src={fn.image} alt={titleCase(fn.title)} loading="lazy" decoding="async" />}</div>
-                </div>
-              ))}
-            </div>
+          {p.workspace ? (
+            <Sub title="One workspace, nothing hidden" intro={p.workspace.intro} aside={side(answers('01', '04'))}>
+              <WorkspaceMap w={p.workspace} />
+            </Sub>
+          ) : (
+            <Sub title="One workspace, nothing hidden" intro={kf.description} aside={side(answers('01', '04'))}>
+              <div className="rf-cards rf-cards--2">
+                {kf.functions.map((fn: any) => (
+                  <div key={fn.title} className="rf-card rf-kf">
+                    <h4>{titleCase(fn.title)}</h4>
+                    <p className="rf-text">{fn.description}</p>
+                    <div className="rf-kf-visual">{fn.visual === 'chip' ? <CentralizedChip /> : <img src={fn.image} alt={titleCase(fn.title)} loading="lazy" decoding="async" />}</div>
+                  </div>
+                ))}
+              </div>
+            </Sub>
+          )}
+          <Sub title={ca.title} intro={ca.description} aside={side(answers('04'), forPersona('Davide', 'Attack, activity and exposure in one live picture'))}>
+            {ca.panel ? <AgentPanelMap a={ca.panel} /> : (
+              <>
+                <Frame src={ca.image} alt="Persistent workspace" gray pad />
+                <div style={{ marginTop: 32 }}><Insights items={ca.features.map((f: any) => ({ title: f.title, text: f.description }))} /></div>
+              </>
+            )}
           </Sub>
           <Sub title="One queue, four ways to classify it" intro="Switch the taxonomy and every case is relabelled: MITRE ATT&CK, ENISA, the Italian ACN Perimeter types or the NIS notification codes." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
             <Screen><TaxonomyQueue /></Screen>
           </Sub>
-          <Sub title="How far the agent goes" intro="Every request passes a policy gate. Each asset group has an autonomy level that decides which actions run alone and which wait for a person." aside={side(answers('04'), forPersona('Stefano', 'Strict permissions that limit the blast radius'))}>
+          <Sub title="How far the agent goes" intro="Every request passes a policy gate. Each asset group has an autonomy level that decides which actions run alone and which wait for a person." aside={side(answers('04'))}>
             <FinalVideo src="videos/soc-policies.mp4" poster="videos/soc-policies-poster.jpg" />
           </Sub>
-          <Sub title={ci.title} intro={ci.description} aside={side(answers('05'), forPersona('Elena', 'Reports shaped for each audience, editable in place'))}>
-            <Screen><CisoMini /></Screen>
-          </Sub>
-          <Sub title="The CISO plugin" intro="For the CISO, the same agent lives in a browser extension: reports and decisions one click from the toolbar, with no operations." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
+          <Sub title={ci.title} intro="A browser extension for CISOs and executives: suggested questions, urgent decisions and reports on request, without opening the analyst console." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
             <Screen><CisoPlugin /></Screen>
           </Sub>
         </>
       ),
     },
     {
+      title: 'Design System',
+      body: p.system && (
+        <Sub title={p.system.title} intro={p.system.intro} aside={side(answers('01', '04'))}>
+          <Zoomable w={1172} caption="The console's tokens and components"><SystemSpec d={p.system} /></Zoomable>
+        </Sub>
+      ),
+    },
+    {
       title: 'Iterations',
       body: (
         <>
-          <Sub title="Session 1: build your own console" intro={p.testing.description}>
-            {p.feedback1 && <FeedbackGrid items={p.feedback1} />}
-          </Sub>
           {p.feedback && (
-            <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. Their feedback, paraphrased from the session notes, and what it changed.">
-              <FeedbackGrid items={p.feedback} />
+            <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. Here is what they challenged, and how the product changed.">
+              <QuoteTable items={p.feedback} />
             </Sub>
           )}
           <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>
@@ -1611,7 +2216,7 @@ function CaseStudy({ project }: { project: any }) {
             </Sub>
           )}
           {p.personas && (
-            <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Pick one to see their needs.">
+            <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Each dossier maps their friction to a design target.">
               <PersonaTabs personas={p.personas} />
             </Sub>
           )}
