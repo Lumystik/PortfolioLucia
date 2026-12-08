@@ -404,7 +404,7 @@ const projectsData: Record<string, any> = {
     problemIntro: "Managed security providers watch over other companies' environments. Their analysts jump between separate tools, each with its own login and its own way of working.",
     problems: [
       { n: "01", title: "Scattered tools", text: "Endpoint protection, threat intelligence, security information and ticketing all live apart." },
-      { n: "02", title: "Manual, repetitive work", text: "The same fact pulled from three places, the same onboarding checklist for every customer, alerts triaged one by one." },
+      { n: "02", title: "Manual, repetitive work", text: "Analysts copy data between tools and repeat the same onboarding and triage steps by hand." },
       { n: "03", title: "It doesn't scale", text: "Every new customer adds more of the same work for the same analysts." },
       { n: "04", title: "AI that asks for trust", text: "In security, “trust me” isn't enough. Analysts need to see what the AI does while it does it." },
       { n: "05", title: "The CISO is left out", text: "SOC tools are built for analysts. CISOs need the risk removed and the value delivered, without analyst detail." }
@@ -428,8 +428,9 @@ const projectsData: Record<string, any> = {
       { area: "Agents and the analyst console", who: "Security leader", quote: "Treat it like a new antivirus: log only first, then let it block.", change: "Autonomy grows per asset group, starting from logs only." },
       { area: "Agents and the analyst console", who: "Security analyst", quote: "When I log in, I want my open cases first.", change: "Open cases became the analyst's default home." }
     ],
+    goal: "Automate repetitive triage and reporting across tools, keeping every AI action visible.",
     question: "How might we take the repetitive work off analysts without asking them to trust a black box?",
-    solution: "An AI layer across the tools takes on the repetitive work: specialist agents handle each request, analysts keep the judgment calls, every step stays visible.",
+    solution: "An AI layer across the tools takes on the repetitive work: specialist agents handle each request, and analysts keep the judgment calls.",
     // Workshop participants, anonymised: names changed, no employer or organisation named.
     personas: [
       {
@@ -564,7 +565,7 @@ const projectsData: Record<string, any> = {
     workspace: {
       intro: "Built from five reusable parts, a navigation rail, page header, filter bar, data table and live agent panel, so analysts never have to leave the screen.",
       src: "images/soc-workspace.jpg",
-      alt: "The Cases page of the analyst console: navigation rail, page header, filter bar and case table, with the agent panel open on the right listing approvals that wait for the analyst",
+      alt: "The Cases view in action: the alert queue on the left, the agent's approval steps on the right",
       pins: [
         { n: 1, label: "Navigation rail", x: 3.4, y: 25 },
         { n: 2, label: "Page header", x: 39.5, y: 4 },
@@ -1012,6 +1013,9 @@ const rfCss = `
   .rf-ws-values { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 36px; }
 }
 .rf-zoom { position: relative; cursor: zoom-in; border-radius: 16px; outline: none; transition: box-shadow .2s ease; }
+.rf-zoom--fit { width: fit-content; max-width: 100%; margin: 0 auto; border-radius: 4px; }
+.rf-sitemap img { display: block; width: 100%; height: auto; }
+.rf-zoom .rf-sitemap img { width: auto; max-width: 100%; max-height: 920px; }
 .rf-zoom:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, .18), 0 0 0 4px rgba(0, 0, 0, .04); }
 .rf-zoom:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rf-ink); }
 .rf-zoom-pill { position: absolute; right: 14px; bottom: 14px; z-index: 3; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; background: rgba(0, 0, 0, .75); backdrop-filter: blur(8px); font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .92); opacity: .85; pointer-events: none; transition: opacity .2s ease; }
@@ -1458,13 +1462,13 @@ function WorkspaceMap({ w }: { w: { src: string; alt: string; pins: { n: number;
 // The same children render inside the lightbox, so pins stay aligned at every zoom. `w` is the content's width at 100%.
 // Arrow keys step through every zoomable on the page; Esc, the Close button or a click on the backdrop return to the
 // exact scroll position, because the page behind is only locked, never scrolled.
-function Zoomable({ w, caption, children }: { w: number; caption: string; children: ReactNode }) {
+function Zoomable({ w, caption, fit = false, children }: { w: number; caption: string; fit?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLDivElement>(null);
   const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true); } };
   return (
     <>
-      <div ref={trigger} className="rf-zoom" data-zoom="" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={`Expand view: ${caption}`}
+      <div ref={trigger} className={`rf-zoom${fit ? ' rf-zoom--fit' : ''}`} data-zoom="" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={`Expand view: ${caption}`}
         onClick={() => setOpen(true)} onKeyDown={onKey}>
         {children}
         <span className="rf-zoom-pill" aria-hidden="true">⤢ Expand view</span>
@@ -1723,8 +1727,8 @@ function SitemapSub({ sitemap }: { sitemap: any }) {
   const title = sitemap.title ?? 'Sitemap';
   return (
     <Sub title={title} intro={sitemap.caption}>
-      <Zoomable w={sitemap.zoomWidth ?? 1200} caption={sitemap.caption ?? title}>
-        <div className="rf-frame rf-frame--gray rf-frame--pad"><img src={publicUrl(sitemap.src)} alt={sitemap.alt ?? 'Sitemap of the SOC analyst console'} loading="lazy" decoding="async" /></div>
+      <Zoomable w={sitemap.zoomWidth ?? 1200} caption={sitemap.caption ?? title} fit>
+        <div className="rf-sitemap"><img src={publicUrl(sitemap.src)} alt={sitemap.alt ?? 'Sitemap of the SOC analyst console'} loading="lazy" decoding="async" /></div>
       </Zoomable>
     </Sub>
   );
@@ -1947,7 +1951,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
         <>
           <div className="rf-cards">
             <div className="rf-card"><h4>Context</h4><p className="rf-text">{p.problem}</p></div>
-            <div className="rf-card"><h4>Goal</h4><p className="rf-text">{p.question}</p></div>
+            <div className="rf-card"><h4>Goal</h4><p className="rf-text">{p.goal ?? p.question}</p></div>
             <div className="rf-card"><h4>Results <em>ongoing</em></h4><Checklist items={p.contribution.map((c: any) => c.title)} /></div>
           </div>
           <Sub title="What I did" intro={p.disclosure}>
@@ -1970,7 +1974,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
           <Sub title="Who it is for">
             <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
           </Sub>
-          <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Each dossier maps their friction to a design target.">
+          <Sub title="User personas" intro="Three security leaders from the workshops, names changed and companies left out. Pick one to see what slows them down and what we built for them.">
             <PersonaTabs personas={p.personas} />
           </Sub>
           <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
@@ -2221,7 +2225,7 @@ function CaseStudy({ project }: { project: any }) {
             </Sub>
           )}
           {p.personas && (
-            <Sub title="User personas" intro="Three security leaders from the workshops, with names changed and companies left out. Each dossier maps their friction to a design target.">
+            <Sub title="User personas" intro="Three security leaders from the workshops, names changed and companies left out. Pick one to see what slows them down and what we built for them.">
               <PersonaTabs personas={p.personas} />
             </Sub>
           )}
