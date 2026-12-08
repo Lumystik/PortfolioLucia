@@ -519,8 +519,8 @@ const projectsData: Record<string, any> = {
       }
     ],
     audiences: [
-      { title: "Analysts", description: "Security analysts who use it every day inside a security operations centre." },
-      { title: "CISOs", description: "Security leaders who need the overall picture and the decisions, not analyst detail." }
+      { title: "Analysts", description: "Decide what happens to each case: close it, escalate it, or approve the agent's action." },
+      { title: "CISOs", description: "Decide what the board hears, and how far the agents may act alone." }
     ],
     testing: {
       title: "First Iteration: User Testing",
@@ -586,6 +586,7 @@ const projectsData: Record<string, any> = {
       ]
     },
     sitemap: { src: "images/soc-sitemap.png", zoomWidth: 1124, caption: "The analyst console: Home, five sections, and the links that cross between them." },
+    productMoment: { title: "One case, two people", intro: "The analyst needs to close cases fast and see why the agent decided. The CISO needs a board-ready answer without opening the console." },
     finalVideo: { src: "videos/soc-final.mp4", poster: "videos/soc-final-poster.jpg", caption: "The workspace end to end: an analyst opens a case and its activity, the CISO asks for a report and the agent builds it, then the policies behind the agents." },
     takeaways: "In a dark analyst tool, structure, hierarchy and a restrained palette replace shadows and decoration. Writing the system as tokens, atoms and regions sped up handoff, and the CISO view showed one system can serve very different users.",
     // Lucia's own words; only lightly edited for flow. Keep her phrasing when changing this.
@@ -833,7 +834,8 @@ const rfCss = `
 /* Numbered section: big title, big number, thick rule */
 .rf-sec { padding-top: 88px; }
 .rf-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-bottom: 18px; border-bottom: 6px solid var(--rf-ink); }
-.rf-sec-head h2, .rf-sec-head span { font-size: clamp(44px, 5vw, 72px); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
+.rf-sec-head h2 { font-size: clamp(44px, 5vw, 72px); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
+.rf-sec-head span { font-size: clamp(22px, 2vw, 28px); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
 .rf-sec-body { padding-top: 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 96px; }
 .rf-sec-body > *, .rf-sub, .rf-sub-below, .rf-cols > * { min-width: 0; }
 
@@ -842,8 +844,9 @@ const rfCss = `
 .rf-cols { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 462px); justify-content: space-between; gap: 32px 48px; align-items: start; }
 .rf-text { font-size: 20px; font-weight: 300; line-height: 1.45; letter-spacing: .005em; color: var(--rf-text); }
 .rf-text p + p { margin-top: 28px; }
-.rf-sub-below { margin-top: 56px; }
-.rf-note { font-size: 20px; font-weight: 300; line-height: 1.45; color: var(--rf-text); align-self: end; }
+.rf-sub-below { margin-top: 32px; }
+.rf-personas-gap { height: 72px; }
+.rf-note { font-size: 17px; font-weight: 300; line-height: 1.5; color: var(--rf-text); align-self: end; }
 .rf-num { align-content: start; list-style: decimal; padding-left: 1.3em; font-size: 20px; font-weight: 300; line-height: 1.45; color: var(--rf-text); display: grid; gap: 2px; }
 .rf-num li::marker { font-variant-numeric: tabular-nums; }
 .rf-num small { display: block; font-size: 16px; color: var(--rf-muted); margin-bottom: 8px; }
@@ -852,7 +855,7 @@ const rfCss = `
 .rf-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; align-items: start; }
 .rf-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rf-card { padding: 24px 24px 30px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; }
-.rf-card h4 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 400; line-height: 1.2; letter-spacing: -.005em; margin-bottom: 26px; }
+.rf-card h4 { font-size: clamp(22px, 2vw, 26px); font-weight: 400; line-height: 1.25; letter-spacing: -.005em; margin-bottom: 18px; }
 .rf-card h4 em { font-style: normal; color: var(--rf-faint); }
 .rf-card .rf-text { font-size: 20px; }
 .rf-check { list-style: none; padding: 0; display: grid; gap: 22px; font-size: 20px; font-weight: 300; line-height: 1.4; color: var(--rf-text); }
@@ -1042,6 +1045,15 @@ const rfCss = `
 .rf .rf-lb-cap { padding: 12px 20px 18px; font-size: 13px; color: rgba(255, 255, 255, .78); text-align: center; }
 .rf-lb-cap span { color: rgba(255, 255, 255, .5); }
 @media (max-width: 700px) { .rf-lb-zoom, .rf-lb-cap span { display: none; } .rf-lb-stage { padding: 8px 12px; } }
+.rf .rf-pol { position: relative; margin: 0; }
+.rf-pol-ring { position: absolute; width: 112px; height: 40px; margin: -20px 0 0 -56px; border: 2px solid #fff; border-radius: 999px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .18); pointer-events: none; }
+.rf .rf-pol-note { position: absolute; left: calc(65.2% + 72px); width: 300px; transform: translateY(-50%); display: grid; gap: 4px; padding: 12px 14px; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); font-size: 14px; font-weight: 300; line-height: 1.45; color: var(--rf-text); pointer-events: none; z-index: 4; }
+.rf .rf-pol-note b { font-weight: 500; color: var(--rf-ink); }
+.rf .rf-after { margin-top: 32px; }
+@media (max-width: 900px) {
+  .rf .rf-pol-note { position: static; width: auto; transform: none; margin-top: 12px; box-shadow: none; border: 1px solid var(--rf-line); }
+  .rf-pol-ring { width: 64px; height: 24px; margin: -12px 0 0 -32px; }
+}
 .rf .rf-ap { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 64px; align-items: center; margin: 0; }
 .rf-ap-shot { border-radius: 14px; }
 .rf-ap-legend { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
@@ -1560,6 +1572,24 @@ function Lightbox({ w, caption, trigger, onClose, children }: { w: number; capti
   );
 }
 
+// The Policies screen, large, with a single annotation on the approval setting.
+function PolicyShot() {
+  return (
+    <figure className="rf-pol">
+      <Zoomable w={1490} caption="Policies: what the agent may do, per action and asset group">
+        <div className="rf-ws-shot">
+          <img src={publicUrl('images/soc-policies.jpg')} alt="The Policies screen: for each action, whether the agent may act alone, must ask first, or may not act, with its confidence threshold." loading="lazy" decoding="async" />
+          <span className="rf-pol-ring" style={{ left: '65.2%', top: '48.6%' }} aria-hidden="true" />
+        </div>
+      </Zoomable>
+      <figcaption className="rf-pol-note" style={{ top: '48.6%' }}>
+        <b>Ask me first</b>
+        The agent proposes the action and waits for a person to approve it.
+      </figcaption>
+    </figure>
+  );
+}
+
 // The agent panel as one tall crop with numbered pins, the legend beside it.
 type PanelPin = { n: number; label: string; text: string; x: number; y: number };
 function AgentPanelMap({ a }: { a: { src: string; alt: string; pins: PanelPin[] } }) {
@@ -1949,6 +1979,12 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       title: 'Summary',
       body: (
         <>
+          {p.productMoment && (
+            <Sub title={p.productMoment.title} intro={p.productMoment.intro}>
+              <FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} />
+              <p className="rf-cap">{p.finalVideo.caption}</p>
+            </Sub>
+          )}
           <div className="rf-cards">
             <div className="rf-card"><h4>Context</h4><p className="rf-text">{p.problem}</p></div>
             <div className="rf-card"><h4>Goal</h4><p className="rf-text">{p.goal ?? p.question}</p></div>
@@ -1963,22 +1999,16 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       ),
     },
     {
-      title: 'Design Process',
-      body: <Sub title="Process"><ProcessDiagram start="Problem" phases={phases} /></Sub>,
-    },
-    {
       title: 'The Problem',
       body: (
         <>
           <Sub title="Where it started" intro={p.problemIntro}><ToolSprawl /></Sub>
-          <Sub title="Who it is for">
+          <Sub title="Who it is for" intro="Two roles, two decisions. Three workshop participants as personas, names changed and companies left out: pick one for the full profile.">
             <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
-          </Sub>
-          <Sub title="User personas" intro="Three security leaders from the workshops, names changed and companies left out. Pick one to see what slows them down and what we built for them.">
+            <div className="rf-personas-gap" />
             <PersonaTabs personas={p.personas} />
           </Sub>
           <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
-          <Sub title="The question"><p className="rf-question">{p.question}</p></Sub>
         </>
       ),
     },
@@ -2006,6 +2036,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
             {p.feedback1 && <QuoteTable items={p.feedback1} />}
           </Sub>
           <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>
+          <Sub title="How the work ran" intro="From the first co-design webinar to developer handoff."><ProcessDiagram start="Problem" phases={phases} /></Sub>
         </>
       ),
     },
@@ -2052,11 +2083,15 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
               </>
             )}
           </Sub>
-          <Sub title="One queue, four ways to classify it" intro="Switch the taxonomy and every case is relabelled: MITRE ATT&CK, ENISA, the Italian ACN Perimeter types or the NIS notification codes." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
+          <Sub title="One queue, four ways to classify it" intro="Switching the classification system changes the labels on each case; the queue stays the same. Try it below." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
             <Screen><TaxonomyQueue /></Screen>
           </Sub>
-          <Sub title="How far the agent goes" intro="Every request passes a policy gate. Each asset group has an autonomy level that decides which actions run alone and which wait for a person." aside={side(answers('04'))}>
-            <FinalVideo src="videos/soc-policies.mp4" poster="videos/soc-policies-poster.jpg" />
+          <Sub title="How far the agent goes">
+            <PolicyShot />
+            <div className="rf-cols rf-after">
+              <div className="rf-text"><p>Every request passes a policy gate. Each asset group has its own autonomy level per action.</p></div>
+              <div>{side(answers('04'))}</div>
+            </div>
           </Sub>
           <Sub title={ci.title} intro="A browser extension for CISOs and executives: suggested questions, urgent decisions and reports on request, without opening the analyst console." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
             <Screen><CisoPlugin /></Screen>
@@ -2086,15 +2121,12 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       ),
     },
     {
-      title: 'Results',
+      title: 'Takeaways',
       body: (
         <>
-          <Sub title="The final result" intro={p.finalVideo.caption} aside={side(answers('01', '02', '04', '05'), forPersona('Elena', 'From a case to a board-ready report'))}>
-            <FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} />
-          </Sub>
           {p.reflection
-            ? <Sub title="Takeaways"><div className="rf-reflection">{p.reflection.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></Sub>
-            : <Sub title="Takeaways" intro={p.takeaways} />}
+            ? <Sub><div className="rf-reflection">{p.reflection.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></Sub>
+            : <Sub intro={p.takeaways} />}
         </>
       ),
     },
@@ -2496,7 +2528,7 @@ export function ProjectDetail() {
 
         <section className="pt-8 lg:pt-[15vh] pb-12 md:pb-16 w-full bg-white text-black">
           <div className="max-w-5xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-start text-left">
-            <div className="lg:col-span-4 flex flex-col gap-8">
+            <div className="order-2 lg:order-none lg:col-span-4 flex flex-col gap-8">
               <div className="flex flex-col gap-2">
                 <h4 className="text-sm font-bold uppercase tracking-widest text-black">Project Scope</h4>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.scope}</p>
@@ -2533,7 +2565,7 @@ export function ProjectDetail() {
               )}
             </div>
 
-            <div className="lg:col-span-8 flex flex-col gap-6">
+            <div className="order-1 lg:order-none lg:col-span-8 flex flex-col gap-6">
               <motion.h1
                 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.1 }}
                 className="text-5xl md:text-7xl lg:text-8xl font-bold uppercase tracking-tight break-words m-0 text-black"
