@@ -31,6 +31,7 @@ export function About() {
               className="text-lg md:text-xl font-medium"
             >
             Now I’m a Product & Interaction Designer who combines user research and UI strategic design to translate complex problems into digital products that are easy to understand and use.
+            </motion.p>
           </div>
         </div>
       </div>
