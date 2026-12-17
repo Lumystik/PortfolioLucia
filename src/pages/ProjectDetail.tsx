@@ -359,15 +359,15 @@ const projectsData: Record<string, any> = {
     },
     conversationalAgent: {
       label: "Conversational Agent",
-      title: "A persistent workspace, not a chat log",
-      description: "As a team, we designed the agent around a persistent workspace, so context, steps and reasoning stay visible while analyst and agent work together.",
+      title: "A persistent agent workspace",
+      description: "As a team, we designed the agent so that context, steps and reasoning stay visible while it works with the analyst.",
       panel: {
         src: "images/soc-agent-panel.jpg",
         alt: "The agent panel answering why a host was isolated: two numbered steps, then a card with the case, verdict, confidence, reasons and runner-up, and a Challenge verdict button.",
         pins: [
           { n: 1, label: "Knows where you are", text: "Answers start from the page you asked on, here Cases.", x: 79, y: 7.9 },
           { n: 2, label: "Every step on show", text: "What the agent searched and picked, numbered and expandable.", x: 21, y: 16.3 },
-          { n: 3, label: "Reasons, not just answers", text: "Verdict, confidence, why, and the runner-up it ruled out.", x: 64, y: 31.5 },
+          { n: 3, label: "Reasons with every answer", text: "Verdict, confidence, why, and the runner-up it ruled out.", x: 64, y: 31.5 },
           { n: 4, label: "The analyst decides", text: "Challenge the verdict, or follow up in one tap.", x: 35.5, y: 67.1 }
         ]
       },
@@ -380,7 +380,7 @@ const projectsData: Record<string, any> = {
       ]
     },
     system: {
-      title: "Built for dense, high-trust work",
+      title: "One system for both interfaces",
       intro: "One dark token set and component library behind both the analyst console and the CISO extension.",
       surfaces: [{ name: "Ground", hex: "#0c0c11" }, { name: "Surface", hex: "#13121a" }, { name: "Tile", hex: "#191821" }, { name: "Raised", hex: "#1b1f30" }],
       status: [{ name: "Critical", hex: "#ff3d71" }, { name: "High", hex: "#ec835a" }, { name: "Attention", hex: "#f2b23f" }, { name: "OK", hex: "#4ff5dc" }, { name: "Accent", hex: "#a48cf2" }],
@@ -391,8 +391,8 @@ const projectsData: Record<string, any> = {
     },
     disclosure: "Developed during my internship at AmagisTech Italia. Figures and case data are illustrative; internal product details are omitted under my confidentiality agreement.",
     contribution: [
-      { title: "Design System", description: "The design system, from tokens to page templates, plus clean handoff files for engineering." },
-      { title: "CISO Interface", description: "A dedicated CISO interface with milestones, suggested questions and on-demand reports." },
+      { title: "Design System", description: "Everything from tokens to page templates, plus the handoff files for engineering." },
+      { title: "CISO Interface", description: "A browser extension with quarterly milestones, suggested questions and on-demand reports." },
       { title: "Research & Prototyping", description: "Ran card sorting with CISOs and analysts, then built interactive Figma prototypes." }
     ],
     team: "AmagisTech. Andrea Curcio (senior designer), Antonio Cervadoro (developer)",
@@ -403,9 +403,9 @@ const projectsData: Record<string, any> = {
       { n: "02", title: "Manual, repetitive work", text: "Analysts copy data between tools and repeat the same onboarding and triage steps by hand." },
       { n: "03", title: "It doesn't scale", text: "Every new customer adds more of the same work for the same analysts." },
       { n: "04", title: "AI that asks for trust", text: "In security, “trust me” isn't enough. Analysts need to see what the AI does while it does it." },
-      { n: "05", title: "The CISO is left out", text: "SOC tools are built for analysts. CISOs need the risk removed and the value delivered, without analyst detail." }
+      { n: "05", title: "The CISO is left out", text: "SOC tools are built for analysts. CISOs need to know what risk was removed and what that was worth, without analyst detail." }
     ],
-    roleLogin: { src: "videos/soc-roles.mp4", poster: "videos/soc-roles-poster.jpg", caption: "One entry, two ways in. The CISO lands in a browser extension with reports; the analyst lands in the full operations console." },
+    roleLogin: { src: "videos/soc-roles.mp4", poster: "videos/soc-roles-poster.jpg", caption: "From the same entry point, the CISO lands in a browser extension with reports and the analyst lands in the full operations console." },
     // First workshop, from the transcript: translated from Italian and shortened. Roles only, no names or companies.
     feedback1: [
       { who: "CISO", quote: "Many vendors sell me people who watch tickets. I don't like that at all.", change: "Agents take the repetitive triage; people make the calls." },
@@ -426,7 +426,7 @@ const projectsData: Record<string, any> = {
     ],
     goal: "Automate repetitive triage and reporting across tools, keeping every AI action visible.",
     question: "How might we take the repetitive work off analysts without asking them to trust a black box?",
-    solution: "An AI layer across the tools takes on the repetitive work: specialist agents handle each request, and analysts keep the judgment calls.",
+    solution: "Specialist agents take on the repetitive work, and analysts keep the judgment calls.",
     // Workshop participants, anonymised: names changed, no employer or organisation named.
     personas: [
       {
@@ -520,7 +520,7 @@ const projectsData: Record<string, any> = {
     ],
     testing: {
       title: "First Iteration: User Testing",
-      description: "It started with card sorting: before seeing any screen, security leaders chose the building blocks they rely on.",
+      description: "We started with card sorting. Before seeing any screen, security leaders chose the building blocks they rely on.",
       deck: {
         caption: "Try it: the 16 cards every participant saw, drawn with sample data. Swipe, click or use the arrow keys.",
         cards: [
@@ -543,8 +543,8 @@ const projectsData: Record<string, any> = {
         ]
       },
       findings: [
-          { title: "Nothing was thrown out", text: "No card was dismissed outright. The work wasn't cutting features, it was organising them by role." },
-          { title: "Trust ranked near the top", text: "Why the Agent Decided was one of the cards kept most often. Seeing the AI's reasoning was a must." },
+          { title: "Nothing was thrown out", text: "No card was dismissed outright, so we organised the features by role instead of cutting any." },
+          { title: "Trust ranked near the top", text: "Why the Agent Decided was one of the cards kept most often. People wanted to see the AI's reasoning." },
           { title: "Wanted by all, placed by none", text: "Riskiest Misconfigured Assets was kept by everyone, yet people placed it all over the console. Undo Agent Actions always went to Agents / Actions." }
       ],
       steps: [
@@ -554,7 +554,7 @@ const projectsData: Record<string, any> = {
       ]
     },
     workspace: {
-      intro: "Built from five reusable parts, a navigation rail, page header, filter bar, data table and live agent panel, so analysts never have to leave the screen.",
+      intro: "The console has five reusable parts: a navigation rail, page header, filter bar, data table and live agent panel. Analysts never have to leave the screen.",
       src: "images/soc-workspace.jpg",
       alt: "The Cases view in action: the alert queue on the left, the agent's approval steps on the right",
       pins: [
@@ -566,7 +566,7 @@ const projectsData: Record<string, any> = {
       ],
       values: [
         { title: "Centralized tools", lead: "One login, every source.", text: "Instead of jumping between EDR, SIEM, threat feeds and ticketing, analysts pull context and act from a single queue." },
-        { title: "No black box for analysts", lead: "Every AI step stays visible.", text: "As the agent works an alert, analysts see which tool it called, what it found and why it proposed a decision, as it happens." }
+        { title: "No black box for analysts", lead: "Every AI step stays visible.", text: "As the agent works an alert, analysts see which tool it called, what it found and why it proposed a decision." }
       ]
     },
     keyFunctions: {
@@ -1870,7 +1870,7 @@ function CaseShell({ p, sections }: { p: any; sections: { title: string; body: R
           {sections.map((s, i) => <Section key={`${p.id}-${s.title}`} n={i} title={s.title}>{s.body}</Section>)}
           <div className="rf-end">
             <p className="rf-end-title">Thank you for watching</p>
-            {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-end-wip">Work in progress — the platform is still being built...</p>}
+            {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-end-wip">Work in progress. The platform is still being built.</p>}
             <div className="rf-end-links">
               <Link to="/#work" className="rf-back">Back to projects</Link>
               {p.nextProject && <Link to={p.nextProject.link} className="rf-next">Next: {titleCase(p.nextProject.title)} →</Link>}
@@ -2131,7 +2131,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       body: (
         <>
           <Sub title="Where it started" intro={p.problemIntro}><ToolSprawl /></Sub>
-          <Sub title="Who it is for" intro="Two roles, two decisions. Three workshop participants as personas, names changed and companies left out: pick one for the full profile.">
+          <Sub title="Who it is for" intro="Analysts and CISOs come to it with different decisions to make. The three personas are workshop participants, with names changed and companies left out. Pick one for the full profile.">
             <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
             <div className="rf-personas-gap" />
             <PersonaTabs personas={p.personas} />
@@ -2239,7 +2239,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       body: (
         <>
           {p.feedback && (
-            <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. Here is what they challenged, and how the product changed.">
+            <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. They challenged us on reports, permissions and how much the agents may do alone.">
               <QuoteTable items={p.feedback} />
             </Sub>
           )}
