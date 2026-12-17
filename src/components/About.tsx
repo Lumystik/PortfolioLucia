@@ -17,7 +17,7 @@ export function About() {
             initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.1 }}
             className="text-xl md:text-3xl font-medium leading-snug"
           >
-         I’m a digital and interaction designer with experience across UX/UI, interactive advertising, research, and visual systems.
+          I started my career designing and coding interactive experiences. 
           </motion.p>
           <div className="flex flex-col gap-4">
             <motion.h3 
@@ -30,8 +30,7 @@ export function About() {
               initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.3 }}
               className="text-lg md:text-xl font-medium"
             >
-              MSc Digital & Interaction Design at Politecnico di Milano
-            </motion.p>
+            Now I’m a Product & Interaction Designer who combines user research and UI strategic design to translate complex problems into digital products that are easy to understand and use.
           </div>
         </div>
       </div>
