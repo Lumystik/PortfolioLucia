@@ -6,6 +6,11 @@ import { Footer } from '../components/Footer';
 import { Fragment, useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { TaxonomyQueue, CisoMini, CisoPlugin } from '../components/SocEmbeds';
 import { MuseonApp } from '../components/MuseonApp';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/src/components/ui/accordion';
+import { Button } from '@/src/components/ui/button';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/src/components/ui/tabs';
+import { ToggleGroup, ToggleGroupItem } from '@/src/components/ui/toggle-group';
 import { createPortal } from 'react-dom';
 
 const projectsData: Record<string, any> = {
@@ -814,9 +819,8 @@ function HoverTitle({ text }: { text: string }) {
 // Every class is prefixed rf- so nothing reaches the hero, the info block or the rest of the site.
 // =========================================================
 const rfCss = `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
 .rf { --rf-ink: #000; --rf-text: #1d1d1f; --rf-muted: #8a8a8e; --rf-faint: #d9d9dc; --rf-line: #ececee; --rf-dark: #3e4145; --rf-red: #d03535; --rf-blue: #dbe9fb; --rf-panel: #f2f2f3;
-  color: var(--rf-ink); background: #fff; padding-bottom: 120px; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  color: var(--rf-ink); background: #fff; padding-bottom: 120px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .rf *, .rf *::before, .rf *::after { box-sizing: border-box; }
 .rf h2, .rf h3, .rf h4, .rf p, .rf ol, .rf ul, .rf dl, .rf dd, .rf figure { margin: 0; }
 .rf-wrap { width: min(1172px, calc(100% - 48px)); margin: 0 auto; }
@@ -830,7 +834,7 @@ const rfCss = `
 .rf-sec-body > *, .rf-sub, .rf-sub-below, .rf-cols > * { min-width: 0; }
 
 /* Subsection: title, then intro on the left and an aside on the right */
-.rf-sub h3 { font-size: clamp(30px, 2.8vw, 40px); font-weight: 400; line-height: 1.15; letter-spacing: -.005em; margin-bottom: 26px; }
+.rf-sub > h3 { font-size: clamp(30px, 2.8vw, 40px); font-weight: 400; line-height: 1.15; letter-spacing: -.005em; margin-bottom: 26px; }
 .rf-cols { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 462px); justify-content: space-between; gap: 32px 48px; align-items: start; }
 .rf-text { font-size: 20px; font-weight: 300; line-height: 1.45; letter-spacing: .005em; color: var(--rf-text); }
 .rf-text p + p { margin-top: 28px; }
@@ -861,19 +865,6 @@ const rfCss = `
 .rf-insights b { font-weight: 500; }
 
 /* Accordion pills */
-.rf-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 56px; align-items: start; }
-.rf-acc-col { display: grid; gap: 20px; align-content: start; }
-.rf-pill { border-radius: 14px; background: var(--rf-dark); color: #fff; }
-.rf-pill--red { background: var(--rf-red); }
-.rf-pill--blue { background: var(--rf-blue); color: var(--rf-text); }
-.rf-pill button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-align: left; cursor: pointer; }
-.rf-pill button svg { flex: none; opacity: .75; transition: transform .25s ease; }
-.rf-pill.is-open button svg { transform: rotate(180deg); }
-.rf-pill-body { display: grid; gap: 12px; padding: 0 16px 16px; }
-.rf-inner { padding: 20px; border-radius: 14px; background: #fff; color: var(--rf-text); font-size: 15px; line-height: 1.45; }
-.rf-inner b { display: block; font-weight: 600; margin-bottom: 4px; }
-.rf-inner b + span + b { margin-top: 14px; }
-.rf-inner img { display: block; width: 100%; height: auto; margin-top: 14px; border-radius: 8px; }
 
 /* Frames for images, diagrams and screens */
 .rf-frame { border: 1px solid var(--rf-line); border-radius: 12px; overflow: hidden; background: #fff; }
@@ -889,18 +880,8 @@ const rfCss = `
 .rf-swatches span { display: block; aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--rf-line); }
 
 /* Buttons */
-.rf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 40px; border-radius: 10px; background: var(--rf-red); color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; box-shadow: 0 6px 16px -8px rgba(208,53,53,.6); transition: filter .2s; }
-.rf-btn:hover { filter: brightness(1.08); }
 
 /* Closing */
-.rf-end { width: min(720px, calc(100% - 48px)); margin: 160px auto 0; text-align: center; }
-.rf-end-title { padding: 90px 0 84px; border-top: 6px solid var(--rf-ink); border-bottom: 6px solid var(--rf-ink); font-size: clamp(40px, 5vw, 72px); font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
-.rf-end-wip { margin-top: 220px; font-size: 26px; font-weight: 300; color: var(--rf-text); }
-.rf-end-links { margin-top: 72px; display: grid; justify-items: center; gap: 22px; }
-.rf-back { display: inline-block; padding-bottom: 14px; font-size: 28px; font-weight: 400; color: var(--rf-ink); text-decoration: none; border-bottom: 6px solid var(--rf-panel); transition: border-color .2s; }
-.rf-back:hover { border-bottom-color: var(--rf-ink); }
-.rf-next { font-size: 18px; font-weight: 300; color: var(--rf-muted); text-decoration: none; }
-.rf-next:hover { color: var(--rf-ink); }
 
 
 /* Chart cards and journey-map table */
@@ -919,9 +900,6 @@ const rfCss = `
 .rf-cjm .rf-dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; vertical-align: -1px; }
 
 /* Mockups that stand on their own get the soft floor shadow */
-.rf-floor { position: relative; padding-bottom: 56px; }
-.rf-floor::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 44px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.16), rgba(0,0,0,0)); filter: blur(6px); }
-.rf-floor img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 12px; }
 
 /* Final prototype card */
 .rf-proto { padding: 8px 8px 28px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; box-shadow: 0 10px 24px -14px rgba(0,0,0,.25); text-align: center; }
@@ -930,46 +908,8 @@ const rfCss = `
 .rf .rf-proto-note { margin: 0 24px 28px; font-size: 18px; font-weight: 400; line-height: 1.45; color: var(--rf-text); }
 
 /* SOC story */
-.rf-eyebrow { margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-muted); }
 .rf-aside-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
 .rf-aside-stack .rf-note { align-self: auto; }
-.rf .rf-answers .rf-eyebrow { margin: 0 0 12px; }
-.rf-answers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.rf-answers li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 400; color: var(--rf-text); }
-.rf-answers li span, .rf-problems-n { display: inline-grid; place-items: center; min-width: 36px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--rf-text); color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .04em; }
-.rf-problems { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rf-line); }
-.rf-problems li { display: grid; grid-template-columns: 72px minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--rf-line); }
-.rf-problems-n { justify-self: start; transform: translateY(-3px); }
-.rf .rf-problems h4 { font-size: 24px; font-weight: 400; line-height: 1.25; }
-.rf .rf-question { max-width: 980px; font-size: clamp(28px, 3.2vw, 44px); font-weight: 300; line-height: 1.2; letter-spacing: -.01em; color: var(--rf-ink); }
-.rf-sprawl { padding: 48px 40px 40px; border-radius: 12px; background: var(--rf-panel); }
-.rf-sprawl-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.rf-win { display: grid; gap: 10px; padding: 0 0 18px; border: 1px solid #dcdce0; border-radius: 10px; background: #fff; overflow: hidden; }
-.rf-win-bar { display: flex; align-items: center; gap: 5px; padding: 9px 12px; border-bottom: 1px solid var(--rf-line); }
-.rf-win-bar i { width: 8px; height: 8px; border-radius: 50%; background: #d9d9dc; }
-.rf-win-bar span { margin-left: auto; font: 500 11px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .06em; color: var(--rf-muted); }
-.rf .rf-win p { margin: 4px 16px 0; font-size: 17px; font-weight: 500; }
-.rf-win-login { justify-self: start; margin: 0 16px; padding: 3px 9px; border-radius: 999px; border: 1px dashed var(--rf-red); color: var(--rf-red); font-size: 12px; font-weight: 500; }
-.rf-win b { display: block; height: 7px; margin: 0 16px; border-radius: 4px; background: #ececee; }
-.rf-sprawl-join { display: block; width: 100%; height: 64px; }
-.rf-sprawl-join path { fill: none; stroke: #b9b9be; stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
-.rf-sprawl-analyst { display: flex; align-items: center; gap: 12px; width: max-content; margin: 0 auto; padding: 8px 20px 8px 8px; border-radius: 999px; background: var(--rf-dark); color: #fff; }
-.rf-sprawl-analyst .rf-avatar { background: #fff; color: var(--rf-dark); }
-.rf-sprawl-analyst b { display: block; font-size: 15px; font-weight: 500; }
-.rf-sprawl-analyst small { display: block; font-size: 13px; font-weight: 300; opacity: .75; }
-.rf-sprawl-tasks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
-.rf-sprawl-tasks span { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid #dcdce0; font-size: 14px; }
-.rf-flow { padding: 40px; border-radius: 12px; background: var(--rf-panel); }
-.rf-flow-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
-.rf-flow-steps li { position: relative; padding: 18px 18px 22px; border-radius: 10px; background: #fff; border: 1px solid #dcdce0; }
-.rf-flow-steps li:not(:last-child)::after { content: '→'; position: absolute; top: 50%; right: -22px; transform: translateY(-50%); color: #9a9aa0; font-size: 16px; }
-.rf-flow-steps li:nth-child(2) { background: var(--rf-dark); border-color: var(--rf-dark); color: #fff; }
-.rf-flow-steps li:nth-child(2) .rf-flow-k, .rf-flow-steps li:nth-child(2) .rf-flow-d { color: rgba(255,255,255,.72); }
-.rf-flow-k { display: block; font: 500 11px/1.2 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--rf-muted); }
-.rf .rf-flow-t { margin-top: 12px; font-size: 17px; font-weight: 500; line-height: 1.25; }
-.rf .rf-flow-d { margin-top: 8px; font-size: 14px; font-weight: 300; line-height: 1.4; color: #55555a; }
-.rf .rf-flow-watch { display: flex; align-items: center; gap: 10px; margin-top: 24px; padding: 14px 18px; border-radius: 10px; border: 1px solid #dcdce0; background: #fff; font-size: 15px; }
-.rf-flow-watch span { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #3ed3b0; box-shadow: 0 0 0 4px rgba(62,211,176,.18); }
 .rf-kf { display: flex; flex-direction: column; }
 .rf-kf-visual { display: grid; place-items: center; min-height: 300px; margin-top: 24px; padding: 16px; border-radius: 10px; background: var(--rf-panel); }
 .rf-kf-visual img { max-height: 280px; width: auto; max-width: 100%; }
@@ -978,17 +918,9 @@ const rfCss = `
 .rf-kf .rf-kf-visual { margin-top: auto; }
 .rf-kf .rf-text { margin-bottom: 24px; }
 @media (max-width: 900px) {
-  .rf-problems li { grid-template-columns: 56px minmax(0, 1fr); gap: 8px 16px; }
-  .rf-problems li .rf-text { grid-column: 2; }
-  .rf-sprawl, .rf-flow { padding: 22px; }
-  .rf-sprawl-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .rf-sprawl-join { display: none; }
-  .rf-sprawl-analyst { margin-top: 20px; width: auto; }
-  .rf-flow-steps { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .rf-flow-steps li:not(:last-child)::after { content: '↓'; top: auto; bottom: -24px; right: 50%; transform: translateX(50%); }
 }
 .rf .rf-ws { margin: 0; }
-.rf-ws-shot { position: relative; overflow: hidden; border-radius: 16px; background: #0c0c11; }
+.rf-ws-shot { position: relative; overflow: hidden; border-radius: 4px; background: #0c0c11; }
 .rf-ws-shot img { display: block; width: 100%; height: auto; }
 .rf-ws-pin { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: #fff; color: #000; font-size: 14px; font-weight: 500; box-shadow: 0 0 0 4px rgba(255, 255, 255, .22), 0 2px 8px rgba(0, 0, 0, .4); }
 .rf .rf-ws-legend { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 16px; font-size: 15px; font-weight: 300; color: var(--rf-text); }
@@ -1009,7 +941,7 @@ const rfCss = `
 .rf-zoom .rf-sitemap img { width: auto; max-width: 100%; max-height: 920px; }
 .rf-zoom:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, .18), 0 0 0 4px rgba(0, 0, 0, .04); }
 .rf-zoom:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rf-ink); }
-.rf-zoom-pill { position: absolute; right: 14px; bottom: 14px; z-index: 3; padding: 6px 12px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; background: rgba(0, 0, 0, .75); backdrop-filter: blur(8px); font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .92); opacity: .85; pointer-events: none; transition: opacity .2s ease; }
+.rf-zoom-pill { position: absolute; right: 14px; bottom: 14px; z-index: 3; padding: 6px 12px; border: 0; border-radius: 4px; background: #131313; font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .92); opacity: .85; pointer-events: none; transition: opacity .2s ease; }
 .rf-zoom:hover .rf-zoom-pill, .rf-zoom:focus-visible .rf-zoom-pill { opacity: 1; }
 .rf.rf-lb { position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 0; background: rgba(8, 10, 15, .92); backdrop-filter: blur(8px); color: #fff; }
 .rf.rf-lb.is-anim { animation: rf-lb-in .16s ease-out; }
@@ -1082,7 +1014,7 @@ const rfCss = `
 .rf-split { display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); gap: 56px; align-items: start; margin: 8px 0 64px; }
 .rf .rf-deckfig { margin: 0; }
 .rf .rf-deckfig .rf-cap { margin-top: 12px; }
-.rf-deck { padding: 28px 28px 20px; border-radius: 16px; background: #0c0c11; color: #e8e8ec; outline: none; }
+.rf-deck { padding: 28px 28px 20px; border-radius: 4px; background: #0c0c11; color: #e8e8ec; outline: none; }
 .rf-deck:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--rf-dark); }
 .rf-deck-stage { position: relative; aspect-ratio: 672 / 500; touch-action: pan-y; }
 .rf-deck-card { position: absolute; inset: 0; cursor: grab; user-select: none; will-change: transform; }
@@ -1094,81 +1026,33 @@ const rfCss = `
 .rf-deck-done { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; justify-items: center; border: 1px dashed #34354a; text-align: center; }
 .rf .rf-deck-done p { font-size: 16px; color: #e8e8ec; }
 .rf-deck-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; }
-.rf .rf-deck-controls button, .rf .rf-deck-done button { padding: 8px 14px; border: 1px solid #34354a; border-radius: 999px; background: transparent; color: #e8e8ec; font-size: 14px; cursor: pointer; transition: border-color .2s ease, background .2s ease; }
-.rf .rf-deck-controls button:hover:not(:disabled), .rf .rf-deck-done button:hover { border-color: #8b8c96; background: #17171f; }
-.rf .rf-deck-controls button:disabled { opacity: .35; cursor: default; }
-.rf-deck-count { font: 500 12px/1 ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .08em; color: #8b8c96; }
-.rf .rf-deck-result { min-height: 40px; margin-top: 14px; font-size: 14px; font-weight: 300; line-height: 1.45; color: #9a9ba5; text-align: center; }
+.rf-deck-count { font-size: 14px; font-variant-numeric: tabular-nums; color: #a3a4ad; }
+.rf .rf-deck-result { min-height: 40px; margin-top: 14px; font-size: 14px; line-height: 1.45; color: #a3a4ad; text-align: center; }
 .rf .rf-deck-result b { font-weight: 500; color: #fff; }
-.rf-findings { display: grid; gap: 0; }
-.rf-findings > div { padding: 24px 0; border-top: 1px solid var(--rf-line); }
-.rf-findings > div:first-child { padding-top: 0; border-top: 0; }
-.rf .rf-findings h4, .rf .rf-steps h4 { margin: 0 0 10px; font-size: 18px; font-weight: 500; color: var(--rf-ink); }
-.rf .rf-findings h4 span, .rf .rf-steps h4 span { margin-right: 10px; font-weight: 300; color: var(--rf-muted); }
-.rf .rf-findings p { font-size: 16px; font-weight: 300; line-height: 1.55; color: var(--rf-text); }
-.rf-qt-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 16px; }
-.rf .rf-qt-pills button { padding: 6px 14px; border: 1px solid var(--rf-line); border-radius: 999px; background: #fff; font-size: 14px; color: var(--rf-text); cursor: pointer; transition: border-color .2s ease, background .2s ease, color .2s ease; }
-.rf .rf-qt-pills button span { margin-left: 4px; color: var(--rf-muted); }
-.rf .rf-qt-pills button[aria-pressed="true"] { border-color: var(--rf-ink); background: var(--rf-ink); color: #fff; }
-.rf .rf-qt-pills button[aria-pressed="true"] span { color: #bdbdc2; }
-.rf-qt-row { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); gap: 48px; padding: 18px 0; border-top: 1px solid var(--rf-line); }
-.rf-qt-head { padding: 0 0 10px; border-top: 0; }
-.rf-qt-head span { font-size: 13px; font-weight: 500; color: var(--rf-muted); }
-.rf-qt-area { padding: 28px 0 10px; border-top: 1px solid var(--rf-line); }
-.rf-qt-head + .rf-qt-area { padding-top: 14px; }
-.rf .rf-qt-area span { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--rf-ink); }
-.rf .rf-qt-row blockquote { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; color: var(--rf-text); }
-.rf .rf-qt-who { margin-top: 6px; font-size: 13px; color: var(--rf-muted); }
-.rf .rf-qt-change { display: flex; gap: 12px; font-size: 16px; font-weight: 600; line-height: 1.5; color: var(--rf-ink); }
-.rf .rf-qt-change span { font-weight: 400; color: var(--rf-muted); }
+.rf .rf-steps h4 { margin: 0 0 10px; font-size: 18px; font-weight: 500; color: var(--rf-ink); }
+.rf .rf-steps h4 span { margin-right: 10px; font-weight: 300; color: var(--rf-muted); }
 @media (max-width: 900px) {
   .rf-split { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .rf-deck { padding: 18px 16px 14px; }
-  .rf-qt-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .rf-qt-head span:last-child { display: none; }
-  .rf-qt-pills { justify-content: flex-start; }
 }
 @media (max-width: 900px) {
 }
 .rf .rf-steps { list-style: none; margin: 0 0 48px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.rf-steps li { padding: 20px 0 0; border-top: 1px solid var(--rf-line); }
+.rf-steps li { padding: 0; }
 
-.rf .rf-steps p { margin: 0; font-size: 16px; font-weight: 300; line-height: 1.5; color: #55555a; }
+.rf .rf-steps p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--rf-muted); }
 @media (max-width: 900px) { .rf .rf-steps { grid-template-columns: 1fr; gap: 20px; } }
-.rf-feedback { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.rf-feedback li { display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--rf-line); border-radius: 16px; background: #fff; }
-.rf .rf-feedback blockquote { margin: 0; font-size: 22px; font-weight: 300; line-height: 1.35; color: var(--rf-ink); }
-.rf .rf-feedback-who { margin-top: 14px; font-size: 13px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--rf-muted); }
-.rf .rf-feedback-change { display: flex; align-items: baseline; gap: 10px; margin-top: auto; padding-top: 20px; font-size: 16px; font-weight: 400; }
-.rf-feedback-change span { flex: none; padding: 3px 9px; border-radius: 999px; background: #e2f3ea; color: #1f6b4f; font-size: 12px; font-weight: 500; }
 @media (max-width: 900px) { .rf-feedback { grid-template-columns: minmax(0, 1fr); } .rf-feedback li { padding: 22px; } .rf .rf-feedback blockquote { font-size: 19px; } }
-.rf-reflection { display: grid; gap: 22px; max-width: 860px; padding-left: 28px; border-left: 2px solid var(--rf-ink); }
+.rf-reflection { display: grid; gap: 22px; max-width: 860px; }
 .rf .rf-reflection p { font-size: clamp(20px, 1.9vw, 26px); font-weight: 300; line-height: 1.4; color: var(--rf-ink); }
 .rf .rf-reflection p:last-child { font-weight: 400; }
-@media (max-width: 900px) { .rf-reflection { padding-left: 18px; } }
 /* User personas */
-.rf .rf-pbadge { display: inline-flex; align-items: center; gap: 12px; max-width: 420px; padding: 8px 18px 8px 8px; border: 1px solid var(--rf-line); border-radius: 999px; background: #fff; text-align: left; cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
-.rf .rf-pbadge:hover { border-color: #c9c9cf; transform: translateY(-1px); }
-.rf .rf-pbadge:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 2px; }
-.rf .rf-pbadge b { display: block; font-size: 14px; font-weight: 500; line-height: 1.25; }
-.rf .rf-pbadge small { display: block; font-size: 13px; font-weight: 300; line-height: 1.35; color: var(--rf-muted); }
 .rf-aside-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
 @media (prefers-reduced-motion: reduce) { .rf .rf-pbadge { transition: none; } .rf .rf-pbadge:hover { transform: none; } }
 .rf-sub, #rf-personas { scroll-margin-top: 104px; }
-.rf-ptabs { display: flex; flex-wrap: wrap; gap: 8px 36px; border-bottom: 1px solid var(--rf-line); }
-.rf .rf-ptab { position: relative; margin: 0 0 -1px; padding: 0 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; font-size: 17px; font-weight: 500; color: var(--rf-muted); cursor: pointer; transition: color .2s ease, border-color .2s ease; }
-.rf .rf-ptab span { font-weight: 300; }
-.rf .rf-ptab:hover { color: var(--rf-ink); }
-.rf .rf-ptab[aria-selected="true"] { color: var(--rf-ink); border-bottom-color: var(--rf-ink); }
-.rf .rf-ptab:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 4px; }
-.rf-pe-panel { padding-top: 48px; }
 .rf-pe-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 64px; }
 .rf-pe-hero { align-items: start; }
 .rf-pe-body { margin-top: 48px; padding-top: 36px; border-top: 1px solid var(--rf-line); }
-.rf-pe-head { display: flex; align-items: center; gap: 16px; }
-.rf-pe-avatar { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--rf-panel); color: var(--rf-ink); font-size: 22px; font-weight: 500; }
-.rf .rf-pe-name { font-size: 24px; font-weight: 500; line-height: 1.15; color: var(--rf-ink); }
-.rf .rf-pe-role { margin-top: 4px; font-size: 16px; font-weight: 300; color: var(--rf-muted); }
 .rf .rf-pe-quote { margin: 0; font-size: clamp(24px, 2.3vw, 32px); font-weight: 300; line-height: 1.3; letter-spacing: -.01em; color: var(--rf-ink); }
 .rf .rf-pe-label { margin: 0 0 14px; font-size: 16px; font-weight: 500; color: var(--rf-ink); }
 .rf .rf-pe-about { font-size: 18px; font-weight: 300; line-height: 1.6; color: var(--rf-text); }
@@ -1177,14 +1061,7 @@ const rfCss = `
 .rf .rf-pe-needs li:first-child { padding-top: 0; }
 .rf .rf-pe-needs li:last-child { border-bottom: 0; }
 .rf .rf-pe-needs b { font-weight: 500; color: var(--rf-ink); }
-.rf .rf-pe-jump { margin-top: 36px; padding: 0; border: 0; background: none; font-size: 16px; font-weight: 400; color: var(--rf-muted); cursor: pointer; text-align: left; }
-.rf .rf-pe-jump span { margin: 0 4px; }
-.rf .rf-pe-jump:hover { color: var(--rf-ink); }
-.rf .rf-pe-jump:focus-visible { outline: 2px solid var(--rf-dark); outline-offset: 3px; }
 @media (max-width: 900px) {
-  .rf-ptabs { gap: 8px 24px; }
-  .rf .rf-ptab { font-size: 16px; }
-  .rf .rf-ptab span { display: none; }
   .rf-pe-row { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .rf-pe-body { margin-top: 36px; padding-top: 28px; }
   .rf .rf-pe-about, .rf .rf-pe-needs li { font-size: 17px; }
@@ -1194,51 +1071,37 @@ const rfCss = `
 @media (prefers-reduced-motion: reduce) { #rf-ppanel { animation: none; } }
 .rf-personas { display: grid; gap: 32px; }
 .rf-persona { padding: 32px; border: 1px solid var(--rf-line); border-radius: 16px; }
-.rf-persona-head { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; }
-.rf-avatar { display: grid; place-items: center; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--rf-dark); color: #fff; font-size: 26px; font-weight: 500; }
-.rf .rf-persona-head h4 { font-size: clamp(28px, 2.6vw, 36px); font-weight: 400; line-height: 1.1; letter-spacing: -.01em; }
-.rf .rf-persona-head p { margin-top: 4px; font-size: 18px; font-weight: 300; color: var(--rf-muted); }
-.rf-persona-meta { display: flex; gap: 28px; margin-left: auto; }
-.rf-persona-meta dt, .rf-persona h5 { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-muted); }
-.rf-persona-meta dd { margin: 2px 0 0; font-size: 18px; font-weight: 400; }
-.rf .rf-persona-quote { margin: 28px 0 32px; padding: 24px 0; border-top: 1px solid var(--rf-line); border-bottom: 1px solid var(--rf-line); font-size: clamp(22px, 2vw, 28px); font-weight: 300; line-height: 1.35; letter-spacing: -.01em; }
-.rf-persona-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; align-items: start; }
+.rf-persona h5 { font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-muted); }
 .rf-persona h5 { margin: 0 0 14px; }
-.rf-persona h5 + .rf-text, .rf-persona .rf-chips { margin-bottom: 26px; }
+.rf-persona h5 + .rf-text { margin-bottom: 26px; }
 .rf-persona .rf-check { gap: 14px; font-size: 17px; }
-.rf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.rf-chips span { padding: 6px 12px; border-radius: 999px; background: var(--rf-panel); font-size: 14px; font-weight: 400; color: var(--rf-text); }
 
 @media (max-width: 900px) {
-  .rf-persona-grid { grid-template-columns: minmax(0, 1fr); }
   .rf-persona { padding: 22px; }
-  .rf-persona-meta { margin-left: 0; width: 100%; }
 }
 
 @media (max-width: 900px) {
-  .rf-cols, .rf-cards, .rf-cards--2, .rf-acc, .rf-grid3, .rf-grid2 { grid-template-columns: minmax(0, 1fr); }
+  .rf-cols, .rf-cards, .rf-cards--2, .rf-grid3, .rf-grid2 { grid-template-columns: minmax(0, 1fr); }
   .rf-insights { columns: 1; }
   .rf-sec { padding-top: 80px; }
   .rf-sec-body { padding-top: 48px; gap: 72px; }
   .rf-text, .rf-num, .rf-note { font-size: 18px; }
   .rf-insights > div { font-size: 19px; }
-  .rf-end { margin-top: 112px; }
-  .rf-end-title { padding: 56px 0 52px; }
-  .rf-end-wip { margin-top: 120px; font-size: 21px; }
 }
 
 /* Editorial case-study layout. Scoped to the content below the original overview. */
 .rf-editorial { --rf-muted: #626267; --rf-line: #dedee1; --rf-panel: #f5f5f5; --rf-section-size: clamp(32px, 3.2vw, 48px); --rf-sub-size: 24px; --rf-body-size: 16px; --rf-sticky-top: 104px; padding-bottom: 80px; }
-.rf-editorial .rf-layout { width: min(1440px, calc(100% - 48px)); margin: 0 auto; display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 48px; align-items: start; border-top: 1px solid var(--rf-line); }
+.rf-editorial .rf-layout { width: min(1232px, calc(100% - 48px)); margin: 0 auto; display: grid; grid-template-columns: 136px minmax(0, 1fr); gap: 40px; align-items: start; border-top: 1px solid var(--rf-line); }
 .rf-editorial .rf-index { position: sticky; top: var(--rf-sticky-top); align-self: start; padding: 32px 0 16px; max-height: calc(100vh - var(--rf-sticky-top)); overflow-y: auto; }
 .rf-editorial .rf-index-label { font-size: 14px; font-weight: 600; margin-bottom: 20px; }
 .rf-editorial .rf-index-list { list-style: none; padding: 0; display: grid; gap: 2px; }
-.rf-editorial .rf-index-link { display: flex; align-items: baseline; gap: 10px; padding: 10px 8px; border-left: 2px solid transparent; text-decoration: none; font-size: 14px; line-height: 1.4; color: var(--rf-muted); }
+.rf-editorial .rf-index-link { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; text-decoration: none; font-size: 14px; line-height: 1.4; color: var(--rf-muted); }
 .rf-editorial .rf-index-link span { font-variant-numeric: tabular-nums; color: var(--rf-muted); }
-.rf-editorial .rf-index-link[aria-current="location"] { border-color: #111; color: #111; font-weight: 600; background: #f5f5f5; }
-.rf-editorial .rf-index-link:hover { color: #111; background: #f5f5f5; }
+.rf-editorial .rf-index-link[aria-current="location"] { border-color: #111; color: #111; font-weight: 500; }
+.rf-editorial .rf-index-link:hover { color: #111; }
 .rf-editorial .rf-index-link:focus-visible, .rf-editorial button:focus-visible, .rf-editorial a:focus-visible { outline: 2px solid #444; outline-offset: 3px; }
 .rf-editorial .rf-content { min-width: 0; }
+.rf-editorial .rf-content h4 { font-size: 16px; font-weight: 500; }
 .rf-editorial .rf-sec { width: 100%; margin: 0; padding: 64px 0 0; scroll-margin-top: calc(var(--rf-sticky-top) + 10px); }
 .rf-editorial .rf-sec:first-child { padding-top: 32px; }
 .rf-editorial .rf-sec-head { border-bottom: 1px solid #111; padding-bottom: 16px; align-items: baseline; }
@@ -1246,21 +1109,21 @@ const rfCss = `
 .rf-editorial .rf-sec-head span { font-size: var(--rf-body-size); color: var(--rf-muted); }
 .rf-editorial .rf-sec-body { padding-top: 32px; gap: 56px; }
 .rf-editorial .rf-sub { scroll-margin-top: calc(var(--rf-sticky-top) + 10px); }
-.rf-editorial .rf-sub h3 { font-size: var(--rf-sub-size); font-weight: 500; letter-spacing: -.025em; margin-bottom: 14px; }
+.rf-editorial .rf-sub > h3 { font-size: var(--rf-sub-size); font-weight: 500; letter-spacing: -.025em; margin-bottom: 14px; }
 .rf-editorial .rf-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 32px; }
 .rf-editorial .rf-cols--single { grid-template-columns: minmax(0, 1fr); max-width: 72ch; }
 .rf-editorial .rf-text, .rf-editorial .rf-note, .rf-editorial .rf-num, .rf-editorial .rf-check, .rf-editorial .rf-ol, .rf-editorial .rf-card .rf-text { font-size: var(--rf-body-size); line-height: 1.6; font-weight: 400; }
 .rf-editorial .rf-text p + p { margin-top: 12px; }
 .rf-editorial .rf-sub-below { margin-top: 24px; }
 .rf-editorial .rf-personas-gap { height: 32px; }
-.rf-editorial .rf-card, .rf-editorial .rf-chart { padding: 20px; border-radius: 6px; border: 1px solid var(--rf-line); box-shadow: none; }
-.rf-editorial .rf-cards, .rf-editorial .rf-grid3, .rf-editorial .rf-grid2 { gap: 16px; align-items: stretch; }
-.rf-editorial .rf-card h4, .rf-editorial .rf-chart h4 { font-size: var(--rf-sub-size); font-weight: 500; line-height: 1.2; margin-bottom: 12px; overflow-wrap: anywhere; }
+.rf-editorial .rf-card, .rf-editorial .rf-chart { padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.rf-editorial .rf-cards, .rf-editorial .rf-grid3, .rf-editorial .rf-grid2 { gap: 32px 40px; align-items: stretch; }
+.rf-editorial .rf-card h4, .rf-editorial .rf-chart h4 { font-size: 16px; font-weight: 500; line-height: 1.5; margin-bottom: 4px; overflow-wrap: anywhere; }
 .rf-editorial .rf-card h4 em { display: block; font-size: 16px; font-weight: 400; margin-top: 4px; color: var(--rf-muted); }
 .rf-editorial .rf-check, .rf-editorial .rf-ol { gap: 10px; }
 .rf-editorial .rf-big { font-size: var(--rf-section-size); margin-bottom: 8px; }
-.rf-editorial .rf-insights { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
-.rf-editorial .rf-insights > div { margin: 0; padding: 16px 0; border: 0; border-top: 1px solid #111; border-radius: 0; font-size: 16px; line-height: 1.55; font-weight: 400; }
+.rf-editorial .rf-insights { columns: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 32px 40px; }
+.rf-editorial .rf-insights > div { margin: 0; padding: 0; border: 0; border-radius: 0; font-size: 16px; line-height: 1.55; font-weight: 400; }
 .rf-editorial .rf-insights b { display: block; font-weight: 600; margin-bottom: 8px; }
 .rf-editorial .rf-cap { font-size: 14px; line-height: 1.5; margin-top: 10px; font-weight: 400; }
 .rf-editorial .rf-frame { border-radius: 6px; }
@@ -1278,17 +1141,11 @@ const rfCss = `
 .rf-editorial .rf-feature-media { min-width: 0; }
 .rf-editorial .rf-wire-gallery { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 8px 0 12px; margin-top: 20px; }
 .rf-editorial .rf-wire-gallery > * { scroll-snap-align: start; min-width: 0; }
-.rf-editorial .rf-acc { gap: 16px; }
-.rf-editorial .rf-pill { border: 1px solid var(--rf-line); border-radius: 6px; background: #f5f5f5; color: #111; }
-.rf-editorial .rf-inner { border-radius: 4px; }
 .rf-editorial .rf-split { gap: 28px; margin: 0 0 32px; }
-.rf-editorial .rf-qt-row { gap: 24px; }
-.rf-editorial .rf-qt-head { background: #f5f5f5; padding: 12px; }
 .rf-editorial .rf-ws-values { margin-top: 24px; padding-top: 20px; gap: 24px; }
 .rf-editorial .rf-ws-values p, .rf-editorial .rf-ap-legend p, .rf-editorial .rf-pe-about, .rf-editorial .rf-pe-needs li { font-size: 16px; font-weight: 400; }
-.rf-editorial .rf-pe-panel { padding-top: 24px; }
 .rf-editorial .rf-pe-row { gap: 24px; }
-.rf-editorial .rf-pe-body { margin-top: 24px; padding-top: 20px; }
+.rf-editorial .rf-pe-body { margin-top: 0; padding-top: 24px; }
 .rf-editorial .rf-pe-quote { font-size: 24px; }
 .rf-editorial .rf-ds { padding: 24px; gap: 24px; border-radius: 6px; }
 .rf-editorial .rf-ds-ramp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1300,13 +1157,6 @@ const rfCss = `
 .rf-editorial .rf-proto-head { background: #f5f5f5; border-radius: 4px; font-size: 16px; }
 .rf-editorial .rf-proto-title { font-size: 24px; color: #111; }
 .rf-editorial .rf-proto-note { font-size: 16px; }
-.rf-editorial .rf-btn { background: #111; border-radius: 4px; box-shadow: none; font-size: 16px; min-height: 44px; }
-.rf-editorial .rf-end { margin-top: 64px; text-align: left; width: 100%; }
-.rf-editorial .rf-end-title { font-size: var(--rf-section-size); border-top: 1px solid #111; border-bottom: 0; padding: 32px 0 0; }
-.rf-editorial .rf-end-wip { margin-top: 16px; font-size: 16px; }
-.rf-editorial .rf-end-links { margin-top: 24px; justify-items: start; gap: 16px; }
-.rf-editorial .rf-back { font-size: 16px; border-bottom: 1px solid #111; padding-bottom: 4px; }
-.rf-editorial .rf-next { font-size: 16px; }
 @media (max-width: 1250px) {
   .rf-editorial .rf-layout { display: block; width: min(1120px, calc(100% - 48px)); }
   .rf-editorial .rf-index { z-index: 15; background: white; padding: 8px 0; border-bottom: 1px solid var(--rf-line); overflow-x: auto; max-height: none; }
@@ -1319,14 +1169,13 @@ const rfCss = `
 }
 @media (max-width: 760px) {
   .rf-editorial { --rf-sticky-top: 76px; --rf-sub-size: 22px; }
-  .rf-editorial .rf-layout { width: calc(100% - 32px); }
+  .rf-editorial .rf-layout { width: calc(100% - 48px); }
   .rf-editorial .rf-sec { padding-top: 40px; }
   .rf-editorial .rf-sec-body { gap: 36px; padding-top: 24px; }
   .rf-editorial .rf-cols, .rf-editorial .rf-cards, .rf-editorial .rf-grid2, .rf-editorial .rf-grid3, .rf-editorial .rf-feature, .rf-editorial .rf-feature:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
   .rf-editorial .rf-feature:nth-child(even) .rf-feature-copy, .rf-editorial .rf-feature:nth-child(even) .rf-feature-media { order: initial; }
   .rf-editorial .rf-feature { gap: 16px; padding: 16px 0; }
   .rf-editorial .rf-wire-gallery { grid-auto-columns: minmax(220px, 80%); }
-  .rf-editorial .rf-card { padding: 16px; }
   .rf-editorial .rf-ds { padding: 16px; }
 }
 
@@ -1361,7 +1210,7 @@ const sectionId = (n: number) => `case-section-${n + 1}`;
 function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section id={sectionId(n)} className="rf-sec rf-wrap" aria-labelledby={`${sectionId(n)}-title`}>
-      <div className="rf-sec-head"><h2 id={`${sectionId(n)}-title`}>{title}</h2><span aria-hidden="true">{String(n + 1).padStart(2, '0')}</span></div>
+      <div className="rf-sec-head"><h2 id={`${sectionId(n)}-title`}>{title}</h2></div>
       <div className="rf-sec-body">{children}</div>
     </section>
   );
@@ -1428,21 +1277,17 @@ function ProfileGallery({ personas }: { personas: { title: string; description: 
   const parts = profile.description.split('\n').map((part) => part.trim()).filter(Boolean);
   const structured = parts.every((part) => part.includes(':'));
   return (
-    <div className="rf-profile-gallery">
-      {personas.length > 1 && <div className="rf-ptabs" role="tablist" aria-label="Target user profiles" onKeyDown={(e) => {
-        let next = active;
-        if (e.key === 'ArrowRight') next = (active + 1) % personas.length;
-        else if (e.key === 'ArrowLeft') next = (active + personas.length - 1) % personas.length;
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = personas.length - 1;
-        else return;
-        e.preventDefault(); setSelected(next); document.getElementById(`rf-profile-tab-${next}`)?.focus();
-      }}>{personas.map((person, i) => <button key={person.title} id={`rf-profile-tab-${i}`} type="button" className="rf-ptab" role="tab" aria-selected={active === i} aria-controls="rf-profile-panel" tabIndex={active === i ? 0 : -1} onClick={() => setSelected(i)}>{person.title.split(':')[0]}</button>)}</div>}
-      <article id="rf-profile-panel" role={personas.length > 1 ? 'tabpanel' : undefined} aria-labelledby={personas.length > 1 ? `rf-profile-tab-${active}` : undefined} className="rf-profile-panel" key={profile.title}>
+    <Tabs value={String(active)} onValueChange={(v) => setSelected(Number(v))} className="gap-6">
+      {personas.length > 1 && (
+        <TabsList variant="line" aria-label="Target user profiles">
+          {personas.map((person, i) => <TabsTrigger key={person.title} value={String(i)}>{titleCase(person.title.split(':')[0])}</TabsTrigger>)}
+        </TabsList>
+      )}
+      <TabsContent value={String(active)} className="rf-profile-panel">
         <Frame src={profile.image} alt={profile.title} />
         <div><h4>{profile.title}</h4>{structured ? <dl className="rf-profile-fields">{parts.map((part, i) => { const [label, ...value] = part.split(':'); return <div key={i}><dt>{titleCase(label)}</dt><dd>{value.join(':').trim()}</dd></div>; })}</dl> : <p className="rf-text">{profile.description}</p>}</div>
-      </article>
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -1451,42 +1296,46 @@ const featureTitle = (title: string) => title === title.toUpperCase() ? titleCas
 function FeatureRows({ items }: { items: { title: string; description: string; image?: string; visual?: ReactNode }[] }) {
   return <div className="rf-feature-list">{items.map((item, i) => (
     <article key={item.title} className={`rf-feature${item.image || item.visual ? '' : ' rf-feature--text'}`}>
-      <div className="rf-feature-copy"><span>{String(i + 1).padStart(2, '0')}</span><h4>{featureTitle(item.title)}</h4><p className="rf-text">{item.description}</p></div>
+      <div className="rf-feature-copy"><h4>{featureTitle(item.title)}</h4><p className="rf-text">{item.description}</p></div>
       {(item.image || item.visual) && <div className="rf-feature-media">{item.visual ?? <Frame src={item.image!} alt={featureTitle(item.title)} />}</div>}
     </article>
   ))}</div>;
 }
 
 type AccItem = { label: string; blocks: { label?: string; text: string }[]; image?: string; visual?: ReactNode };
-// Pills in three columns; the first one starts open, every one opens and closes on click.
-function Accordion({ items, tone = 'dark' }: { items: AccItem[]; tone?: 'dark' | 'red' | 'blue' }) {
-  const [open, setOpen] = useState<Set<number>>(() => new Set([0]));
-  const toggle = (i: number) => setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; });
-  // Fill the columns left to right, like the reference: the open card stands alone in the first column.
-  const cols: number[][] = [[0], [], []];
-  items.slice(1).forEach((_, k) => cols[1 + (k % 2)].push(k + 1));
-  const pill = (i: number) => {
-    const it = items[i];
-    const isOpen = open.has(i);
-    return (
-      <div key={i} className={`rf-pill${tone === 'red' ? ' rf-pill--red' : tone === 'blue' ? ' rf-pill--blue' : ''}${isOpen ? ' is-open' : ''}`}>
-        <button type="button" aria-expanded={isOpen} onClick={() => toggle(i)}><span>{it.label}</span><Chevron /></button>
-        {isOpen && (
-          <div className="rf-pill-body">
-            <div className="rf-inner">
-              {it.blocks.map((b, k) => <span key={k} style={{ display: 'block', marginTop: k ? 14 : 0 }}>{b.label && <b>{b.label}</b>}<span>{b.text}</span></span>)}
-              {it.image && <img src={it.image} alt={it.label} loading="lazy" decoding="async" />}
-              {it.visual && <div style={{ height: 260, marginTop: 14 }}>{it.visual}</div>}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
+// One list; the first row starts open, every row opens and closes on click.
+function AccordionList({ items }: { items: AccItem[] }) {
   return (
-    <div className="rf-acc">
-      {cols.map((c, ci) => <div key={ci} className="rf-acc-col">{c.map(pill)}</div>)}
-    </div>
+    <Accordion type="multiple" defaultValue={['0']} className="max-w-3xl">
+      {items.map((it, i) => (
+        <AccordionItem key={it.label} value={String(i)}>
+          <AccordionTrigger>{featureTitle(it.label)}</AccordionTrigger>
+          <AccordionContent className="flex flex-col gap-4">
+            {it.blocks.map((b, k) => <p key={k}>{b.label && <b>{b.label} </b>}{b.text}</p>)}
+            {it.image && <img src={it.image} alt={it.label} loading="lazy" decoding="async" />}
+            {it.visual && <div className="h-64">{it.visual}</div>}
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  );
+}
+
+// Name on the left, explanation on the right. Used wherever a set of cards would only hold a title and a sentence.
+// Usage: <Rows items={[{ title: 'Context', text: '…' }]} />   Pass an id to make a row something Answers can link to.
+function Rows({ items, head }: { items: { title: string; text: ReactNode; id?: string }[]; head?: [string, string] }) {
+  return (
+    <Table>
+      {head && <TableHeader className="max-sm:hidden"><TableRow><TableHead className="w-1/3">{head[0]}</TableHead><TableHead>{head[1]}</TableHead></TableRow></TableHeader>}
+      <TableBody>
+        {items.map((it) => (
+          <TableRow key={it.title} id={it.id} className="scroll-mt-28 max-sm:grid max-sm:py-4">
+            <TableHead scope="row" className="max-sm:pt-0 max-sm:pb-1 sm:w-1/3">{it.title}</TableHead>
+            <TableCell className="max-sm:p-0">{it.text}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 
@@ -1502,7 +1351,7 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
           const h = Math.max(6, (b.value / max) * 160), x = gap + i * (bw + gap), y = 200 - h;
           return (
             <g key={b.label}>
-              <rect x={x} y={y} width={bw} height={h} rx="6" fill="#e2393f" />
+              <rect x={x} y={y} width={bw} height={h} fill="#131313" />
               <text x={x + bw / 2} y={y - 10} textAnchor="middle" fontSize="18" fontWeight="600" fill="#000">{b.value}</text>
               <text x={x + bw / 2} y={226} textAnchor="middle" fontSize="15" fill="#1d1d1f">{b.label}</text>
             </g>
@@ -1551,7 +1400,7 @@ function WorkspaceMap({ w }: { w: { src: string; alt: string; pins: { n: number;
       <div className="rf-ws-values">
         {w.values.map((v, i) => (
           <div key={v.title}>
-            <h4><span>{String(i + 1).padStart(2, '0')}</span>{v.title}</h4>
+            <h4>{v.title}</h4>
             <p><b>{v.lead}</b> {v.text}</p>
           </div>
         ))}
@@ -1573,7 +1422,7 @@ function Zoomable({ w, caption, fit = false, children }: { w: number; caption: s
       <div ref={trigger} className={`rf-zoom${fit ? ' rf-zoom--fit' : ''}`} data-zoom="" role="button" tabIndex={0} aria-haspopup="dialog" aria-label={`Expand view: ${caption}`}
         onClick={() => setOpen(true)} onKeyDown={onKey}>
         {children}
-        <span className="rf-zoom-pill" aria-hidden="true">⤢ Expand view</span>
+        <span className="rf-zoom-pill" aria-hidden="true">Expand view</span>
       </div>
       {open && createPortal(<Lightbox w={w} caption={caption} trigger={trigger} onClose={() => setOpen(false)}>{children}</Lightbox>, document.body)}
     </>
@@ -1708,19 +1557,19 @@ function SystemSpec({ d }: { d: SystemData }) {
     <div className="rf-ds">
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Geist:wght@400&family=JetBrains+Mono:wght@400&display=swap" />
       <div>
-        <h4><span>01</span>Colour</h4>
+        <h4>Colour</h4>
         <div className="rf-ds-ramp">{d.surfaces.map((c) => <div key={c.hex} style={{ background: c.hex }}><span>{c.name}</span><code>{c.hex}</code></div>)}</div>
         <ul className="rf-ds-status">{d.status.map((c) => <li key={c.hex}><i style={{ background: c.hex }} />{c.name}<code>{c.hex}</code></li>)}</ul>
       </div>
       <div>
-        <h4><span>02</span>Type and spacing</h4>
+        <h4>Type and spacing</h4>
         <ul className="rf-ds-fonts">{d.fonts.map((f) => <li key={f.name}><span style={{ fontFamily: f.css }}>{f.name}</span><small>{f.use}</small></li>)}</ul>
         <p className="rf-ds-row"><small>Type</small>{d.scale.length} steps, {d.scale[0]} to {d.scale[d.scale.length - 1]} px</p>
         <p className="rf-ds-row"><small>Space</small>{d.spacing.join(' · ')} px</p>
         <p className="rf-ds-row"><small>Motion</small>{d.motion}</p>
       </div>
       <div>
-        <h4><span>03</span>Components</h4>
+        <h4>Components</h4>
         <div className="rf-ds-kit">
           <div className="rf-ds-sev"><span style={{ color: '#ff3d71' }}>Critical</span><span style={{ color: '#ec835a' }}>High</span><span style={{ color: '#f2b23f' }}>Medium</span><span style={{ color: '#a3a9bb' }}>Low</span></div>
           <div className="rf-ds-line"><span className="rf-ds-chip">Severity ▾</span><span className="rf-ds-chip is-on">7 d</span><span className="rf-ds-exec">EXECUTED</span></div>
@@ -1741,17 +1590,9 @@ function PersonaTabs({ personas }: { personas: any[] }) {
     return () => window.removeEventListener('rf-persona', pick);
   }, []);
   const u = personas[active];
-  const onKey = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const next = (active + d + personas.length) % personas.length;
-    setActive(next);
-    document.getElementById(`rf-ptab-${next}`)?.focus();
-  };
   // Images above the target load lazily while the page scrolls and push it down, so re-aim until it holds still.
   const jump = () => {
-    const target = document.querySelector(`.rf-pbadge[data-persona="${u.name}"]`)?.closest('.rf-sub') as HTMLElement | null;
+    const target = document.querySelector(`[data-persona="${u.name}"]`)?.closest('.rf-sub') as HTMLElement | null;
     if (!target) return;
     target.querySelectorAll('img[loading="lazy"]').forEach((img) => img.setAttribute('loading', 'eager'));
     target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1765,27 +1606,19 @@ function PersonaTabs({ personas }: { personas: any[] }) {
   // The title of the first section designed for this persona, read from the page so the link always names it right.
   const [screen, setScreen] = useState<string | null>(null);
   useEffect(() => {
-    const sub = document.querySelector(`.rf-pbadge[data-persona="${u.name}"]`)?.closest('.rf-sub');
+    const sub = document.querySelector(`[data-persona="${u.name}"]`)?.closest('.rf-sub');
     setScreen(sub?.querySelector('h3')?.textContent ?? null);
   }, [u.name]);
   return (
-    <div className="rf-pe">
-      <div id="rf-personas" className="rf-ptabs" role="tablist" aria-label="User personas" onKeyDown={onKey}>
+    <Tabs value={String(active)} onValueChange={(v) => setActive(Number(v))} className="gap-8">
+      <TabsList variant="line" id="rf-personas" aria-label="User personas" className="max-sm:gap-5">
         {personas.map((x, i) => (
-          <button key={x.name} id={`rf-ptab-${i}`} role="tab" type="button" aria-selected={i === active} aria-controls="rf-ppanel" tabIndex={i === active ? 0 : -1} className="rf-ptab" onClick={() => setActive(i)}>
-            {x.name}{x.short && <span> · {x.short}</span>}
-          </button>
+          <TabsTrigger key={x.name} value={String(i)}>{x.name}{x.short && <span className="font-normal max-sm:hidden">{x.short}</span>}</TabsTrigger>
         ))}
-      </div>
-      <article id="rf-ppanel" role="tabpanel" aria-labelledby={`rf-ptab-${active}`} className="rf-pe-panel" key={u.name}>
+      </TabsList>
+      <TabsContent value={String(active)} className="flex flex-col gap-8">
         <div className="rf-pe-row rf-pe-hero">
-          <header className="rf-pe-head">
-            <span className="rf-pe-avatar" aria-hidden="true">{u.name.charAt(0)}</span>
-            <div>
-              <p className="rf-pe-name">{u.name}</p>
-              <p className="rf-pe-role">{u.role}</p>
-            </div>
-          </header>
+          <p className="text-muted-foreground">{u.role}</p>
           <blockquote className="rf-pe-quote">“{u.quote}”</blockquote>
         </div>
         <div className="rf-pe-row rf-pe-body">
@@ -1802,11 +1635,9 @@ function PersonaTabs({ personas }: { personas: any[] }) {
             </ul>
           </div>
         </div>
-        <button type="button" className="rf-pe-jump" onClick={jump}>
-          Where this shows up in the UI <span aria-hidden="true">→</span> {screen ?? `${u.name}'s screens`}
-        </button>
-      </article>
-    </div>
+        <Button variant="outline" className="self-start max-sm:h-auto max-sm:py-2.5 max-sm:text-left max-sm:whitespace-normal" onClick={jump}>See it in the design: {screen ?? `${u.name}'s screens`}</Button>
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -1819,10 +1650,9 @@ function PersonaBadge({ personas, name, need }: { personas: any[]; name: string;
     document.getElementById('rf-personas')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   return (
-    <button type="button" className="rf-pbadge" data-persona={name} onClick={open} aria-label={`Designed for ${name}: ${need}. Show ${name}'s persona`}>
-      <span className="rf-avatar rf-avatar--sm" aria-hidden="true">{name.charAt(0)}</span>
-      <span><b>Designed for {name}</b><small>{need}</small></span>
-    </button>
+    <p data-persona={name}>
+      For <Button variant="link" className="h-auto p-0 text-base" onClick={open} aria-label={`${name}, show the persona`}>{name}</Button>: {need.charAt(0).toLowerCase() + need.slice(1)}
+    </p>
   );
 }
 
@@ -1865,16 +1695,15 @@ function CaseShell({ p, sections }: { p: any; sections: { title: string; body: R
       <div className="rf-layout">
         <nav ref={index} className="rf-index" aria-label="Case study sections">
           <p className="rf-index-label">On this page</p>
-          <ol className="rf-index-list">{sections.map((s, i) => <li key={s.title}><a className="rf-index-link" href={`#${sectionId(i)}`} aria-current={active === i ? 'location' : undefined} onClick={(e) => { e.preventDefault(); const target = document.getElementById(sectionId(i)); if (!target) return; setActive(i); target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}><span>{String(i + 1).padStart(2, '0')}</span>{s.title}</a></li>)}</ol>
+          <ol className="rf-index-list">{sections.map((s, i) => <li key={s.title}><a className="rf-index-link" href={`#${sectionId(i)}`} aria-current={active === i ? 'location' : undefined} onClick={(e) => { e.preventDefault(); const target = document.getElementById(sectionId(i)); if (!target) return; setActive(i); target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>{s.title}</a></li>)}</ol>
         </nav>
         <div className="rf-content">
           {sections.map((s, i) => <Section key={`${p.id}-${s.title}`} n={i} title={s.title}>{s.body}</Section>)}
-          <div className="rf-end">
-            <p className="rf-end-title">Thank you for watching</p>
-            {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-end-wip">Work in progress. The platform is still being built.</p>}
-            <div className="rf-end-links">
-              <Link to="/#work" className="rf-back">Back to projects</Link>
-              {p.nextProject && <Link to={p.nextProject.link} className="rf-next">Next: {titleCase(p.nextProject.title)} →</Link>}
+          <div className="flex flex-col gap-6 pt-16">
+            {p.timeline?.toLowerCase().includes('ongoing') && <p>Work in progress. The platform is still being built.</p>}
+            <div className="flex flex-wrap gap-3">
+              {p.nextProject && <Button asChild><Link to={p.nextProject.link}>Next: {titleCase(p.nextProject.title)}</Link></Button>}
+              <Button asChild variant="outline"><Link to="/#work">All projects</Link></Button>
             </div>
           </div>
         </div>
@@ -1899,60 +1728,51 @@ function SitemapSub({ sitemap }: { sitemap: any }) {
    the idea, then screens that each say which problem they answer and which persona they serve. */
 
 function Answers({ problems, ids }: { problems: any[]; ids: string[] }) {
+  const found = ids.map((id) => problems.find((x) => x.n === id)).filter(Boolean);
+  // Scrolls by hand: the site's router owns the part of the address after the #.
+  const go = (n: string) => document.getElementById(`problem-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   return (
-    <div className="rf-answers">
-      <p className="rf-eyebrow">Answers</p>
-      <ul>
-        {ids.map((id) => {
-          const pr = problems.find((x) => x.n === id);
-          return pr ? <li key={id}><span>{id}</span>{pr.title}</li> : null;
-        })}
-      </ul>
-    </div>
+    <p>
+      Solves{' '}
+      {found.map((pr, i) => (
+        <Fragment key={pr.n}>
+          {i > 0 && ', '}
+          <Button variant="link" className="h-auto p-0 text-base" onClick={() => go(pr.n)}>{pr.title}</Button>
+        </Fragment>
+      ))}
+    </p>
   );
 }
 
 function ToolSprawl() {
-  const tools: [string, string][] = [['Endpoint protection', 'EDR'], ['Threat intelligence', 'Feeds'], ['Security information', 'SIEM'], ['Ticketing', 'Tickets']];
   return (
-    <div className="rf-sprawl" role="img" aria-label="Four separate security tools, each with its own login, handled by hand by one analyst">
-      <div className="rf-sprawl-tools">
-        {tools.map(([name, tag]) => (
-          <div key={name} className="rf-win">
-            <div className="rf-win-bar"><i /><i /><i /><span>{tag}</span></div>
-            <p>{name}</p>
-            <span className="rf-win-login">Own login</span>
-            <b /><b /><b style={{ width: '55%' }} />
-          </div>
-        ))}
+    <div className="grid gap-10 md:grid-cols-2 md:gap-12">
+      <div>
+        <h4>Four tools, four logins</h4>
+        <Table>
+          <TableBody>
+            {[['Endpoint protection', 'EDR'], ['Threat intelligence', 'Feeds'], ['Security information', 'SIEM'], ['Ticketing', 'Tickets']].map(([name, tag]) => (
+              <TableRow key={name}><TableCell>{name}</TableCell><TableCell className="text-right text-muted-foreground">{tag}</TableCell></TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
-      <svg className="rf-sprawl-join" viewBox="0 0 1000 64" preserveAspectRatio="none" aria-hidden="true">
-        {[125, 375, 625, 875].map((x) => <path key={x} d={`M${x} 0 V32 H500`} />)}
-        <path d="M500 32 V64" />
-      </svg>
-      <div className="rf-sprawl-analyst">
-        <span className="rf-avatar rf-avatar--sm" aria-hidden="true">A</span>
-        <div><b>One analyst</b><small>switching between all of them, by hand</small></div>
-      </div>
-      <div className="rf-sprawl-tasks">
-        {['Same fact, pulled from 3 places', 'Same checklist, every new customer', 'Alerts triaged one at a time'].map((t) => <span key={t}>{t}</span>)}
+      <div>
+        <h4>One analyst, switching between them by hand</h4>
+        <Table>
+          <TableBody>
+            {['Same fact, pulled from 3 places', 'Same checklist, every new customer', 'Alerts triaged one at a time'].map((t) => (
+              <TableRow key={t}><TableCell>{t}</TableCell></TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
     </div>
   );
 }
 
 function ProblemList({ items }: { items: { n: string; title: string; text: string }[] }) {
-  return (
-    <ol className="rf-problems">
-      {items.map((pr) => (
-        <li key={pr.n}>
-          <span className="rf-problems-n">{pr.n}</span>
-          <h4>{pr.title}</h4>
-          <p className="rf-text">{pr.text}</p>
-        </li>
-      ))}
-    </ol>
-  );
+  return <Rows items={items.map((pr) => ({ id: `problem-${pr.n}`, title: pr.title, text: pr.text }))} />;
 }
 
 function RequestFlow() {
@@ -1961,21 +1781,13 @@ function RequestFlow() {
     { k: 'Coordinator', t: 'Main orchestrator', d: 'Understands the request and picks who does it.' },
     { k: 'Specialists', t: 'Narrow agents', d: 'Triage, onboarding, threat intel, compliance: one job each.' },
     { k: 'Policy gate', t: 'Your rules', d: 'Every action is checked against its autonomy level.' },
-    { k: 'Tools', t: 'EDR · SIEM · Intel · Tickets', d: 'The existing tools, called on the analyst’s behalf.' },
+    { k: 'Tools', t: 'EDR, SIEM, intel, tickets', d: 'The existing tools, called on the analyst’s behalf.' },
   ];
   return (
-    <div className="rf-flow">
-      <ol className="rf-flow-steps">
-        {steps.map((st, i) => (
-          <li key={st.k}>
-            <span className="rf-flow-k">{String(i + 1).padStart(2, '0')} · {st.k}</span>
-            <p className="rf-flow-t">{st.t}</p>
-            <p className="rf-flow-d">{st.d}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="rf-flow-watch"><span aria-hidden="true" />Visible to the analyst at every step: which tool was called, what it found, what was decided.</p>
-    </div>
+    <>
+      <Rows head={['What a request passes through', 'What happens there']} items={steps.map((st, i) => ({ title: `${i + 1}. ${st.k}`, text: <>{st.t}<span className="block text-muted-foreground">{st.d}</span></> }))} />
+      <p className="rf-cap">Visible to the analyst at every step: which tool was called, what it found, what was decided.</p>
+    </>
   );
 }
 
@@ -1990,33 +1802,34 @@ function QuoteTable({ items }: { items: Quote[] }) {
   const shown = pick === 'All' ? items : items.filter((it) => group(it.who) === pick);
   const plural = (g: string) => (g === 'Other roles' ? g : `${g}s`);
   return (
-    <div className="rf-qt">
+    <div className="flex flex-col gap-4">
       {groups.length > 1 && (
-        <div className="rf-qt-pills" role="group" aria-label="Filter quotes by role">
+        <ToggleGroup type="single" size="sm" value={pick} onValueChange={(v) => v && setPick(v)} aria-label="Filter quotes by role" className="flex-wrap">
           {['All', ...groups].map((g) => (
-            <button key={g} type="button" aria-pressed={pick === g} onClick={() => setPick(g)}>
-              {g === 'All' ? 'All' : plural(g)} <span>{g === 'All' ? items.length : items.filter((it) => group(it.who) === g).length}</span>
-            </button>
+            <ToggleGroupItem key={g} value={g}>
+              {g === 'All' ? 'All' : plural(g)} {g === 'All' ? items.length : items.filter((it) => group(it.who) === g).length}
+            </ToggleGroupItem>
           ))}
-        </div>
+        </ToggleGroup>
       )}
-      <div className="rf-qt-table" role="table" aria-label="What we heard and what changed">
-        <div className="rf-qt-row rf-qt-head" role="row">
-          <span role="columnheader">What we heard</span>
-          <span role="columnheader">What changed in the product</span>
-        </div>
-        {shown.map((it, i) => (
-          <Fragment key={it.quote}>
-            {it.area && it.area !== shown[i - 1]?.area && (
-              <div className="rf-qt-area" role="row"><span role="cell">{it.area}</span></div>
-            )}
-            <div className="rf-qt-row" role="row">
-              <div role="cell"><blockquote>“{it.quote}”</blockquote><p className="rf-qt-who">{it.who}</p></div>
-              <p role="cell" className="rf-qt-change"><span aria-hidden="true">→</span>{it.change}</p>
-            </div>
-          </Fragment>
-        ))}
-      </div>
+      <Table aria-label="What we heard and what changed">
+        <TableHeader className="max-sm:hidden">
+          <TableRow><TableHead className="w-[55%]">What we heard</TableHead><TableHead>What changed in the product</TableHead></TableRow>
+        </TableHeader>
+        <TableBody>
+          {shown.map((it, i) => (
+            <Fragment key={it.quote}>
+              {it.area && it.area !== shown[i - 1]?.area && (
+                <TableRow><TableHead colSpan={2} scope="colgroup" className="pt-8">{it.area}</TableHead></TableRow>
+              )}
+              <TableRow className="max-sm:grid max-sm:gap-3 max-sm:py-4">
+                <TableCell className="max-sm:p-0"><blockquote>“{it.quote}”</blockquote><p className="text-sm text-muted-foreground">{it.who}</p></TableCell>
+                <TableCell className="font-medium max-sm:p-0">{it.change}</TableCell>
+              </TableRow>
+            </Fragment>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -2024,13 +1837,8 @@ function QuoteTable({ items }: { items: Quote[] }) {
 // Card sort findings, stacked beside the deck: number, short title, two or three lines.
 function Findings({ items }: { items: { title: string; text: string }[] }) {
   return (
-    <div className="rf-findings">
-      {items.map((f, i) => (
-        <div key={f.title}>
-          <h4><span>{String(i + 1).padStart(2, '0')}</span>{f.title}</h4>
-          <p>{f.text}</p>
-        </div>
-      ))}
+    <div className="flex flex-col gap-8">
+      {items.map((f) => <div key={f.title}><h4>{f.title}</h4><p>{f.text}</p></div>)}
     </div>
   );
 }
@@ -2057,12 +1865,12 @@ function SortDeck({ cards }: { cards: DeckCard[] }) {
   const done = i >= cards.length;
   const f = Math.min(1, Math.abs(dx) / 110);
   return (
-    <div className="rf-deck" tabIndex={0} onKeyDown={onKey} aria-label="Card sort: right arrow for I use it, left arrow for I don't">
+    <div className="rf-deck dark" tabIndex={0} onKeyDown={onKey} aria-label="Card sort: right arrow for I use it, left arrow for I don't">
       <div className="rf-deck-stage">
         {done ? (
           <div className="rf-deck-done">
             <p>You've sorted all {cards.length} cards.</p>
-            <button type="button" onClick={() => { setI(0); setLast(null); }}>Start over</button>
+            <Button variant="outline" onClick={() => { setI(0); setLast(null); }}>Start over</Button>
           </div>
         ) : (
           [2, 1, 0].map((depth) => {
@@ -2088,9 +1896,9 @@ function SortDeck({ cards }: { cards: DeckCard[] }) {
         )}
       </div>
       <div className="rf-deck-controls">
-        <button type="button" onClick={() => vote('skip')} disabled={done}>← Don't use</button>
+        <Button variant="outline" onClick={() => vote('skip')} disabled={done}>Don't use</Button>
         <span className="rf-deck-count">{Math.min(i + 1, cards.length)} / {cards.length}</span>
-        <button type="button" onClick={() => vote('use')} disabled={done}>Use it →</button>
+        <Button variant="outline" onClick={() => vote('use')} disabled={done}>Use it</Button>
       </div>
       <p className="rf-deck-result" aria-live="polite">
         {last ? <>{last.card.name}: <b>{last.vote === 'use' ? 'I use it' : "I don't"}</b></> : 'Swipe right if you would use the card, left if not.'}
@@ -2108,21 +1916,10 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       title: 'Summary',
       body: (
         <>
-          {p.productMoment && (
-            <Sub title={p.productMoment.title} intro={p.productMoment.intro}>
-              <FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} label={p.finalVideo.caption} />
-              <p className="rf-cap">{p.finalVideo.caption}</p>
-            </Sub>
-          )}
-          <div className="rf-cards">
-            <div className="rf-card"><h4>Context</h4><p className="rf-text">{p.problem}</p></div>
-            <div className="rf-card"><h4>Goal</h4><p className="rf-text">{p.goal ?? p.question}</p></div>
-            <div className="rf-card"><h4>Contribution <em>ongoing</em></h4><Checklist items={p.contribution.map((c: any) => c.title)} /></div>
-          </div>
+          <Rows items={[{ title: 'Context', text: p.problem }, { title: 'Goal', text: p.goal ?? p.question }]} />
+          {p.productMoment && <Sub title={p.productMoment.title} intro={p.productMoment.intro} />}
           <Sub title="What I did" intro={p.disclosure}>
-            <div className="rf-cards">
-              {p.contribution.map((c: any) => <div key={c.title} className="rf-card"><h4>{c.title}</h4><p className="rf-text">{c.description}</p></div>)}
-            </div>
+            <Rows items={p.contribution.map((c: any) => ({ title: c.title, text: c.description }))} />
           </Sub>
         </>
       ),
@@ -2133,7 +1930,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
         <>
           <Sub title="Where it started" intro={p.problemIntro}><ToolSprawl /></Sub>
           <Sub title="Who it is for" intro="Analysts and CISOs come to it with different decisions to make. The three personas are workshop participants, with names changed and companies left out. Pick one for the full profile.">
-            <div className="rf-cards rf-cards--2">{p.audiences.map((a: any) => <div key={a.title} className="rf-card"><h4>{a.title}</h4><p className="rf-text">{a.description}</p></div>)}</div>
+            <Rows items={p.audiences.map((a: any) => ({ title: a.title, text: a.description }))} />
             <div className="rf-personas-gap" />
             <PersonaTabs personas={p.personas} />
           </Sub>
@@ -2149,7 +1946,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
             {p.testing.steps && (
               <ol className="rf-steps">
                 {p.testing.steps.map((st: { title: string; text: string }, i: number) => (
-                  <li key={st.title}><h4><span>{String(i + 1).padStart(2, '0')}</span>{st.title}</h4><p>{st.text}</p></li>
+                  <li key={st.title}><h4>{i + 1}. {st.title}</h4><p>{st.text}</p></li>
                 ))}
               </ol>
             )}
@@ -2513,7 +2310,7 @@ function CaseStudy({ project }: { project: any }) {
           {p.testing && <Sub title={p.testing.title} intro={p.testing.description} />}
           {p.testingObjectives && (
             <Sub title="Testing objectives">
-              <Accordion items={p.testingObjectives.map((o: any) => ({ label: o.title, blocks: [{ text: o.description }] }))} />
+              <AccordionList items={p.testingObjectives.map((o: any) => ({ label: o.title, blocks: [{ text: o.description }] }))} />
             </Sub>
           )}
           {p.userTesting && <Sub title={p.userTesting.title ?? 'User testing'} intro={p.userTesting.description} aside={<Frame src={p.userTesting.images[0]} alt="User testing" />} />}
@@ -2547,7 +2344,7 @@ function CaseStudy({ project }: { project: any }) {
           )}
           {p.niceToHaves && (
             <Sub title="Nice to haves" intro={p.niceToHaves.description}>
-              <Accordion tone="blue" items={p.niceToHaves.items.map((n: any) => ({ label: n.title, blocks: [{ text: n.description }] }))} />
+              <AccordionList items={p.niceToHaves.items.map((n: any) => ({ label: n.title, blocks: [{ text: n.description }] }))} />
             </Sub>
           )}
           {p.takeaways && <Sub title="Takeaways" intro={p.takeaways} />}
@@ -2559,7 +2356,7 @@ function CaseStudy({ project }: { project: any }) {
                   <p className="rf-proto-head">Final prototype</p>
                   <p className="rf-proto-title">{titleCase(p.title)}</p>
                   <p className="rf-proto-note">The interactive version, in Figma.</p>
-                  <a className="rf-btn" href={p.finalPrototype.link} target="_blank" rel="noopener noreferrer">Run Prototype</a>
+                  <Button asChild><a href={p.finalPrototype.link} target="_blank" rel="noopener noreferrer">Run prototype</a></Button>
                 </div>
               )}
             </div>
@@ -2582,6 +2379,7 @@ function CaseStudy({ project }: { project: any }) {
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const project = id ? projectsData[id] : null;
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -2615,31 +2413,35 @@ export function ProjectDetail() {
           <div className="max-w-7xl mx-auto px-6">
             <motion.div
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.1 }}
-              className="w-full rounded-2xl overflow-hidden bg-white"
+              className="w-full overflow-hidden rounded-sm"
             >
-              <img fetchPriority="high" decoding="async" src={project.heroImage} alt={project.title} className="w-full h-auto object-cover max-h-[70vh]" />
+              {project.finalVideo
+                // The product itself opens the page. Its caption sits right under it.
+                ? <video aria-label={project.finalVideo.caption} src={publicUrl(project.finalVideo.src)} poster={publicUrl(project.finalVideo.poster)} controls muted loop playsInline autoPlay={!reduce} preload="metadata" className="max-h-[70vh] w-full bg-black object-cover object-top" />
+                : <img fetchPriority="high" decoding="async" src={project.heroImage} alt={project.title} className="w-full h-auto object-cover max-h-[70vh]" />}
             </motion.div>
+            {project.finalVideo && <p className="mt-3 max-w-3xl text-sm text-muted-foreground">{project.finalVideo.caption}</p>}
           </div>
         </section>
 
-        <section className="pt-8 lg:pt-[15vh] pb-12 md:pb-16 w-full bg-white text-black">
-          <div className="max-w-5xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-start text-left">
+        <section className="w-full bg-white pt-10 pb-12 text-black md:pb-16 lg:pt-20">
+          <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-start text-left">
             <div className="order-2 lg:order-none lg:col-span-4 flex flex-col gap-8">
               <div className="flex flex-col gap-2">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-black">Project Scope</h4>
+                <h4 className="text-muted-foreground">Project Scope</h4>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.scope}</p>
               </div>
               <div className="flex flex-col gap-2">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-black">My Role</h4>
+                <h4 className="text-muted-foreground">My Role</h4>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.role}</p>
               </div>
               <div className="flex flex-col gap-2">
-                <h4 className="text-sm font-bold uppercase tracking-widest text-black">Project Duration</h4>
+                <h4 className="text-muted-foreground">Project Duration</h4>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.timeline}</p>
               </div>
               {project.team && (
                 <div className="flex flex-col gap-2">
-                  <h4 className="text-sm font-bold uppercase tracking-widest text-black">Team</h4>
+                  <h4 className="text-muted-foreground">Team</h4>
                   <p className="text-base md:text-lg text-black leading-relaxed">
                     {project.team.split(', ').map((member: string, index: number, arr: string[]) => (
                       <span key={member}>
@@ -2654,9 +2456,9 @@ export function ProjectDetail() {
               )}
               {project.prototypeLink && (
                 <div className="mt-4">
-                  <a href={project.prototypeLink} target="_blank" rel="noopener noreferrer" className="inline-block border border-black text-black px-8 py-4 rounded-full text-xs font-bold uppercase tracking-widest hover:bg-black hover:text-white transition-all duration-300 w-fit">
-                    View Final Prototype
-                  </a>
+                  <Button asChild>
+                    <a href={project.prototypeLink} target="_blank" rel="noopener noreferrer">View final prototype</a>
+                  </Button>
                 </div>
               )}
             </div>
@@ -2670,7 +2472,7 @@ export function ProjectDetail() {
               </motion.h1>
               <motion.p
                 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-base md:text-lg text-black leading-relaxed max-w-3xl font-bold"
+                className="max-w-3xl text-lg leading-relaxed text-black md:text-xl"
               >
                 {project.overview}
               </motion.p>
