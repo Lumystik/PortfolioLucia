@@ -5,6 +5,7 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Fragment, useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { TaxonomyQueue, CisoMini, CisoPlugin } from '../components/SocEmbeds';
+import { MuseonApp } from '../components/MuseonApp';
 import { createPortal } from 'react-dom';
 
 const projectsData: Record<string, any> = {
@@ -2350,7 +2351,8 @@ function CaseStudy({ project }: { project: any }) {
     title: 'Summary',
     body: (
       <>
-        {(p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
+        {p.id === 'museon' && <Sub title="Try Museon"><MuseonApp /></Sub>}
+        {p.id !== 'museon' && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
         <div className="rf-cards" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 220px), 1fr))` }}>
           {context.length > 0 && <div className="rf-card"><h4>Context</h4><div className="rf-text">{context.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></div>}
           {goals.length > 0 && <div className="rf-card"><h4>Goals</h4><ol className="rf-ol">{goals.map((g, i) => <li key={i}>{g}</li>)}</ol></div>}
