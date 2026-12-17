@@ -798,7 +798,6 @@ const hoverTitleCss = `
 function HoverTitle({ text }: { text: string }) {
   return (
     <>
-      <style>{hoverTitleCss}</style>
       <span className="soc-hover-title" data-text={text}>
         <span>{text}</span>
         <span aria-hidden="true" className="soc-hover-overlay">{text}</span>
@@ -934,9 +933,10 @@ const rfCss = `
 .rf-eyebrow { margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--rf-muted); }
 .rf-aside-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
 .rf-aside-stack .rf-note { align-self: auto; }
+.rf .rf-answers .rf-eyebrow { margin: 0 0 12px; }
 .rf-answers ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rf-answers li { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 400; color: var(--rf-text); }
-.rf-answers li span, .rf-problems-n { display: inline-grid; place-items: center; min-width: 36px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--rf-red); color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .04em; }
+.rf-answers li span, .rf-problems-n { display: inline-grid; place-items: center; min-width: 36px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--rf-text); color: #fff; font-size: 12px; font-weight: 500; letter-spacing: .04em; }
 .rf-problems { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rf-line); }
 .rf-problems li { display: grid; grid-template-columns: 72px minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 1px solid var(--rf-line); }
 .rf-problems-n { justify-self: start; transform: translateY(-3px); }
@@ -1314,6 +1314,7 @@ const rfCss = `
   .rf-editorial .rf-index-list { display: flex; width: max-content; gap: 4px; }
   .rf-editorial .rf-index-link { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; padding: 9px 12px; }
   .rf-editorial .rf-index-link[aria-current="location"] { border-bottom-color: #111; }
+  html[data-nav-hidden] .rf-editorial .rf-index { top: 0; }
   .rf-editorial .rf-sec, .rf-editorial .rf-sub { scroll-margin-top: calc(var(--rf-sticky-top) + 68px); }
 }
 @media (max-width: 760px) {
@@ -1521,11 +1522,11 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
 const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const publicUrl = (path: string) => bundled[`../../${path}`] ?? `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
-function FinalVideo({ src, poster }: { src: string; poster?: string }) {
+function FinalVideo({ src, poster, label }: { src: string; poster?: string; label?: string }) {
   const reduce = useReducedMotion();
   return (
     <div className="rf-frame rf-frame--gray" style={{ background: '#0c0c11', borderColor: '#0c0c11' }}>
-      <video src={publicUrl(src)} poster={poster ? publicUrl(poster) : undefined} controls muted loop playsInline autoPlay={!reduce} preload="metadata" style={{ aspectRatio: '1280 / 800' }} />
+      <video aria-label={label} src={publicUrl(src)} poster={poster ? publicUrl(poster) : undefined} controls muted loop playsInline autoPlay={!reduce} preload="metadata" style={{ aspectRatio: '1280 / 800' }} />
     </div>
   );
 }
@@ -2109,7 +2110,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
         <>
           {p.productMoment && (
             <Sub title={p.productMoment.title} intro={p.productMoment.intro}>
-              <FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} />
+              <FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} label={p.finalVideo.caption} />
               <p className="rf-cap">{p.finalVideo.caption}</p>
             </Sub>
           )}
@@ -2174,7 +2175,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
           <Sub title="An AI layer across the tools" intro={p.solution} aside={side(answers('01', '02', '03'))}><RequestFlow /></Sub>
           {p.roleLogin && (
             <Sub title="Two ways in" intro={p.roleLogin.caption} aside={side(answers('05'))}>
-              <FinalVideo src={p.roleLogin.src} poster={p.roleLogin.poster} />
+              <FinalVideo src={p.roleLogin.src} poster={p.roleLogin.poster} label={p.roleLogin.caption} />
             </Sub>
           )}
         </>
@@ -2494,7 +2495,7 @@ function CaseStudy({ project }: { project: any }) {
                 <Screen><TaxonomyQueue /></Screen>
               </Sub>
               <Sub title="How far the agent goes" intro="Every request passes a policy gate. Each asset group has an autonomy level that decides which actions run alone and which wait for a person." aside={forPersona('Stefano', 'Strict permissions that limit the blast radius')}>
-                <FinalVideo src="videos/soc-policies.mp4" poster="videos/soc-policies-poster.jpg" />
+                <FinalVideo src="videos/soc-policies.mp4" poster="videos/soc-policies-poster.jpg" label="The autonomy policies behind the agents" />
               </Sub>
             </>
           )}
@@ -2533,7 +2534,7 @@ function CaseStudy({ project }: { project: any }) {
       title: 'Results',
       body: (
         <>
-          {p.finalVideo && <Sub title="The final result" intro={p.finalVideo.caption}><FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} /></Sub>}
+          {p.finalVideo && <Sub title="The final result" intro={p.finalVideo.caption}><FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} label={p.finalVideo.caption} /></Sub>}
           {p.conversionRate && (
             <Sub title={p.conversionRate.title.charAt(0) + p.conversionRate.title.slice(1).toLowerCase()} intro={p.conversionRate.description}>
               <div className="rf-cards">{p.conversionRate.metrics.map((m: any) => <div key={m.label} className="rf-card" style={{ textAlign: 'center' }}><p className="rf-big">{m.value}</p><p className="rf-text">{m.label}</p></div>)}</div>
@@ -2603,6 +2604,7 @@ export function ProjectDetail() {
 
   return (
     <div className="bg-white text-black min-h-screen font-sans">
+      {project.id === 'soc' && <style>{hoverTitleCss}</style>}
       <Navbar />
       <main className="w-full overflow-x-clip bg-white">
 
