@@ -1,5 +1,3 @@
-import React from 'react';
-import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 
 const projects = [
@@ -55,70 +53,26 @@ const projects = [
 
 export function Work() {
   return (
-    <section id="work" className="py-24 md:py-32 w-full bg-white text-[#131313]">
-      <div className="max-w-7xl mx-auto px-6 flex flex-col gap-24 md:gap-32">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-[#131313] pb-8 gap-4">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }} 
-            whileInView={{ opacity: 1, y: 0 }} 
-            viewport={{ once: true }} 
-            transition={{ duration: 0.8 }}
-            className="text-3xl md:text-5xl font-bold uppercase tracking-tight m-0"
-          >
-            Selected Work
-          </motion.h2>
-          <motion.span 
-            initial={{ opacity: 0, y: 20 }} 
-            whileInView={{ opacity: 1, y: 0 }} 
-            viewport={{ once: true }} 
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-sm font-mono uppercase tracking-widest text-gray-500"
-          >
-        UX/UI · Digital Design
-          </motion.span>
-        </div>
-        
-        <div className="flex flex-col gap-24 md:gap-40">
-          {projects.map((project, index) => (
-            <ProjectRow key={index} project={project} index={index} />
+    <section id="work" className="w-full bg-background pb-20 text-foreground md:pb-28">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 md:gap-10">
+        <h2 className="text-3xl font-medium tracking-tight md:text-5xl">Selected work</h2>
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 md:gap-y-20">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <Link to={project.link} className="group flex flex-col gap-5">
+                <img src={project.image} alt="" loading="lazy" className="aspect-video w-full rounded-sm bg-muted object-cover" />
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-baseline justify-between gap-6">
+                    <h3 className="text-2xl font-medium tracking-tight underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">{project.title}</h3>
+                    <span className="shrink-0 text-muted-foreground">{project.tags}</span>
+                  </div>
+                  <p className="max-w-prose leading-relaxed text-muted-foreground">{project.description}</p>
+                </div>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
-  );
-}
-
-const ProjectRow: React.FC<{ project: typeof projects[0], index: number }> = ({ project, index }) => {
-  return (
-    <motion.div 
-      initial={{ opacity: 0, y: 50 }} 
-      whileInView={{ opacity: 1, y: 0 }} 
-      viewport={{ once: true, margin: "-100px" }} 
-      transition={{ duration: 0.8 }}
-      className="group"
-    >
-      <Link to={project.link} className="flex flex-col md:flex-row gap-12 md:gap-16 items-center w-full block cursor-pointer">
-        {/* Text Column */}
-        <div className="flex flex-col items-start text-left w-full md:w-5/12 gap-6 order-2 md:order-1">
-          <span className="text-sm md:text-base text-gray-800 font-medium">{project.tags}</span>
-          <h3 className="text-4xl md:text-5xl font-bold uppercase tracking-tight group-hover:text-[#E54D2E] transition-colors">{project.title}</h3>
-          <p className="text-base md:text-lg text-gray-700 max-w-md leading-relaxed">{project.description}</p>
-          <span className="mt-4 text-sm font-bold uppercase tracking-widest border-b-2 border-[#E54D2E] pb-1 text-[#131313] group-hover:text-[#E54D2E] transition-colors w-fit">
-            View Case Study
-          </span>
-        </div>
-        
-        {/* Image Column */}
-        <div className="w-full md:w-7/12 order-1 md:order-2">
-          <div className="w-full bg-[#FDFBF7] rounded-xl overflow-hidden aspect-[4/3] md:aspect-[16/11] shadow-sm flex items-center justify-center p-4 md:p-8">
-            <img 
-              src={project.image} 
-              alt={project.title} 
-              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-700 ease-out" 
-            />
-          </div>
-        </div>
-      </Link>
-    </motion.div>
   );
 }

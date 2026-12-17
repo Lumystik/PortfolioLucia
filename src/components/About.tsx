@@ -1,38 +1,13 @@
-import { motion } from 'motion/react';
-
 export function About() {
   return (
-    <section id="about" className="py-24 md:py-32 w-full bg-white text-[#131313]">
-      <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-24">
-        <div className="md:col-span-1">
-          <motion.h2 
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }}
-            className="text-xs md:text-sm font-mono uppercase tracking-widest"
-          >
-            About
-          </motion.h2>
-        </div>
-        <div className="md:col-span-2 flex flex-col gap-12 md:gap-16">
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-xl md:text-3xl font-medium leading-snug"
-          >
-          I started my career designing and coding interactive experiences. 
-          </motion.p>
-          <div className="flex flex-col gap-4">
-            <motion.h3 
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-xs md:text-sm font-mono uppercase tracking-widest text-gray-500"
-            >
-              Education
-            </motion.h3>
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.3 }}
-              className="text-lg md:text-xl font-medium"
-            >
+    <section id="about" className="w-full bg-background py-20 text-foreground md:py-28">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 md:grid-cols-3 md:gap-12">
+        <h2 className="text-xl font-medium md:text-2xl">About</h2>
+        <div className="flex max-w-2xl flex-col gap-5 text-xl leading-snug md:col-span-2 md:text-2xl">
+          <p>I started my career designing and coding interactive experiences.</p>
+          <p>
             Now I’m a Product & Interaction Designer who combines user research and UI strategic design to translate complex problems into digital products that are easy to understand and use.
-            </motion.p>
-          </div>
+          </p>
         </div>
       </div>
     </section>

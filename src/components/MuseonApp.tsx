@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Button } from '@/src/components/ui/button';
+import { ToggleGroup, ToggleGroupItem } from '@/src/components/ui/toggle-group';
 
 // [AGENT NOTE] The working Museon app inside the case study. The app itself is a static page in public/museon-app;
 // this component frames it, scales it to the column like a picture of the screen, and opens a screen of it when the
@@ -18,21 +20,14 @@ const STEPS = [
 
 const css = `
 .mus { display: grid; gap: 18px; min-width: 0; }
-.rf .mus-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.mus-steps button { min-height: 44px; white-space: nowrap; padding: 0 18px; border: 1px solid #000; border-radius: 999px; background: #fff; color: #000; font: inherit; font-size: 15px; cursor: pointer; transition: background .2s, color .2s; }
-.mus-steps button:hover, .mus-steps button[aria-pressed="true"] { background: #000; color: #fff; }
 .mus button:focus-visible, .mus a:focus-visible { outline: 2px solid #1600ff; outline-offset: 3px; }
-.mus-screen { position: relative; width: 100%; overflow: hidden; border-radius: 12px; background: #dcdcdc; box-shadow: 0 0 0 1px #d9d9dc; }
+.mus-screen { position: relative; width: 100%; overflow: hidden; border-radius: 4px; background: #dcdcdc; box-shadow: 0 0 0 1px #d9d9dc; }
 .mus-screen iframe { display: block; border: 0; transform-origin: 0 0; background: #dcdcdc; }
 .mus-screen:fullscreen { border-radius: 0; }
 .mus-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #555; font-size: 15px; pointer-events: none; }
 .mus-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; }
 .rf .mus-hint { flex: 1 1 320px; font-size: 17px; font-weight: 400; line-height: 1.45; color: #1d1d1f; }
-.mus-foot button, .mus-foot a { padding: 10px 0; border: 0; background: none; color: #000; font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.mus-foot div { display: flex; gap: 22px; }
 .rf .mus-note { font-size: 14px; line-height: 1.5; color: #6b6a6a; }
-@media (max-width: 700px) { .rf .mus-steps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 3px; } .mus-steps button { flex: none; } }
-@media (prefers-reduced-motion: reduce) { .mus-steps button { transition: none; } }
 `;
 
 export function MuseonApp() {
@@ -84,18 +79,18 @@ export function MuseonApp() {
   return (
     <div className="mus">
       <style>{css}</style>
-      <ul className="mus-steps" aria-label="Things to try in the app">
-        {STEPS.map((s, i) => <li key={s.title}><button type="button" aria-pressed={step === i} onClick={() => open(i)}>{s.title}</button></li>)}
-      </ul>
+      <ToggleGroup type="single" variant="outline" value={String(step)} onValueChange={(v) => open(v ? Number(v) : step)} aria-label="Things to try in the app" className="flex-wrap">
+        {STEPS.map((s, i) => <ToggleGroupItem key={s.title} value={String(i)}>{s.title}</ToggleGroupItem>)}
+      </ToggleGroup>
       <div ref={screen} className="mus-screen" style={{ height: full ? undefined : phone ? 680 : H * scale }}>
         {!ready && <span className="mus-wait">Loading the app</span>}
         {near && <iframe ref={frame} src={`${APP}?embed`} title="Museon, the working app" onLoad={onLoad} style={size} />}
       </div>
       <div className="mus-foot">
         <p className="mus-hint" aria-live="polite">{STEPS[step].hint}</p>
-        <div>
-          {canFull && !phone && <button type="button" onClick={() => { setNear(true); screen.current?.requestFullscreen().catch(() => {}); }}>Full screen</button>}
-          <a href={`${APP}?embed`} target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        <div className="flex gap-5">
+          {canFull && !phone && <Button variant="link" className="px-0" onClick={() => { setNear(true); screen.current?.requestFullscreen().catch(() => {}); }}>Full screen</Button>}
+          <Button asChild variant="link" className="px-0"><a href={`${APP}?embed`} target="_blank" rel="noopener noreferrer">Open in a new tab</a></Button>
         </div>
       </div>
       <p className="mus-note">A working rebuild of the final design. Everything can be clicked and edited, and nothing is saved. People and contact details are placeholders, and chat replies are automatic.</p>

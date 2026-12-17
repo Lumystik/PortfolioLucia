@@ -56,7 +56,7 @@ export function Navbar() {
   const useDarkTheme = !isHome || isScrolled;
   
   const textColor = isScrolled ? 'text-black' : (useDarkTheme ? 'text-[#131313]' : 'text-black');
-  const bgColor = isScrolled ? 'bg-[#FFFFFF] shadow-xl' : (useDarkTheme ? 'bg-white/90 shadow-sm' : 'bg-white');
+  const bgColor = isScrolled ? 'border-border bg-background' : (useDarkTheme ? 'border-border bg-background' : 'border-transparent bg-white');
   const blendMode = isHome && !isScrolled ? 'mix-blend-difference' : '';
 
   return (
@@ -69,7 +69,7 @@ export function Navbar() {
         className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between w-full max-w-7xl px-6 ${textColor} ${blendMode} pointer-events-none transition-all duration-300`}
       >
         <Link to="/#home" className={`pointer-events-auto flex items-center justify-center transition-all duration-300 ${isScrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
-        <div className="relative w-10 h-10 group transition-transform duration-300 hover:scale-110">
+        <div className="relative w-10 h-10 group">
         <img 
           src="https://github.com/Lumystik/PortfolioLucia/blob/main/images/butterfly.png?raw=true" 
           alt="Lucía Medina Logo" 
@@ -93,12 +93,12 @@ export function Navbar() {
       </div>
         </Link>
         
-        <div className={`flex items-center ${bgColor} backdrop-blur-md px-6 py-3 rounded-full pointer-events-auto transition-all duration-300 hover:bg-white hover:text-[#131313] hover:shadow-lg`}>
+        <div className={`flex items-center ${bgColor} rounded-lg border px-5 py-2.5 pointer-events-auto transition-colors duration-300`}>
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8">
-             <Link to="/#work" className="px-3 py-3.5 -mx-3 -my-3.5 text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Work</Link>
-             <Link to="/#about" className="px-3 py-3.5 -mx-3 -my-3.5 text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">About</Link>
-             <Link to="/#contact" className="px-3 py-3.5 -mx-3 -my-3.5 text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Contact</Link>
+             <Link to="/#work" className="px-3 py-3.5 -mx-3 -my-3.5 text-[15px] font-medium hover:opacity-70 transition-opacity">Work</Link>
+             <Link to="/#about" className="px-3 py-3.5 -mx-3 -my-3.5 text-[15px] font-medium hover:opacity-70 transition-opacity">About</Link>
+             <Link to="/#contact" className="px-3 py-3.5 -mx-3 -my-3.5 text-[15px] font-medium hover:opacity-70 transition-opacity">Contact</Link>
           </div>
           
           {/* Mobile Toggle */}
@@ -129,9 +129,9 @@ export function Navbar() {
             >
               <X size={32} />
             </button>
-            <Link to="/#work" onClick={() => setIsMobileMenuOpen(false)} className="text-4xl font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Work</Link>
-            <Link to="/#about" onClick={() => setIsMobileMenuOpen(false)} className="text-4xl font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">About</Link>
-            <Link to="/#contact" onClick={() => setIsMobileMenuOpen(false)} className="text-4xl font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Contact</Link>
+            <Link to="/#work" onClick={() => setIsMobileMenuOpen(false)} className="text-4xl font-medium tracking-tight hover:opacity-70 transition-opacity">Work</Link>
+            <Link to="/#about" onClick={() => setIsMobileMenuOpen(false)} className="text-4xl font-medium tracking-tight hover:opacity-70 transition-opacity">About</Link>
+            <Link to="/#contact" onClick={() => setIsMobileMenuOpen(false)} className="text-4xl font-medium tracking-tight hover:opacity-70 transition-opacity">Contact</Link>
           </motion.div>
         )}
       </AnimatePresence>

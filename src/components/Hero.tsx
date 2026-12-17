@@ -135,7 +135,7 @@ export function Hero() {
         <div className="relative flex flex-col w-full h-full justify-end pb-16 md:pb-8 lg:pb-6">
           
           {/* Labels */}
-          <div className="flex justify-between w-full text-white font-mono text-[10px] md:text-sm uppercase tracking-widest mb-4 md:mb-0 md:absolute md:top-1/2 md:-translate-y-1/2 md:left-0 md:right-0 md:px-0">
+          <div className="flex justify-between w-full text-white text-sm md:text-base font-medium mb-4 md:mb-0 md:absolute md:top-1/2 md:-translate-y-1/2 md:left-0 md:right-0 md:px-0">
             <motion.span 
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 0.8 }}
             >
@@ -175,7 +175,7 @@ export function Hero() {
       >
         <div className="relative flex flex-col w-full h-full justify-end pb-16 md:pb-8 lg:pb-6">
           {/* Labels - Centered vertically on desktop */}
-          <div className="flex justify-between w-full text-[#E54D2E] font-mono text-[10px] md:text-sm uppercase tracking-widest mb-4 md:mb-0 md:absolute md:top-1/2 md:-translate-y-1/2 md:left-0 md:right-0 md:px-0">
+          <div className="flex justify-between w-full text-[#E54D2E] text-sm md:text-base font-medium mb-4 md:mb-0 md:absolute md:top-1/2 md:-translate-y-1/2 md:left-0 md:right-0 md:px-0">
             <motion.span 
               initial={{ opacity: 0, y: 20 }} 
               animate={{ opacity: 1, y: 0 }} 
