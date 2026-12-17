@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
@@ -8,6 +8,8 @@ export function Navbar() {
   const isHome = location.pathname === '/';
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +22,27 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
   
+  // On project pages the menu steps aside while reading down and returns on scroll up, so it never covers the text
+  useEffect(() => {
+    setIsHidden(false);
+    if (isHome) return;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 120) setIsHidden(false);
+      else if (Math.abs(y - last) < 8) return;
+      else setIsHidden(y > last);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isHome, location.pathname]);
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-nav-hidden', isHidden);
+    return () => document.documentElement.removeAttribute('data-nav-hidden');
+  }, [isHidden]);
+
   // Prevent scrolling when mobile menu is open
   useEffect(() => {
     if (isMobileMenuOpen) {
@@ -40,8 +63,9 @@ export function Navbar() {
     <>
       <motion.nav 
         initial={{ opacity: 0, y: 0 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6, duration: 0.8 }}
+        animate={{ opacity: 1, y: isHidden ? -120 : 0 }}
+        transition={{ opacity: { delay: 0.6, duration: 0.8 }, y: { duration: reduceMotion ? 0 : 0.25, ease: 'easeOut' } }}
+        onFocus={() => setIsHidden(false)}
         className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between w-full max-w-7xl px-6 ${textColor} ${blendMode} pointer-events-none transition-all duration-300`}
       >
         <Link to="/#home" className={`pointer-events-auto flex items-center justify-center transition-all duration-300 ${isScrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
@@ -72,15 +96,15 @@ export function Navbar() {
         <div className={`flex items-center ${bgColor} backdrop-blur-md px-6 py-3 rounded-full pointer-events-auto transition-all duration-300 hover:bg-white hover:text-[#131313] hover:shadow-lg`}>
           {/* Desktop Links */}
           <div className="hidden md:flex items-center gap-8">
-             <Link to="/#work" className="text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Work</Link>
-             <Link to="/#about" className="text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">About</Link>
-             <Link to="/#contact" className="text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Contact</Link>
+             <Link to="/#work" className="px-3 py-3.5 -mx-3 -my-3.5 text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Work</Link>
+             <Link to="/#about" className="px-3 py-3.5 -mx-3 -my-3.5 text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">About</Link>
+             <Link to="/#contact" className="px-3 py-3.5 -mx-3 -my-3.5 text-xs font-mono uppercase tracking-widest hover:opacity-70 transition-opacity">Contact</Link>
           </div>
           
           {/* Mobile Toggle */}
           <button 
             onClick={() => setIsMobileMenuOpen(true)}
-            className="flex md:hidden items-center justify-center hover:opacity-70 transition-opacity"
+            className="flex md:hidden p-3.5 -m-3.5 items-center justify-center hover:opacity-70 transition-opacity"
             aria-label="Open Menu"
           >
             <Menu size={18} />
