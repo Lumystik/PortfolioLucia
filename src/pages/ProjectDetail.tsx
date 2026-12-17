@@ -22,11 +22,6 @@ const projectsData: Record<string, any> = {
     prototypeLink: "https://www.figma.com/proto/16viMWZsHOU9SkmpbSpTd5/FINAL-UI-spaced?node-id=2248-9671&starting-point-node-id=703%3A8427&scaling=scale-down&content-scaling=fixed&t=aO2g8BW8sOtXyiVT-1",
     problem: "Staff at small museums often face fragmented workflows. \n\n Four full-time staff run 59 events and exhibitions a year across 6 different tools.",
     problemImage: "https://github.com/Lumystik/PortfolioLucia/blob/e26793d1c7a5be6de4360cc29f526af2d89a09e6/images/museon_problem.png?raw=true",
-    processMap: [
-      { phase: "Research", steps: ["Desk research", "On-site research", "Ecosystem map", "Research key findings"] },
-      { phase: "Define", steps: ["Design brief", "Personas & scenarios", "Hero flow & wireflow", "User test results"] },
-      { phase: "Develop", steps: ["Design system", "Prototype"] }
-    ],
     howMightWe: [ "make the work of small museum staff simpler and smoother?", "streamline the workflow across the institution's different areas?", "use existing resources to give visitors a better experience?" ],
     ideation: {
       question: "How can we build a seamless workflow that maximizes museum staff efficiency? How can the platform adapt to different roles while maintaining a unified database?",
@@ -558,11 +553,6 @@ const projectsData: Record<string, any> = {
         { title: "Build and swap", text: "Each got a console built from their own picks, then tried someone else's." }
       ]
     },
-    processMap: [
-      { phase: "Research", steps: ["Webinar 1 co-design", "Full SOC component map", "Vendor analysis", "Card sorting & CISO questionnaire (14 executive cybersecurity chiefs, CTF session)"] },
-      { phase: "Define", steps: ["Analysis of card sorting & questionnaire data", "Component placement agreement (CISO & Analyst)", "Webinar 2: CISO and Analyst screens"] },
-      { phase: "Develop", steps: ["Atomic design system (tokens, atoms, molecules, organisms)", "CISO interface & conversational agent", "UX/UI project scope document with the developer team", "Developer handoff"] }
-    ],
     workspace: {
       intro: "Built from five reusable parts, a navigation rail, page header, filter bar, data table and live agent panel, so analysts never have to leave the screen.",
       src: "images/soc-workspace.jpg",
@@ -913,9 +903,6 @@ const rfCss = `
 .rf-next { font-size: 18px; font-weight: 300; color: var(--rf-muted); text-decoration: none; }
 .rf-next:hover { color: var(--rf-ink); }
 
-/* Process diagram: start box, pastel diamonds, dashed connectors */
-.rf-dd { overflow-x: auto; }
-.rf-dd svg { display: block; width: 100%; min-width: 880px; height: auto; font-family: inherit; }
 
 /* Chart cards and journey-map table */
 .rf-chart { padding: 28px 24px 24px; border: 1px solid var(--rf-line); border-radius: 16px; text-align: center; }
@@ -1498,62 +1485,6 @@ function Accordion({ items, tone = 'dark' }: { items: AccItem[]; tone?: 'dark' |
   return (
     <div className="rf-acc">
       {cols.map((c, ci) => <div key={ci} className="rf-acc-col">{c.map(pill)}</div>)}
-    </div>
-  );
-}
-
-// The double-diamond style process diagram: a dark start box, one pastel diamond per phase with its steps,
-// dashed connectors between phases and a dashed loop back to the first one.
-const DD_FILLS = ['#dbe9fb', '#f1e5fd', '#e2f3ea', '#fdf0d9'];
-function ProcessDiagram({ phases, start }: { phases: { name: string; steps: string[] }[]; start: string }) {
-  const W = 1172, startW = 140, lead = startW + 56;
-  const n = phases.length, gap = n > 2 ? 56 : 150;
-  const D = Math.min(400, (W - lead - gap * (n - 1)) / n);
-  const x0 = lead + (W - lead - (n * D + (n - 1) * gap)) / 2;
-  const cy = D / 2 + 24, H = D + 70;
-  const side = D / Math.SQRT2;
-  const centers = phases.map((_, i) => x0 + i * (D + gap) + D / 2);
-  // The step lists sit in a grid whose columns line up with the diamonds above them.
-  const cols: number[] = [x0];
-  phases.forEach((_, i) => { cols.push(D); if (i < n - 1) cols.push(gap); });
-  cols.push(W - (x0 + n * D + (n - 1) * gap));
-  const pct = (v: number) => `${(v / W) * 100}%`;
-  return (
-    <div className="rf-dd">
-      <div style={{ minWidth: 880 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Process: ${phases.map((p) => p.name).join(', ')}`}>
-          <defs>
-            {centers.map((cx, i) => <clipPath key={i} id={`rf-dd-${i}`}><rect x={cx - side / 2} y={cy - side / 2} width={side} height={side} rx={32} transform={`rotate(45 ${cx} ${cy})`} /></clipPath>)}
-            <marker id="rf-dd-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#b7b7bc" strokeWidth="1.4" /></marker>
-          </defs>
-          <rect x="0" y={cy - startW / 2} width={startW} height={startW} rx="24" fill="#444446" />
-          <text x={startW / 2} y={cy + 9} textAnchor="middle" fontSize="26" fill="#fff">{start}</text>
-          <line x1={startW + 8} x2={centers[0] - D * 0.47} y1={cy} y2={cy} stroke="#c9c9ce" strokeWidth="1.6" strokeDasharray="4 5" />
-          {centers.map((cx, i) => {
-            const left = cx - D / 2, split = left + D * 0.36;
-            return (
-              <g key={i}>
-                <rect x={cx - side / 2} y={cy - side / 2} width={side} height={side} rx={32} transform={`rotate(45 ${cx} ${cy})`} fill={DD_FILLS[i % DD_FILLS.length]} />
-                <g clipPath={`url(#rf-dd-${i})`}><line x1={split} x2={split} y1={0} y2={H} stroke="#fff" strokeWidth="5" /></g>
-                <text x={left + D * 0.215} y={cy + 11} textAnchor="middle" fontSize={D < 320 ? 28 : 34} fontWeight="300" fill="#2a2a2e">{String(i + 1).padStart(2, '0')}</text>
-                <text x={split + D * 0.06} y={cy + 8} fontSize={D < 320 ? 21 : 26} fontWeight="500" fill="#2a2a2e">{phases[i].name.replace(/ Phase$/i, '')}</text>
-                {i < n - 1 && [cy - D * 0.16, cy + D * 0.16].map((y) => <line key={y} x1={cx + D * 0.34} x2={centers[i + 1] - D * 0.34} y1={y} y2={y} stroke="#c9c9ce" strokeWidth="1.6" strokeDasharray="4 5" />)}
-              </g>
-            );
-          })}
-          {n > 1 && <path d={`M ${centers[n - 1] - D * 0.16} ${cy + D * 0.36} Q ${(centers[0] + centers[n - 1]) / 2} ${cy + D * 0.72} ${centers[0] + D * 0.18} ${cy + D * 0.34}`} fill="none" stroke="#b7b7bc" strokeWidth="1.5" strokeDasharray="14 10" markerEnd="url(#rf-dd-arrow)" />}
-        </svg>
-        <div style={{ display: 'grid', gridTemplateColumns: cols.map(pct).join(' '), marginTop: 8 }}>
-          <div />
-          {phases.map((ph, i) => (
-            <Fragment key={i}>
-              <ol className="rf-num" style={{ fontSize: 15, gap: 6, color: '#8a8a8e', paddingLeft: '1.4em' }}>{ph.steps.map((st, k) => <li key={k}>{st}</li>)}</ol>
-              {i < n - 1 && <div />}
-            </Fragment>
-          ))}
-          <div />
-        </div>
-      </div>
     </div>
   );
 }
@@ -2171,7 +2102,6 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
   const answers = (...ids: string[]) => <Answers problems={p.problems} ids={ids} />;
   const side = (a: ReactNode, b?: ReactNode) => <div className="rf-aside-stack">{a}{b}</div>;
   const ca = p.conversationalAgent, ci = p.cisoInterface, kf = p.keyFunctions;
-  const phases = p.processMap.map((ph: any) => ({ name: ph.phase, steps: ph.steps as string[] }));
   return [
     {
       title: 'Summary',
@@ -2234,7 +2164,6 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
             {p.feedback1 && <QuoteTable items={p.feedback1} />}
           </Sub>
           <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>
-          <Sub title="How the work ran" intro="From the first co-design webinar to developer handoff."><ProcessDiagram start="Problem" phases={phases} /></Sub>
         </>
       ),
     },
@@ -2376,18 +2305,7 @@ function CaseStudy({ project }: { project: any }) {
       title: 'Design Process',
       body: (
         <>
-          {p.processMap && (() => {
-            const phases = p.processMap.map((ph: any) => ({ name: ph.phase, items: (ph.items ?? ph.steps?.map((t: string) => ({ title: t })) ?? []) as { title: string; description?: string }[] }));
-            const needsDetail = phases.some((ph: any) => ph.items.some((it: any) => it.description));
-            return (
-              <>
-                <Sub title="Process">
-                  <ProcessDiagram start="Problem" phases={phases.map((ph: any) => ({ name: ph.name, steps: ph.items.map((it: any) => it.title) }))} />
-                </Sub>
-                {needsDetail && phases.map((ph: any, i: number) => <Sub key={i} title={ph.name} intro={<NumList items={ph.items} />} />)}
-              </>
-            );
-          })()}
+          {p.processMap?.map((ph: any) => <Sub key={ph.phase} title={ph.phase} intro={<NumList items={ph.items} />} />)}
           {p.benchmarking && (
             <Sub title={p.benchmarking.title} intro={p.benchmarking.description} aside={<p className="rf-note">{p.benchmarking.subtitle}</p>}>
               <div className="rf-cards">
