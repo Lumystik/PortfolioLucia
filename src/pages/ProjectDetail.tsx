@@ -6,6 +6,7 @@ import { Footer } from '../components/Footer';
 import { Fragment, useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { TaxonomyQueue, CisoMini, CisoPlugin } from '../components/SocEmbeds';
 import { MuseonApp } from '../components/MuseonApp';
+import { SmartNotes } from '../components/SmartNotes';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/src/components/ui/accordion';
 import { Button } from '@/src/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/ui/table';
@@ -344,10 +345,6 @@ const projectsData: Record<string, any> = {
     title: "Pixela",
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/pixela.png?raw=true",
     overview: "Pixela is an immersive third-person survival game where you play as an AI named Pixela, who is an unexpected anomaly in a scientific project designed to decode the minds of history's greatest artists. As Pixela, your primary objective is to escape from the scientists who have captured you, using your unique abilities to travel through the worlds of Dalí, Van Gogh and Escher.",
-    overviewMore: [
-      "Pixela started as a fairy navigating a world of technology, because fairies symbolize nature. Discussing it with the team, we began to imagine the fairy travelling through the world of artists. Then we changed the concept: she became a robot, an artificial intelligence that goes inside the brain of each artist, and the artists attack her.",
-      "Through this video game we are trying to explain the controversy between art and artificial intelligence, and the clash between what is made by humans and what is made by machines."
-    ],
     scope: "Unity3D / C# Videogame Demo",
     role: "Concept lead and programmer, 3D model of Dalí, voice recording",
     timeline: "150 hours",
@@ -2123,6 +2120,7 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
           { title: 'Story', text: 'A research project sets out to understand the minds of great artists. A programming error in its AI becomes conscious. That error is Pixela.' },
           { title: "The player's goal", text: 'Escape the scientists who hold Pixela captive by travelling through portals. The scientists stand for technology, and for losing touch with art.' },
         ]} />
+        <Sub title="How the idea changed" intro={'Pixela started as a fairy navigating a world of technology, because fairies symbolize nature. Discussing it with the team, we began to imagine the fairy travelling through the world of artists. Then we changed the concept: she became a robot, an artificial intelligence that goes inside the brain of each artist, and the artists attack her.\n\nThrough this video game we are trying to explain the controversy between art and artificial intelligence, and the clash between what is made by humans and what is made by machines.'} />
         <Sub title="Demo" intro="A minute of play through the three levels, recorded in December 2018. The captions are in Spanish and there is no sound.">
           <div className="rf-frame">
             <video src={publicUrl('images/pixela/demo.mp4')} poster={publicUrl('images/pixela/demo-poster.jpg')} aria-label="Gameplay of Pixela in the Van Gogh, Escher and Dalí levels, with each artist catching her" controls muted playsInline preload="none" style={{ aspectRatio: '16 / 9' }} />
@@ -2212,6 +2210,7 @@ function CaseStudy({ project }: { project: any }) {
     body: (
       <>
         {p.id === 'museon' && <Sub title="Try Museon"><MuseonApp /></Sub>}
+        {p.id === 'museon' && <Sub title="Say it once, and it becomes work" intro="Smart notes listens while Ester talks with a colleague, and underlines every promise it hears. Press an underlined line to pull it out as a task."><SmartNotes /></Sub>}
         {p.id !== 'museon' && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
         <div className="rf-cards" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 220px), 1fr))` }}>
           {context.length > 0 && <div className="rf-card"><h4>Context</h4><div className="rf-text">{context.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></div>}
