@@ -7,6 +7,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode, type KeyboardEve
 import { TaxonomyQueue, CisoMini, CisoPlugin } from '../components/SocEmbeds';
 import { MuseonApp } from '../components/MuseonApp';
 import { SmartNotes } from '../components/SmartNotes';
+import { AbdKiosk } from '../components/AbdKiosk';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/src/components/ui/accordion';
 import { Button } from '@/src/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/src/components/ui/table';
@@ -337,6 +338,33 @@ const projectsData: Record<string, any> = {
       { title: "Quality Assurance", desc: "Ensuring high-quality visual standards across all digital assets produced for global publishers.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/starbucks5.gif?raw=true" }
     ],
     takeaways: "Working with global brands taught me adaptability and a strong feel for attention: what makes people stop scrolling.",
+    nextProject: { title: "CEZ ARCHITETTI", link: "/project/cez" }
+  },
+
+  "cez": {
+    id: "cez",
+    title: "CEZ Architetti",
+    heroImage: "images/cez/home.jpg",
+    overview: "The website of CEZ Architetti, an architecture studio in South Tyrol. I designed and built it: the public site in three languages, and the dashboard the studio uses to keep it up to date.",
+    scope: "Website and content dashboard",
+    role: "Web designer and developer",
+    liveLink: "https://cezarchitetti.it/",
+    whatIDid: [
+      { title: "Design", text: "The CEZ letters, the photo grid, the project pages and a type system of two families, Bebas Neue and IBM Plex Sans." },
+      { title: "Front end", text: "Built in React, with motion for the intro and the grid." },
+      { title: "Dashboard", text: "The studio signs in with Google, uploads projects and PDFs, and arranges the home page by dragging projects into place." },
+      { title: "Back end", text: "Firebase holds the content. A small Express server translates each text into Italian, German and English with Gemini." }
+    ],
+    problem: "The studio's work is buildings, so the site shows photographs and drawings first and keeps the text for the project pages. It speaks Italian, German and English, and the studio updates it on its own.",
+    keyFunctions: {
+      description: "The public site, as it runs today at cezarchitetti.it.",
+      functions: [
+        { title: "A grid of buildings", description: "The home page is a wall of project photos. Visitors can filter it by type, zoom it in or out, or shuffle it.", image: "images/cez/home.jpg" },
+        { title: "Project pages", description: "Each project opens on a full-width picture with a cinematic mode, then the project sheet, the drawings and the text.", image: "images/cez/project.jpg" },
+        { title: "Every plan in black", description: "Progetti and Dettagli show each building as its plan, so the archive reads like a drawing board.", image: "images/cez/progetti.jpg" },
+        { title: "On a phone", description: "The grid becomes two columns and the project pages stack.", image: "images/cez/m-home.jpg" }
+      ]
+    },
     nextProject: { title: "AGENTIC SOC", link: "/project/soc" }
   },
 
@@ -1402,7 +1430,7 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
 // import.meta.glob makes Vite copy each file into dist and return its final URL, so GitHub Pages serves them.
 // Anything not matched falls back to the site's base path (a public/ folder), which is how the local preview works.
 // @ts-ignore: import.meta.glob is added by Vite at build time
-const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/museon-field-*.jpg', '../../images/art-beyond-dimension-*.jpg', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/abd/*.jpg', '../../images/cez/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/museon-field-*.jpg', '../../images/art-beyond-dimension-*.jpg', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const publicUrl = (path: string) => bundled[`../../${path}`] ?? `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
 function FinalVideo({ src, poster, label }: { src: string; poster?: string; label?: string }) {
@@ -2217,7 +2245,8 @@ function CaseStudy({ project }: { project: any }) {
       <>
         {p.id === 'museon' && <Sub title="Try Museon"><MuseonApp /></Sub>}
         {p.id === 'museon' && <Sub title="Say it once, and it becomes work" intro="Smart notes listens while Ester talks with a colleague, and underlines every promise it hears. Press an underlined line to pull it out as a task."><SmartNotes /></Sub>}
-        {p.id !== 'museon' && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
+        {p.id === 'art-beyond-dimension' && <Sub title="Try Art Beyond Dimension"><AbdKiosk src={(n: string) => publicUrl(`images/abd/${n}`)} /></Sub>}
+        {p.id !== 'museon' && p.id !== 'art-beyond-dimension' && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
         <div className="rf-cards" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 220px), 1fr))` }}>
           {context.length > 0 && <div className="rf-card"><h4>Context</h4><div className="rf-text">{context.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></div>}
           {goals.length > 0 && <div className="rf-card"><h4>Goals</h4><ol className="rf-ol">{goals.map((g, i) => <li key={i}>{g}</li>)}</ol></div>}
@@ -2428,7 +2457,7 @@ function CaseStudy({ project }: { project: any }) {
           {p.designSystem && <Sub title={`Built with ${p.designSystem.method}`} intro={p.designSystem.description}>{p.designSystem.tokens && <Frame src={p.designSystem.tokens.atomsImage} alt="Atoms" />}</Sub>}
           {p.keyFunctions && (
             <Sub title="Key functions" intro={p.keyFunctions.description}>
-              <FeatureRows items={p.keyFunctions.functions.map((f: any) => ({ title: f.title, description: f.description, image: f.image, visual: f.visual === 'chip' ? <CentralizedChip /> : undefined }))} />
+              <FeatureRows items={p.keyFunctions.functions.map((f: any) => ({ title: f.title, description: f.description, image: f.image && !/^https?:/.test(f.image) ? publicUrl(f.image) : f.image, visual: f.visual === 'chip' ? <CentralizedChip /> : undefined }))} />
             </Sub>
           )}
           {p.cisoInterface && (
@@ -2497,7 +2526,9 @@ function CaseStudy({ project }: { project: any }) {
               <AccordionList items={p.niceToHaves.items.map((n: any) => ({ label: n.title, blocks: [{ text: n.description }] }))} />
             </Sub>
           )}
+          {p.id === 'art-beyond-dimension' && <Sub title="Every screen, for all six paintings" intro="The full touch-screen flow in Figma: information, creation and questions for each painting."><Frame src={publicUrl('images/abd/touch-flow.jpg')} alt="The Figma board of the touch-screen flow, one coloured section per painting: Elasticità, Composition, The Lighthouse of Westkapelle, The Fourth Estate, The Bass Bottle and Portrait of Paul Guillaume" /></Sub>}
           {p.takeaways && <Sub title="Takeaways" intro={p.takeaways} />}
+          {p.id === 'art-beyond-dimension' && p.bannerImage && <Sub title="Product preview"><Frame src={p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
           {(p.finalPrototype || (p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage)) && (
             <div className={`rf-cols${p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single rf-proto-row'}`} style={{ alignItems: 'center' }}>
               {p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage && <Frame src={p.bannerImage} alt="Final interface" />}
@@ -2568,7 +2599,7 @@ export function ProjectDetail() {
               {project.finalVideo
                 // The product itself opens the page. Its caption sits right under it.
                 ? <video aria-label={project.finalVideo.caption} src={publicUrl(project.finalVideo.src)} poster={publicUrl(project.finalVideo.poster)} controls muted loop playsInline autoPlay={!reduce} preload="metadata" className="max-h-[70vh] w-full bg-black object-cover object-top" />
-                : <img fetchPriority="high" decoding="async" src={project.heroImage} alt={project.title} className="w-full h-auto object-cover max-h-[70vh]" />}
+                : <img fetchPriority="high" decoding="async" src={/^https?:/.test(project.heroImage) ? project.heroImage : publicUrl(project.heroImage)} alt={project.title} className="w-full h-auto object-cover max-h-[70vh]" />}
             </motion.div>
             {project.finalVideo && <p className="mt-3 max-w-3xl text-sm text-muted-foreground">{project.finalVideo.caption}</p>}
           </div>
@@ -2585,10 +2616,19 @@ export function ProjectDetail() {
                 <h4 className="text-muted-foreground">My Role</h4>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.role}</p>
               </div>
+              {project.timeline && (
               <div className="flex flex-col gap-2">
                 <h4 className="text-muted-foreground">Project Duration</h4>
                 <p className="text-base md:text-lg text-black leading-relaxed">{project.timeline}</p>
               </div>
+              )}
+              {project.liveLink && (
+                <div className="mt-4">
+                  <Button asChild>
+                    <a href={project.liveLink} target="_blank" rel="noopener noreferrer">Visit {project.liveLink.replace(/^https?:\/\/|\/$/g, '')}</a>
+                  </Button>
+                </div>
+              )}
               {project.team && (
                 <div className="flex flex-col gap-2">
                   <h4 className="text-muted-foreground">Team</h4>
