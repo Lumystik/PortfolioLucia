@@ -360,7 +360,7 @@ const projectsData: Record<string, any> = {
       { name: "Dalí", slug: "dali", text: "He waits at the dead ends of the maze. I modelled him in 3D." },
       { name: "Escher", slug: "escher", text: "His head is an impossible cube, the kind of shape Escher drew." }
     ],
-    takeaways: "Each level of Pixela has its own rules: a chase through Van Gogh's village, a maze for Dalí, and stairs on the walls and ceilings for Escher. Programming all three taught me to start from the artist's work and let it decide how the level plays. Leading the idea while my teammates made the graphics also taught me to explain a concept clearly enough for other people to build on it.",
+    takeaways: "Each level of Pixela has its own rules: a chase through Van Gogh's village, a maze for Dalí, and stairs on the walls and ceilings for Escher. Programming all three taught me to start from the artist's work and let it decide how the level plays. Leading the idea while my teammates made the graphics also taught me to explain a concept clearly enough for other people to build on it.\n\nI realized that game development is one of the most exciting parts of the project. It lets you plug in all the ideas and make the world you created with your team real. Implementation is like playing with dolls in a dollhouse, so to speak: it's like being a child again, experimenting with all the different mechanisms and options that Unity gives you.\n\nFrom modelling Dalí and his world in 3D to adding the sounds and setting all the 3D elements together, assembling everything was by far the most fun part for me. I find development the most satisfying part of the process, and I want to keep making video games.",
     nextProject: { title: "MUSE*ON", link: "/project/museon" }
   },
 
