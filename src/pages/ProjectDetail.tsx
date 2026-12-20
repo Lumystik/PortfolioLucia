@@ -418,13 +418,13 @@ const projectsData: Record<string, any> = {
       spacing: [4, 8, 12, 16, 24, 32],
       motion: "160 · 280 · 420 ms"
     },
-    disclosure: "Developed during my internship at AmagisTech Italia. Figures and case data are illustrative; internal product details are omitted under my confidentiality agreement.",
+    disclosure: "Made during my internship at AmagisTech Italia. Figures are illustrative, and internal details are left out under my confidentiality agreement.",
     contribution: [
-      { title: "Design System", description: "Everything from tokens to page templates, plus the handoff files for engineering." },
+      { title: "Design System", description: "Tokens to page templates, plus the handoff files." },
       { title: "Dry-run simulation", description: "I implemented the dry-run simulation." },
-      { title: "CISO plugin", description: "I implemented the browser extension, with quarterly milestones, suggested questions and on-demand reports, and the CISO Studio expanded view." },
-      { title: "Research & Prototyping", description: "I interviewed analysts, ran card sorting with CISOs and analysts, then built interactive Figma prototypes." },
-      { title: "User testing", description: "I tested the product with users and members of the company to get feedback." }
+      { title: "CISO plugin", description: "I implemented the browser extension and its CISO Studio expanded view." },
+      { title: "Research & Prototyping", description: "Analyst interviews, card sorting and interactive Figma prototypes." },
+      { title: "User testing", description: "I tested the product with users and company members." }
     ],
     team: "AmagisTech. Andrea Curcio (senior designer), Antonio Cervadoro (developer)",
     problem: "Security tools don't talk to each other, so skilled analysts lose their day to manual work.",
@@ -613,7 +613,8 @@ const projectsData: Record<string, any> = {
     takeaways: "In a dark analyst tool, structure, hierarchy and a restrained palette replace shadows and decoration. Writing the system as tokens, atoms and regions sped up handoff, and the CISO view showed one system can serve very different users.",
     // Lucia's own words; only lightly edited for flow. Keep her phrasing when changing this.
     reflection: [
-      "This was a very enriching experience: seeing the project from end to end, from the vendor analysis to discussing with the team how the backend would connect to the interface.",
+      "This is by far the most challenging project I've ever done, and I am more than grateful to AmagisTech for introducing me to this experience. I collaborated with the development team and a senior designer, we held user workshops, and we designed for analysts and CISOs. I learned about cybersecurity so I could collaborate in creating the SOC, and I saw a product developed end to end.",
+      "From the vendor analysis to discussing with the team how the backend would connect to the interface, it was a very enriching experience.",
       "Interviewing people, detecting patterns, embracing uncertainty and still finding the missing piece was one of the most rewarding experiences I've had. I'm deeply thankful for it.",
       "I am very passionate about how far UX and UI can go in solving the mystery behind the lack of trust towards the black box: how AI agents work underneath the surface.",
       "We saw that a one-size-fits-all model is only one foundation out of the many that make up a product. It matters for one section, but it leaves the other aspects out.",
@@ -1066,7 +1067,7 @@ const rfCss = `
 .rf .rf-steps { list-style: none; margin: 0 0 48px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .rf-steps li { padding: 0; }
 
-.rf .rf-steps p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--rf-muted); }
+.rf .rf-steps p { margin: 0; font-size: 16px; line-height: 1.5; color: #5c5b5b; }
 @media (max-width: 900px) { .rf .rf-steps { grid-template-columns: 1fr; gap: 20px; } }
 @media (max-width: 900px) { .rf-feedback { grid-template-columns: minmax(0, 1fr); } .rf-feedback li { padding: 22px; } .rf .rf-feedback blockquote { font-size: 19px; } }
 .rf-reflection { display: grid; gap: 22px; max-width: 860px; }
@@ -1172,6 +1173,8 @@ const rfCss = `
 .rf-editorial .rf-ws-values p, .rf-editorial .rf-ap-legend p, .rf-editorial .rf-pe-about, .rf-editorial .rf-pe-needs li { font-size: 16px; font-weight: 400; }
 .rf-editorial .rf-pe-row { gap: 24px; }
 .rf-editorial .rf-pe-body { margin-top: 0; padding-top: 24px; }
+.rf-pe-row.rf-pe-body { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 901px) { .rf .rf-pe-needs-only .rf-pe-needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } .rf .rf-pe-needs-only .rf-pe-needs li { border: 0; padding: 0; } }
 .rf-editorial .rf-pe-quote { font-size: 24px; }
 .rf-editorial .rf-ds { padding: 24px; gap: 24px; border-radius: 6px; }
 .rf-editorial .rf-ds-ramp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1653,11 +1656,7 @@ function PersonaTabs({ personas }: { personas: any[] }) {
           <blockquote className="rf-pe-quote">“{u.quote}”</blockquote>
         </div>
         <div className="rf-pe-row rf-pe-body">
-          <div>
-            <h4 className="rf-pe-label">{u.pronoun ? `Who ${u.pronoun} is` : `About ${u.name}`}</h4>
-            <p className="rf-pe-about">{u.about ?? u.bio}</p>
-          </div>
-          <div>
+          <div className="rf-pe-needs-only">
             <h4 className="rf-pe-label">{u.pronoun ? `What ${u.pronoun} needs` : `What ${u.name} needs`}</h4>
             <ul className="rf-pe-needs">
               {(u.wants ?? u.needs.map((n: string) => ({ text: n }))).map((w: { lead?: string; text: string }) => (
@@ -1830,7 +1829,13 @@ function QuoteTable({ items }: { items: Quote[] }) {
   const group = (who: string) => (counts[who] > 1 ? who : 'Other roles');
   const groups = [...new Set(items.map((it) => group(it.who)))];
   const [pick, setPick] = useState('All');
-  const shown = pick === 'All' ? items : items.filter((it) => group(it.who) === pick);
+  const [all, setAll] = useState(false);
+  const filtered = pick === 'All' ? items : items.filter((it) => group(it.who) === pick);
+  // Three rows by default, one from each area first, so every theme is seen before the rest.
+  const areas = [...new Set(filtered.map((it) => it.area ?? ''))];
+  const firstPicks = new Set<Quote>();
+  for (let round = 0; firstPicks.size < Math.min(3, filtered.length); round++) areas.forEach((a) => { const r = filtered.filter((it) => (it.area ?? '') === a)[round]; if (r && firstPicks.size < 3) firstPicks.add(r); });
+  const shown = all ? filtered : filtered.filter((it) => firstPicks.has(it));
   const plural = (g: string) => (g === 'Other roles' ? g : `${g}s`);
   return (
     <div className="flex flex-col gap-4">
@@ -1861,6 +1866,7 @@ function QuoteTable({ items }: { items: Quote[] }) {
           ))}
         </TableBody>
       </Table>
+      {filtered.length > 3 && <Button variant="outline" className="self-start" onClick={() => setAll((v) => !v)} aria-expanded={all}>{all ? 'Show fewer' : `Show all ${filtered.length}`}</Button>}
     </div>
   );
 }
@@ -1947,7 +1953,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       title: 'Summary',
       body: (
         <>
-          <Rows items={[{ title: 'Context', text: p.problem }, { title: 'Goal', text: p.goal ?? p.question }]} />
+          <Rows items={[{ title: 'Context', text: p.problemIntro ? `${p.problemIntro} ${p.problem}` : p.problem }, { title: 'Goal', text: p.goal ?? p.question }]} />
           {p.productMoment && <Sub title={p.productMoment.title} intro={p.productMoment.intro} />}
           <Sub title="What I did" intro={p.disclosure}>
             <Rows items={p.contribution.map((c: any) => ({ title: c.title, text: c.description }))} />
@@ -1959,8 +1965,8 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       title: 'The Problem',
       body: (
         <>
-          <Sub title="Where it started" intro={p.problemIntro}><ToolSprawl /></Sub>
-          <Sub title="Who it is for" intro="Analysts and CISOs come to it with different decisions to make. The three personas are workshop participants, with names changed and companies left out. Pick one for the full profile.">
+          <Sub title="Where it started"><ToolSprawl /></Sub>
+          <Sub title="Who it is for" intro="The three personas are workshop participants, with names changed. Pick one to see what they need.">
             <Rows items={p.audiences.map((a: any) => ({ title: a.title, text: a.description }))} />
             <div className="rf-personas-gap" />
             <PersonaTabs personas={p.personas} />
