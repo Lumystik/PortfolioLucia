@@ -21,7 +21,12 @@ const projectsData: Record<string, any> = {
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/988251ade7a50360d870b2b630818e7291a7d458/images/museon_hero.jpg?raw=true",
     overview: "Developing an all-in-one software for small museum staff that aims to streamline the workflow and improve the management of different areas of the institution, in order to optimize current museum resources.",
     scope: "End-to-End App",
-    role: "UX Research, Branding, UX/UI Design",
+    role: "UX field research, collection categorisation, mobile prototype design",
+    whatIDid: [
+      { title: "UX field research", text: "I did the UX field investigation." },
+      { title: "Collection", text: "I categorised every single element in the museum for the collection." },
+      { title: "Mobile prototype", text: "I designed the mobile prototype." }
+    ],
     timeline:"4 months",
     team: "Lucia Medina, Martina Braidotti, Ilario Pedone, Agnese Rosselli, Mark Waisara",
     prototypeLink: "https://www.figma.com/proto/16viMWZsHOU9SkmpbSpTd5/FINAL-UI-spaced?node-id=2248-9671&starting-point-node-id=703%3A8427&scaling=scale-down&content-scaling=fixed&t=aO2g8BW8sOtXyiVT-1",
@@ -125,7 +130,13 @@ const projectsData: Record<string, any> = {
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/0e95408be9b5b18ff336921926c7889c41d95380/images/hero_dimension.jpg?raw=true",
     overview: "An immersive museum experience that helps young adults engage with art through interaction, AI integration, and playful learning.",
     scope: "Digital Experience & Totem Interface",
-    role: "Digital and Interaction Design",
+    role: "Digital and Interaction Design, Motion Animation",
+    whatIDid: [
+      { title: "Motion animations", text: "I created the motion animations." },
+      { title: "Intro page", text: "I made the intro page." },
+      { title: "Tools", text: "After Effects, Premiere and Figma." }
+    ],
+    photo: { src: "images/art-beyond-dimension-room.jpg", alt: "Six people around a table with laptops in a dark room, with colourful art prints on the walls", caption: "Around the table, with prints on the walls" },
     timeline: "6 months · Master’s studio project",
     team: "Razieh Soleimani, Lucia Medina, Marjan Mehrabi, Fatemeh Khoshbazan",
     prototypeLink: "https://www.figma.com/proto/FnFqrWBxyChSOdL3aVzV9A/Prototype?node-id=616-1965&starting-point-node-id=564%3A1942&t=bIX74fMjWA7kTArF-1",
@@ -308,6 +319,10 @@ const projectsData: Record<string, any> = {
     overview: "At Seedtag, I designed interactive rich media campaigns for multiple global brands across automotive, food, beverage, and lifestyle sectors, combining visual design, animation, and digital storytelling.",
     scope: "Ad Tech (HTML5/JS)",
     role: "Digital Designer / Frontend Dev (AI Tools)",
+    whatIDid: [
+      { title: "Design", text: "I designed these ads." },
+      { title: "Interaction", text: "I programmed their interaction." }
+    ],
     timeline: "150+ Campaigns",
     responsibilities: [
       { title: "Creative Development", desc: "Designing interactive, high-impact ad formats (rich media) that are tailored to the context of the content, moving beyond static ads.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/car2.gif?raw=true" },
@@ -401,8 +416,10 @@ const projectsData: Record<string, any> = {
     disclosure: "Developed during my internship at AmagisTech Italia. Figures and case data are illustrative; internal product details are omitted under my confidentiality agreement.",
     contribution: [
       { title: "Design System", description: "Everything from tokens to page templates, plus the handoff files for engineering." },
-      { title: "CISO Interface", description: "A browser extension with quarterly milestones, suggested questions and on-demand reports." },
-      { title: "Research & Prototyping", description: "Ran card sorting with CISOs and analysts, then built interactive Figma prototypes." }
+      { title: "Dry-run simulation", description: "I implemented the dry-run simulation." },
+      { title: "CISO plugin", description: "I implemented the browser extension, with quarterly milestones, suggested questions and on-demand reports, and the CISO Studio expanded view." },
+      { title: "Research & Prototyping", description: "I interviewed analysts, ran card sorting with CISOs and analysts, then built interactive Figma prototypes." },
+      { title: "User testing", description: "I tested the product with users and members of the company to get feedback." }
     ],
     team: "AmagisTech. Andrea Curcio (senior designer), Antonio Cervadoro (developer)",
     problem: "Security tools don't talk to each other, so skilled analysts lose their day to manual work.",
@@ -1372,7 +1389,7 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
 // import.meta.glob makes Vite copy each file into dist and return its final URL, so GitHub Pages serves them.
 // Anything not matched falls back to the site's base path (a public/ folder), which is how the local preview works.
 // @ts-ignore: import.meta.glob is added by Vite at build time
-const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/art-beyond-dimension-*.jpg', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const publicUrl = (path: string) => bundled[`../../${path}`] ?? `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
 function FinalVideo({ src, poster, label }: { src: string; poster?: string; label?: string }) {
@@ -2188,6 +2205,8 @@ function CaseStudy({ project }: { project: any }) {
             </div>
           </Sub>
         )}
+        {p.whatIDid && <Sub title="What I did"><Rows items={p.whatIDid} /></Sub>}
+        {p.photo && <Sub><Frame src={publicUrl(p.photo.src)} alt={p.photo.alt} caption={p.photo.caption} /></Sub>}
         {p.video && <div className="rf-frame"><video src={p.video} controls playsInline preload="metadata" /></div>}
       </>
     ),
