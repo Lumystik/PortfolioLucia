@@ -121,7 +121,7 @@ const projectsData: Record<string, any> = {
     finalPrototype: {
       link: "https://www.figma.com/proto/16viMWZsHOU9SkmpbSpTd5/FINAL-UI-spaced?node-id=2248-9671&starting-point-node-id=703%3A8427&scaling=scale-down&content-scaling=fixed&t=aO2g8BW8sOtXyiVT-1",
     },
-    takeaways: "Research came first. A month of staff interviews and organisational mapping let us define the problem top-down before designing.",
+    takeaways: "Research came first. A month of staff interviews and organisational mapping let us define the problem top-down before designing.\n\nThis project made me confront the importance of usability on mobile devices. They are the devices people use the most, and I realized they were going to be the most practical way for the staff to communicate, so I had to take special care with them. It was important to focus on size, with text size as one of the most important usability elements.\n\nIt would have been nice to test the application further with all the staff, but we managed to show it to the director of the museum, and to show it to our mentors and discuss it with them.\n\nIn the end, I enjoyed the research: gathering information and structuring it in a way I could present to my team. I particularly enjoyed the focus on the user experience.",
     nextProject: {
       title: "ART BEYOND DIMENSION",
       link: "/project/art-beyond-dimension",
