@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import cezThumb from '../../images/cez/home.jpg';
 
 const projects = [
   {
@@ -40,6 +41,14 @@ const projects = [
     description: "Interactive ad creatives for global brands.",
     image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/carseedtag2.png?raw=true",
     link: "/project/seedtag"
+  },
+  {
+    id: "cez",
+    title: "CEZ Architetti",
+    tags: "Web design & development",
+    description: "The website of an architecture studio in South Tyrol, in three languages, with a dashboard the studio uses to update it. Designed and built by me.",
+    image: cezThumb,
+    link: "/project/cez"
   },
   {
     id: "pixela",
