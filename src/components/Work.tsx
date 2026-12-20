@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import cezThumb from '../../images/cez/home.jpg';
 
-const projects = [
+export const projects = [
   {
     id: "soc",
     title: "Agentic SOC",
