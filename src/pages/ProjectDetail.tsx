@@ -190,7 +190,7 @@ const projectsData: Record<string, any> = {
     finalPrototype: {
       link: "https://www.figma.com/proto/FnFqrWBxyChSOdL3aVzV9A/Prototype?node-id=564-1942&starting-point-node-id=564%3A1942&t=qxU8emggwdYKJFm1-1",
     },
-    takeaways: "Information Architecture is the core of projects; the skeleton where design takes place as an intuitive experience.",
+    takeaways: "Information Architecture is the core of projects; the skeleton where design takes place as an intuitive experience.\n\nThis was a project in which I experienced a lot of imposter syndrome. The challenge was to predict the next 10 years, and how artificial intelligence could be used to explain art to young people through something other than mobile devices.\n\nWe wanted to make the museum interactive and the whole experience a memory for them, because we believed that interacting with the world around you is a way to learn from it. Our statement was that young people now need not only to observe, but to feel, to touch, to experiment. We had seen people focusing more on taking pictures and using their phones than on immersing themselves in the story of each painting. Beyond that problem, we also realized what a fun way of learning can be.\n\nWhat I take with me is that artificial intelligence is a tool that can be used for learning. Museums have a lot to offer, and technology should help them. At the same time, as a UX designer I still have to collaborate, bring the research side, and not be afraid of discussing ideas. This is part of dealing with uncertainty in a field that demands finding a direction in the middle of it.",
     nextProject: {
       title: "FILMS FOUNDATION",
       link: "/project/films-foundation"
