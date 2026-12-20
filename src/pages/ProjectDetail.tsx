@@ -324,13 +324,13 @@ const projectsData: Record<string, any> = {
     id: "pixela",
     title: "Pixela",
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/pixela.png?raw=true",
-    overview: "Pixela is an immersive first-person survival game where you play as an AI named Pixela, who is an unexpected anomaly in a scientific project designed to decode the minds of history's greatest artists. As Pixela, your primary objective is to escape from the scientists who have captured you, using your unique abilities to travel through the worlds of Dalí, Van Gogh and Escher.",
+    overview: "Pixela is an immersive third-person survival game where you play as an AI named Pixela, who is an unexpected anomaly in a scientific project designed to decode the minds of history's greatest artists. As Pixela, your primary objective is to escape from the scientists who have captured you, using your unique abilities to travel through the worlds of Dalí, Van Gogh and Escher.",
     scope: "Unity3D / C# Videogame Demo",
     role: "Concept lead and programmer, 3D model of Dalí, voice recording",
     timeline: "150 hours",
-    team: "Lucía Medina, Berenice Castro, Loris Karam, Sofía Márzquez",
+    team: "Lucía Medina, Berenice Castro, Loris Karam, Sofía Márquez",
     levels: [
-      { title: "Vincent van Gogh", description: "Get into Van Gogh's bedroom and find the way out to reach the portal. He chases you through the room, threatening to cut off your ear.", image: "images/pixela/room-van-gogh.jpg" },
+      { title: "Vincent van Gogh", description: "Cross the village to Van Gogh's bedroom and find the portal there. He chases you on the way, threatening to cut off your ear.", image: "images/pixela/room-van-gogh.jpg" },
       { title: "Salvador Dalí", description: "Find the right way through the maze to reach the portal. A dead end can hide an object from one of Dalí's paintings, or Dalí himself, and meeting either one kills you.", image: "images/pixela/room-dali.jpg" },
       { title: "M. C. Escher", description: "Find the portal in a place where stairs run along the walls and ceilings. Villains follow you, and you die if they catch you.", image: "images/pixela/room-escher.jpg" }
     ],
@@ -340,7 +340,7 @@ const projectsData: Record<string, any> = {
       { name: "Dalí", slug: "dali", text: "He waits at the dead ends of the maze. I modelled him in 3D." },
       { name: "Escher", slug: "escher", text: "His head is an impossible cube, the kind of shape Escher drew." }
     ],
-    takeaways: "Each level of Pixela has its own rules: a chase in Van Gogh's bedroom, a maze for Dalí, and stairs on the walls and ceilings for Escher. Programming all three taught me to start from the artist's work and let it decide how the level plays. Leading the idea while my teammates made the graphics also taught me to explain a concept clearly enough for other people to build on it.",
+    takeaways: "Each level of Pixela has its own rules: a chase through Van Gogh's village, a maze for Dalí, and stairs on the walls and ceilings for Escher. Programming all three taught me to start from the artist's work and let it decide how the level plays. Leading the idea while my teammates made the graphics also taught me to explain a concept clearly enough for other people to build on it.",
     nextProject: { title: "MUSE*ON", link: "/project/museon" }
   },
 
@@ -2093,6 +2093,11 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
           { title: 'Story', text: 'A research project sets out to understand the minds of great artists. A programming error in its AI becomes conscious. That error is Pixela.' },
           { title: "The player's goal", text: 'Escape the scientists who hold Pixela captive by travelling through portals. The scientists stand for technology, and for losing touch with art.' },
         ]} />
+        <Sub title="Demo" intro="A minute of play through the three levels, recorded in December 2018. The captions are in Spanish and there is no sound.">
+          <div className="rf-frame">
+            <video src={publicUrl('images/pixela/demo.mp4')} poster={publicUrl('images/pixela/demo-poster.jpg')} aria-label="Gameplay of Pixela in the Van Gogh, Escher and Dalí levels, with each artist catching her" controls muted playsInline preload="none" style={{ aspectRatio: '16 / 9' }} />
+          </div>
+        </Sub>
         <Sub title="What I did" intro="I led the idea and programmed the whole game. My teammates created the graphics.">
           <Rows items={[
             { title: 'Idea', text: 'I led the concept: an AI escaping through the minds of three artists.' },
