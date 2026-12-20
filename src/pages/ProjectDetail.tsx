@@ -2167,6 +2167,13 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
         </Sub>
       </>
     ) },
+    { title: 'Making of', body: (
+      <Sub intro="How the game came together in 2018, from the script and character design to 3D modelling, animation, Unity and audio. The captions are in Spanish and there is no sound.">
+        <div className="rf-frame">
+          <video src={publicUrl('images/pixela/making-of.mp4')} poster={publicUrl('images/pixela/making-of-poster.jpg')} aria-label="The team making Pixela: storyboards, character drawings, 3D models, animation tests, Unity scenes and audio editing" controls muted playsInline preload="none" style={{ aspectRatio: '16 / 9' }} />
+        </div>
+      </Sub>
+    ) },
     { title: 'Takeaways', body: <Sub intro={p.takeaways} /> },
   ];
 }
