@@ -348,6 +348,7 @@ const projectsData: Record<string, any> = {
     overview: "The website of CEZ Architetti, an architecture studio in South Tyrol. I designed and built it: the public site in three languages, and the dashboard the studio uses to keep it up to date.",
     scope: "Website and content dashboard",
     role: "Web designer and developer",
+    timeline: "2026",
     liveLink: "https://cezarchitetti.it/",
     whatIDid: [
       { title: "Design", text: "The CEZ letters, the photo grid, the project pages and a type system of two families, Bebas Neue and IBM Plex Sans." },
