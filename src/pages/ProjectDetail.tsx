@@ -340,7 +340,7 @@ const projectsData: Record<string, any> = {
       { name: "Dalí", slug: "dali", text: "He waits at the dead ends of the maze. I modelled him in 3D." },
       { name: "Escher", slug: "escher", text: "His head is an impossible cube, the kind of shape Escher drew." }
     ],
-    takeaways: "Integrating AI into game mechanics opened up new possibilities for dynamic art generation, creating a unique experience for every player.",
+    takeaways: "Each level of Pixela has its own rules: a chase in Van Gogh's bedroom, a maze for Dalí, and stairs on the walls and ceilings for Escher. Programming all three taught me to start from the artist's work and let it decide how the level plays. Leading the idea while my teammates made the graphics also taught me to explain a concept clearly enough for other people to build on it.",
     nextProject: { title: "MUSE*ON", link: "/project/museon" }
   },
 
