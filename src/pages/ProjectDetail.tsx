@@ -190,7 +190,7 @@ const projectsData: Record<string, any> = {
     finalPrototype: {
       link: "https://www.figma.com/proto/FnFqrWBxyChSOdL3aVzV9A/Prototype?node-id=564-1942&starting-point-node-id=564%3A1942&t=qxU8emggwdYKJFm1-1",
     },
-    takeaways: "Information Architecture is the core of projects; the skeleton where design takes place as an intuitive experience.\n\nThis was a project in which I experienced a lot of imposter syndrome. The challenge was to predict the next 10 years, and how artificial intelligence could be used to explain art to young people through something other than mobile devices.\n\nWe wanted to make the museum interactive and the whole experience a memory for them, because we believed that interacting with the world around you is a way to learn from it. Our statement was that young people now need not only to observe, but to feel, to touch, to experiment. We had seen people focusing more on taking pictures and using their phones than on immersing themselves in the story of each painting. Beyond that problem, we also realized what a fun way of learning can be.\n\nWhat I take with me is that artificial intelligence is a tool that can be used for learning. Museums have a lot to offer, and technology should help them. At the same time, as a UX designer I still have to collaborate, bring the research side, and not be afraid of discussing ideas. This is part of dealing with uncertainty in a field that demands finding a direction in the middle of it.",
+    takeaways: "Information Architecture is the core of projects; the skeleton where design takes place as an intuitive experience.\n\nI experienced a lot of imposter syndrome on this project. The brief asked us to look 10 years ahead and imagine how artificial intelligence could explain art to young people through something other than mobile devices. No research could prove a prediction like that right, and I mistook that uncertainty for a lack of ability. Looking back, the doubt came with the size of the question.\n\nWe wanted to make the museum interactive and the whole experience a memory, because we believed that interacting with the world around you is a way to learn from it. Our statement was that young people need to feel, touch and experiment as well as observe. We had seen people focus more on taking pictures and using their phones than on immersing themselves in the story of each painting. Working on that problem also showed us how fun learning can be.\n\nWhat I take with me is that artificial intelligence can be a tool for learning. Museums have a lot to offer, and technology should help them. As a UX designer, my part is to collaborate, bring the research and not be afraid to discuss ideas, even before I feel sure of them. Design often asks you to find a direction in the middle of uncertainty.",
     nextProject: {
       title: "FILMS FOUNDATION",
       link: "/project/films-foundation"
@@ -333,7 +333,6 @@ const projectsData: Record<string, any> = {
       { title: "Creative Development", desc: "Designing interactive, high-impact ad formats (rich media) that are tailored to the context of the content, moving beyond static ads.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/car2.gif?raw=true" },
       { title: "AI Integration", desc: "Modifying and enhancing creatives utilizing proprietary Neuro-Contextual AI ('Liz') to optimize, rather than replace, human design.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/car3.gif?raw=true" },
       { title: "Animation & Interactivity", desc: "Adding captivating animations to boost user attention and engagement, turning assets into interactive experiences.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/car4.gif?raw=true" },
-      { title: "Collaboration", desc: "Working with sales teams and CSMs to align creatives with client objectives and campaign strategies.", image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80" },
       { title: "Quality Assurance", desc: "Ensuring high-quality visual standards across all digital assets produced for global publishers.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/starbucks5.gif?raw=true" }
     ],
     takeaways: "Working with global brands taught me adaptability and a strong feel for attention: what makes people stop scrolling.",
@@ -345,6 +344,10 @@ const projectsData: Record<string, any> = {
     title: "Pixela",
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/pixela.png?raw=true",
     overview: "Pixela is an immersive third-person survival game where you play as an AI named Pixela, who is an unexpected anomaly in a scientific project designed to decode the minds of history's greatest artists. As Pixela, your primary objective is to escape from the scientists who have captured you, using your unique abilities to travel through the worlds of Dalí, Van Gogh and Escher.",
+    overviewMore: [
+      "Pixela started as a fairy navigating a world of technology, because fairies symbolize nature. Discussing it with the team, we began to imagine the fairy travelling through the world of artists. Then we changed the concept: she became a robot, an artificial intelligence that goes inside the brain of each artist, and the artists attack her.",
+      "Through this video game we are trying to explain the controversy between art and artificial intelligence, and the clash between what is made by humans and what is made by machines."
+    ],
     scope: "Unity3D / C# Videogame Demo",
     role: "Concept lead and programmer, 3D model of Dalí, voice recording",
     timeline: "150 hours",
@@ -1183,6 +1186,11 @@ const rfCss = `
 .rf-editorial .rf-proto-head { background: #f5f5f5; border-radius: 4px; font-size: 16px; }
 .rf-editorial .rf-proto-title { font-size: 24px; color: #111; }
 .rf-editorial .rf-proto-note { font-size: 16px; }
+.rf-editorial .rf-proto-row { max-width: none; }
+.rf-editorial .rf-proto-row .rf-proto { width: 100%; max-width: 764px; margin-inline: auto; }
+.rf-editorial .rf-next { display: inline-flex; align-items: center; min-height: 44px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #111; text-decoration: none; }
+.rf-editorial .rf-next:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.rf-editorial .rf-next:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 2px; }
 @media (max-width: 1250px) {
   .rf-editorial .rf-layout { display: block; width: min(1120px, calc(100% - 48px)); }
   .rf-editorial .rf-index { z-index: 15; background: white; padding: 8px 0; border-bottom: 1px solid var(--rf-line); overflow-x: auto; max-height: none; }
@@ -1727,8 +1735,8 @@ function CaseShell({ p, sections }: { p: any; sections: { title: string; body: R
           {sections.map((s, i) => <Section key={`${p.id}-${s.title}`} n={i} title={s.title}>{s.body}</Section>)}
           <div className="flex flex-col gap-6 pt-16">
             {p.timeline?.toLowerCase().includes('ongoing') && <p>Work in progress. The platform is still being built.</p>}
-            <div className="flex flex-wrap gap-3">
-              {p.nextProject && <Button asChild><Link to={p.nextProject.link}>Next: {titleCase(p.nextProject.title)}</Link></Button>}
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+              {p.nextProject && <Link className="rf-next" to={p.nextProject.link}>Next: {titleCase(p.nextProject.title)}</Link>}
               <Button asChild variant="outline"><Link to="/#work">All projects</Link></Button>
             </div>
           </div>
@@ -2486,14 +2494,14 @@ function CaseStudy({ project }: { project: any }) {
           )}
           {p.takeaways && <Sub title="Takeaways" intro={p.takeaways} />}
           {(p.finalPrototype || (p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage)) && (
-            <div className={`rf-cols${p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single'}`} style={{ alignItems: 'center' }}>
+            <div className={`rf-cols${p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single rf-proto-row'}`} style={{ alignItems: 'center' }}>
               {p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage && <Frame src={p.bannerImage} alt="Final interface" />}
               {p.finalPrototype && (
                 <div className="rf-proto">
                   <p className="rf-proto-head">Final prototype</p>
                   <p className="rf-proto-title">{titleCase(p.title)}</p>
-                  <p className="rf-proto-note">The interactive version, in Figma.</p>
-                  <Button asChild><a href={p.finalPrototype.link} target="_blank" rel="noopener noreferrer">Run prototype</a></Button>
+                  <p className="rf-proto-note">The interactive version.</p>
+                  <Button asChild><a href={p.finalPrototype.link} target="_blank" rel="noopener noreferrer">Run prototype in Figma</a></Button>
                 </div>
               )}
             </div>
@@ -2613,6 +2621,7 @@ export function ProjectDetail() {
               >
                 {project.overview}
               </motion.p>
+              {project.overviewMore?.map((t: string) => <p key={t} className="max-w-3xl text-base leading-relaxed text-black md:text-lg">{t}</p>)}
             </div>
           </div>
         </section>
