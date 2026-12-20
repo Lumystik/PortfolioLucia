@@ -27,6 +27,11 @@ const projectsData: Record<string, any> = {
       { title: "Collection", text: "I categorised every single element in the museum for the collection." },
       { title: "Mobile prototype", text: "I designed the mobile prototype." }
     ],
+    fieldPhotos: [
+      { src: "images/museon-field-garments.jpg", alt: "Two kimono-style garments on display: one black with bright painted strokes, one black and white on a mannequin", caption: "Kimono-style garments on display" },
+      { src: "images/museon-field-board.jpg", alt: "A laptop showing a brainstorming board with photos of wooden silk equipment and notes describing each object", caption: "Describing the objects on our brainstorming board" },
+      { src: "images/museon-field-presentation.jpg", alt: "A projected slide titled Silk Museum of Tomorrow, 11 projects designed by students of the MSc in Digital Interaction Design at Politecnico di Milano", caption: "The Silk Museum of Tomorrow presentation, Como, 14 June 2024" }
+    ],
     timeline:"4 months",
     team: "Lucia Medina, Martina Braidotti, Ilario Pedone, Agnese Rosselli, Mark Waisara",
     prototypeLink: "https://www.figma.com/proto/16viMWZsHOU9SkmpbSpTd5/FINAL-UI-spaced?node-id=2248-9671&starting-point-node-id=703%3A8427&scaling=scale-down&content-scaling=fixed&t=aO2g8BW8sOtXyiVT-1",
@@ -1389,7 +1394,7 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
 // import.meta.glob makes Vite copy each file into dist and return its final URL, so GitHub Pages serves them.
 // Anything not matched falls back to the site's base path (a public/ folder), which is how the local preview works.
 // @ts-ignore: import.meta.glob is added by Vite at build time
-const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/art-beyond-dimension-*.jpg', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/museon-field-*.jpg', '../../images/art-beyond-dimension-*.jpg', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const publicUrl = (path: string) => bundled[`../../${path}`] ?? `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
 function FinalVideo({ src, poster, label }: { src: string; poster?: string; label?: string }) {
@@ -2213,6 +2218,16 @@ function CaseStudy({ project }: { project: any }) {
           </Sub>
         )}
         {p.whatIDid && <Sub title="What I did"><Rows items={p.whatIDid} /></Sub>}
+        {p.fieldPhotos && (
+          <Sub title="In the field">
+            <div className="grid items-start gap-6 md:grid-cols-2">
+              <Frame {...p.fieldPhotos[0]} src={publicUrl(p.fieldPhotos[0].src)} />
+              <div className="grid gap-6">
+                {p.fieldPhotos.slice(1).map((f: any) => <Frame key={f.src} {...f} src={publicUrl(f.src)} />)}
+              </div>
+            </div>
+          </Sub>
+        )}
         {p.photo && <Sub><Frame src={publicUrl(p.photo.src)} alt={p.photo.alt} caption={p.photo.caption} /></Sub>}
         {p.video && <div className="rf-frame"><video src={p.video} controls playsInline preload="metadata" /></div>}
       </>
