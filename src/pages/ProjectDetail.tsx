@@ -326,16 +326,20 @@ const projectsData: Record<string, any> = {
     heroImage: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/pixela.png?raw=true",
     overview: "Pixela is an immersive first-person survival game where you play as an AI named Pixela, who is an unexpected anomaly in a scientific project designed to decode the minds of history's greatest artists. As Pixela, your primary objective is to escape from the scientists who have captured you, using your unique abilities to travel through the worlds of Dalí, Van Gogh and Escher.",
     scope: "Unity3D / C# Videogame Demo",
-    role: "Game Designer & Developer (AI Integration)",
+    role: "Concept lead and programmer, 3D model of Dalí, voice recording",
     timeline: "150 hours",
-    keyFunctions: {
-      description: "GAME MECHANICS: Travel through the minds of history's greatest artists, each with unique challenges and environments.",
-      functions: [
-        { title: "VINCENT VAN GOGH", description: "Find the exit in Van Gogh's bedroom to reach the portal while he chases you, threatening your ear.", image: "https://images.unsplash.com/photo-1580136608260-4eb11f4b24fe?w=800&q=80" },
-        { title: "SALVADOR DALÍ", description: "Correctly navigate through the maze to find the portal and try to find an object from Dalí's paintings to escape.", image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=800&q=80" },
-        { title: "M. C. ESCHER", description: "Find the portal along a path of altered reality, with stairs on walls and ceilings and villains on your heels.", image: "https://images.unsplash.com/photo-1550684376-efcbd6e3f031?w=800&q=80" }
-      ]
-    },
+    team: "Lucía Medina, Berenice Castro, Loris Karam, Sofía Márzquez",
+    levels: [
+      { title: "Vincent van Gogh", description: "Get into Van Gogh's bedroom and find the way out to reach the portal. He chases you through the room, threatening to cut off your ear.", image: "images/pixela/room-van-gogh.jpg" },
+      { title: "Salvador Dalí", description: "Find the right way through the maze to reach the portal. A dead end can hide an object from one of Dalí's paintings, or Dalí himself, and meeting either one kills you.", image: "images/pixela/room-dali.jpg" },
+      { title: "M. C. Escher", description: "Find the portal in a place where stairs run along the walls and ceilings. Villains follow you, and you die if they catch you.", image: "images/pixela/room-escher.jpg" }
+    ],
+    characters: [
+      { name: "Pixela", slug: "pixela", text: "The player's character. She is an AI who became conscious through a programming error, and one of her eyes is different from the other." },
+      { name: "Van Gogh", slug: "van-gogh", text: "He hunts the player in the bedroom level. The red hair and beard come from his self-portraits." },
+      { name: "Dalí", slug: "dali", text: "He waits at the dead ends of the maze. I modelled him in 3D." },
+      { name: "Escher", slug: "escher", text: "His head is an impossible cube, the kind of shape Escher drew." }
+    ],
     takeaways: "Integrating AI into game mechanics opened up new possibilities for dynamic art generation, creating a unique experience for every player.",
     nextProject: { title: "MUSE*ON", link: "/project/museon" }
   },
@@ -1368,7 +1372,7 @@ function BarCard({ title, bars, unit }: { title: string; bars: { label: string; 
 // import.meta.glob makes Vite copy each file into dist and return its final URL, so GitHub Pages serves them.
 // Anything not matched falls back to the site's base path (a public/ folder), which is how the local preview works.
 // @ts-ignore: import.meta.glob is added by Vite at build time
-const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const bundled = import.meta.glob(['../../images/deck/*.jpg', '../../images/soc-*.{jpg,png}', '../../images/museon-ia.png', '../../images/pixela/*.{jpg,mp4}', '../../videos/soc-*.{mp4,jpg}'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const publicUrl = (path: string) => bundled[`../../${path}`] ?? `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/${path}`;
 
 function FinalVideo({ src, poster, label }: { src: string; poster?: string; label?: string }) {
@@ -2059,12 +2063,99 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
 }
 
 // The SOC screens are real snapshots of the product; they sit in the same frames as every other image.
+// Pixela: each character's finished model, with the drawing it was modelled from.
+function CharacterTabs({ items }: { items: { name: string; slug: string; text: string }[] }) {
+  return (
+    <Tabs defaultValue={items[0].slug} className="gap-6">
+      <TabsList variant="line" aria-label="Characters" className="max-sm:gap-5">
+        {items.map((c) => <TabsTrigger key={c.slug} value={c.slug}>{c.name}</TabsTrigger>)}
+      </TabsList>
+      {items.map((c) => (
+        <TabsContent key={c.slug} value={c.slug} className="flex flex-col gap-6">
+          <p className="rf-text max-w-prose">{c.text}</p>
+          <div className="grid gap-6 md:grid-cols-2">
+            <Frame src={publicUrl(`images/pixela/blueprint-${c.slug}.jpg`)} alt={`Line drawing of ${c.name} from the front and side`} caption="Drawing" />
+            <Frame src={publicUrl(`images/pixela/character-${c.slug}.jpg`)} alt={`3D model of ${c.name} from the front and side`} caption="3D model" />
+          </div>
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
+}
+
+function pixelaSections(p: any): { title: string; body: ReactNode }[] {
+  const pic = (name: string) => publicUrl(`images/pixela/${name}.jpg`);
+  return [
+    { title: 'Summary', body: (
+      <>
+        <Rows items={[
+          { title: 'Why we made it', text: 'We felt art was losing its audience while video games kept growing, so we made a game you play inside the minds of artists.' },
+          { title: 'Story', text: 'A research project sets out to understand the minds of great artists. A programming error in its AI becomes conscious. That error is Pixela.' },
+          { title: "The player's goal", text: 'Escape the scientists who hold Pixela captive by travelling through portals. The scientists stand for technology, and for losing touch with art.' },
+        ]} />
+        <Sub title="What I did" intro="I led the idea and programmed the whole game. My teammates created the graphics.">
+          <Rows items={[
+            { title: 'Idea', text: 'I led the concept: an AI escaping through the minds of three artists.' },
+            { title: 'Programming', text: 'I programmed the entire game in Unity with C#.' },
+            { title: '3D modelling', text: 'I made the Dalí character in 3D.' },
+            { title: 'Voices', text: "I recorded the characters' voices." },
+          ]} />
+        </Sub>
+        <Sub title="Where Pixela is held"><Frame src={pic('lab')} alt="Pixela floating in a glass capsule in a dark laboratory" gray /></Sub>
+      </>
+    ) },
+    { title: 'Levels', body: (
+      <Sub title="Three artists, three ways to play" intro="The rules of each level come from the artist's life and work.">
+        <FeatureRows items={p.levels.map((l: any) => ({ ...l, image: publicUrl(l.image) }))} />
+      </Sub>
+    ) },
+    { title: 'Characters', body: (
+      <>
+        <Sub title="From drawing to 3D model" intro="Each character was drawn from the front and side first, then modelled in 3D.">
+          <CharacterTabs items={p.characters} />
+        </Sub>
+        <Sub title="A costume for each world" intro="The team also explored versions of Pixela's dress in the colours of each artist.">
+          <Frame src={pic('costumes')} alt="Pixela in four dresses: the original blue, orange for Van Gogh, pale yellow for Dalí and green for Escher" />
+        </Sub>
+      </>
+    ) },
+    { title: 'Visual Design', body: (
+      <>
+        <Sub title="Logo" intro="Each letter of the name is drawn in the style of a different artist or movement.">
+          <div className="rf-frame">
+            <video src={publicUrl('images/pixela/logo-intro.mp4')} poster={publicUrl('images/pixela/logo-intro-poster.jpg')} aria-label="The Pixela logo forming out of coloured smoke" controls muted playsInline preload="none" style={{ aspectRatio: '16 / 9' }} />
+          </div>
+        </Sub>
+        <Sub title="Menus" intro="The buttons in the main menu are drawn as constellations. The pause menu is a painter's palette made of circuits.">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Frame src={pic('menu')} alt="Main menu with the Pixela logo, six constellation buttons and a profile filled with stars" caption="Main menu: new game, previous game, instructions, options, credits and exit" />
+            <Frame src={pic('pause')} alt="Pause menu shaped like a painter's palette, with artists' portraits as paint" caption="Pause menu: continue, save, menu and exit" />
+          </div>
+        </Sub>
+        <Sub title="Objects from the paintings" intro="Each 3D object refers to the work of one of the three artists.">
+          <Frame src={pic('objects')} alt="Four 3D models: a long-legged elephant, a melting figure, Van Gogh's bed and an impossible cube" />
+        </Sub>
+        <Sub title="Scenes for the intro" intro="The story is told in an animated intro. These are four of its illustrated backgrounds.">
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Frame src={pic('lab-outside')} alt="Illustration of the laboratory building" caption="The laboratory" />
+            <Frame src={pic('lab-inside')} alt="Illustration of a corridor lined with servers" caption="Inside the laboratory" />
+            <Frame src={pic('capsule')} alt="Illustration of Pixela in her capsule next to screens" caption="Pixela's capsule" />
+            <Frame src={pic('city')} alt="Illustration of a street corner in a city" caption="The city" />
+          </div>
+        </Sub>
+      </>
+    ) },
+    { title: 'Takeaways', body: <Sub intro={p.takeaways} /> },
+  ];
+}
+
 const Screen = ({ children }: { children: ReactNode }) => <div>{children}</div>;
 
 function CaseStudy({ project }: { project: any }) {
   const p = project;
   const sections: { title: string; body: ReactNode }[] = [];
   const forPersona = (name: string, need: string) => (p.personas ? <PersonaBadge personas={p.personas} name={name} need={need} /> : null);
+  if (p.id === 'pixela') return <CaseShell p={p} sections={pixelaSections(p)} />;
   if (p.id === 'soc') return <CaseShell p={p} sections={socSections(p, forPersona)} />;
 
   // ---------------------------------------------------------------- Summary
@@ -2445,7 +2536,7 @@ export function ProjectDetail() {
                   <p className="text-base md:text-lg text-black leading-relaxed">
                     {project.team.split(', ').map((member: string, index: number, arr: string[]) => (
                       <span key={member}>
-                        <span className={member.toLowerCase().includes('lucia') ? 'font-bold text-black' : ''}>
+                        <span className={/^luc[ií]a/i.test(member) ? 'font-bold text-black' : ''}>
                           {member}
                         </span>
                         {index < arr.length - 1 ? ', ' : ''}
