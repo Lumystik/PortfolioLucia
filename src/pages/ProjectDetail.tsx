@@ -937,7 +937,8 @@ const rfCss = `
 .rf-card h4 em { font-style: normal; color: var(--rf-faint); }
 .rf-card .rf-text { font-size: 20px; }
 .rf-check { list-style: none; padding: 0; display: grid; gap: 22px; font-size: 20px; font-weight: 300; line-height: 1.4; color: var(--rf-text); }
-.rf-check li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; }
+.rf-check li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.rf-check--dash li { grid-template-columns: 18px minmax(0, 1fr); }
 .rf-check svg { margin-top: 6px; }
 .rf-check--dash li::before { content: "–"; }
 .rf-ol { list-style: decimal; padding-left: 0; list-style-position: inside; display: grid; gap: 22px; font-size: 20px; font-weight: 300; line-height: 1.4; color: var(--rf-text); }
@@ -1616,7 +1617,7 @@ function NumList({ items }: { items: { title: string; description?: string }[] }
 function Checklist({ items, dash = false }: { items: string[]; dash?: boolean }) {
   return (
     <ul className={`rf-check${dash ? ' rf-check--dash' : ''}`}>
-      {items.map((t, i) => <li key={i}>{dash ? null : <Check />}<span>{t}</span></li>)}
+      {items.map((t, i) => <li key={i}><span>{t}</span></li>)}
     </ul>
   );
 }
@@ -1693,8 +1694,8 @@ function DecisionList({ items }: { items: any[] }) {
           <p className="rf-decision-meta"><b>Decision {String(i + 1).padStart(2, '0')}</b> / Constraint: {d.constraint}</p>
           <h3>{d.title}</h3>
           <div className="rf-decision-cols">
-            <div><p className="rf-decision-tag">✓ Chosen solution</p><p>{d.chosen}</p></div>
-            <div><p className="rf-decision-tag rf-decision-tag--no">✕ Rejected alternative</p><p>{d.rejected}</p></div>
+            <div><p className="rf-decision-tag">Chosen solution</p><p>{d.chosen}</p></div>
+            <div><p className="rf-decision-tag rf-decision-tag--no">Rejected alternative</p><p>{d.rejected}</p></div>
           </div>
           {d.scar && <p className="rf-scar">{d.scar}</p>}
         </li>
@@ -2761,7 +2762,7 @@ function CaseStudy({ project }: { project: any }) {
   }
 
   // ---------------------------------------------------------------- Problems and research
-  if (p.problem || p.problem2 || p.audiences || p.targetUsers || p.targetUsers2 || p.researchObjectives || p.userInsightsCards || p.researchInsights) {
+  if (p.id !== 'cez' && (p.problem || p.problem2 || p.audiences || p.targetUsers || p.targetUsers2 || p.researchObjectives || p.userInsightsCards || p.researchInsights)) {
     sections.push({
       title: 'Problems',
       body: (
@@ -3010,6 +3011,52 @@ function demoFor(p: any): Demo | undefined {
   return undefined;
 }
 
+
+// CEZ case-study hero: the studio's name over a strip of its buildings.
+const cezStrip = [
+  { src: 'images/cez/hero-1.jpg', w: 1.15, h: 62 },
+  { src: 'images/cez/hero-2.jpg', w: 1.3, h: 46 },
+  { src: 'images/cez/hero-3.jpg', w: 1.05, h: 100 },
+  { src: 'images/cez/hero-4.jpg', w: 0.9, h: 54 },
+  { src: 'images/cez/hero-5.jpg', w: 1.2, h: 78 },
+  { src: 'images/cez/hero-6.jpg', w: 1.0, h: 58 },
+  { src: 'images/cez/hero-7.jpg', w: 1.35, h: 70 },
+];
+function CezHero() {
+  return (
+    <div role="img" aria-label="CEZ Studio, above a strip of photos of the studio's buildings" className="cezh">
+      <div className="cezh-top" aria-hidden="true">
+        <span className="cezh-mark">cez</span>
+        <span className="cezh-nav"><span>Progetti</span><span>Dettagli</span><span>Studio</span><span>Notizie</span></span>
+        <span className="cezh-contact">Contatti</span>
+      </div>
+      <p className="cezh-title" aria-hidden="true">CEZ Studio</p>
+      <div className="cezh-strip" aria-hidden="true">
+        {cezStrip.map((im) => <div key={im.src} style={{ flexGrow: im.w, height: `${im.h}%` }}><img src={publicUrl(im.src)} alt="" decoding="async" /></div>)}
+      </div>
+    </div>
+  );
+}
+const cezHeroCss = `
+.cezh { position: relative; display: flex; flex-direction: column; background: #e7e7e4; color: #0a0a0a; font-family: 'Inter', -apple-system, sans-serif; aspect-ratio: 16 / 9; max-height: 74vh; width: 100%; overflow: hidden; }
+.cezh-top { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: start; padding: clamp(14px, 2vw, 28px) clamp(16px, 2.4vw, 32px) 0; font-size: clamp(10px, .95vw, 13px); line-height: 1.35; }
+.cezh-mark { font-weight: 700; letter-spacing: -.04em; font-size: clamp(13px, 1.3vw, 18px); }
+.cezh-nav { display: flex; flex-direction: column; }
+.cezh-contact { justify-self: end; }
+.cezh-title { margin: auto 0 0; padding: 0 clamp(14px, 2.2vw, 30px); font-size: clamp(56px, 10.5vw, 168px); font-weight: 400; line-height: .92; letter-spacing: -.055em; }
+.cezh-strip { display: flex; align-items: flex-end; height: 38%; margin-top: clamp(14px, 2vw, 28px); }
+.cezh-strip > div { flex-basis: 0; min-width: 0; overflow: hidden; }
+.cezh-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 767px) {
+  .cezh { aspect-ratio: 4 / 5; max-height: none; }
+  .cezh-top { grid-template-columns: 1fr 1fr; }
+  .cezh-nav { display: none; }
+  .cezh-title { font-size: clamp(52px, 17vw, 84px); }
+  .cezh-strip { height: 42%; }
+  .cezh-strip > div:nth-child(n+5) { display: none; }
+}
+`;
+
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
   const project = id ? projectsData[id] : null;
@@ -3049,7 +3096,7 @@ export function ProjectDetail() {
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.1 }}
               className="w-full overflow-hidden rounded-sm"
             >
-              {project.finalVideo
+              {project.id === 'cez' ? <><style>{cezHeroCss}</style><CezHero /></> : project.finalVideo
                 // The product itself opens the page. Its caption sits right under it.
                 ? <video aria-label={project.finalVideo.caption} src={publicUrl(project.finalVideo.src)} poster={publicUrl(project.finalVideo.poster)} controls muted loop playsInline autoPlay={!reduce} preload="metadata" className="max-h-[70vh] w-full bg-black object-cover object-top" />
                 : <img fetchPriority="high" decoding="async" src={/^https?:/.test(project.heroImage) ? project.heroImage : publicUrl(project.heroImage)} alt={project.title} className="w-full h-auto object-cover max-h-[70vh]" />}
