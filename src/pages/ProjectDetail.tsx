@@ -388,6 +388,7 @@ const projectsData: Record<string, any> = {
       { title: "Back end", text: "Firebase holds the content. A small Express server translates each text into Italian, German and English with Gemini." }
     ],
     problem: "The studio's work is buildings, so the site shows photographs and drawings first and keeps the text for the project pages. It speaks Italian, German and English, and the studio updates it on its own.",
+    designBoard: { image: "images/cez/design-board.jpg", caption: "Home, Progetti, a project page, Dettagli, News, Chi siamo and Contatti on desktop, and three of them on a phone." },
     keyFunctions: {
       description: "The public site, as it runs today at cezarchitetti.it.",
       functions: [
@@ -2883,6 +2884,11 @@ function CaseStudy({ project }: { project: any }) {
             </Sub>
           )}
           {p.designSystem && <Sub dark title={`Built with ${p.designSystem.method}`} intro={p.designSystem.description}>{p.designSystem.tokens && <Frame src={p.designSystem.tokens.atomsImage} alt="Atoms" />}</Sub>}
+          {p.designBoard && (
+            <Sub title="Every screen at a glance">
+              <Frame src={publicUrl(p.designBoard.image)} alt="Design board of the CEZ Architetti website screens" caption={p.designBoard.caption} />
+            </Sub>
+          )}
           {p.keyFunctions && (
             <Sub title="Key functions" intro={p.keyFunctions.description}>
               <FeatureRows items={p.keyFunctions.functions.map((f: any) => ({ title: f.title, description: f.description, image: f.image && !/^https?:/.test(f.image) ? publicUrl(f.image) : f.image, visual: f.visual === 'chip' ? <CentralizedChip /> : undefined }))} />
