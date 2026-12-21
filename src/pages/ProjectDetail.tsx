@@ -2690,7 +2690,7 @@ function CaseStudy({ project }: { project: any }) {
             </div>
           </Sub>
         )}
-        {p.whatIDid && <Sub title="What I did"><Rows items={p.whatIDid} /></Sub>}
+        {p.whatIDid && !bandCfg(p) && <Sub title="What I did"><Rows items={p.whatIDid} /></Sub>}
         {p.fieldPhotos && (
           <Sub title="In the field">
             <div className="grid items-start gap-6 md:grid-cols-2">
@@ -2999,7 +2999,25 @@ function CaseStudy({ project }: { project: any }) {
     const [problem] = sections.splice(problemIndex, 1);
     sections.splice(processIndex, 0, problem);
   }
+  const cfg = bandCfg(p);
+  if (cfg) return <BandDoc p={p} sections={sections} demo={demoFor(p)} cfg={cfg} />;
   return <CaseShell p={p} sections={sections} demo={demoFor(p)} />;
+}
+
+// Which case studies use the full-width bands, and what goes in their bands. All text is the case study's own.
+function bandCfg(p: any): BandCfg | undefined {
+  if (p.id === 'museon') return {
+    theme: 'cezd--museon',
+    what: {
+      title: 'What is MUSE*ON?', sub: p.keyFunctions.description,
+      image: p.bannerImage, alt: 'The final MUSE*ON interface on a laptop', frame: false,
+      lede: <>How might we make the work of <b>small museum staff</b> simpler and smoother?</>,
+    },
+    made: { words: ['Research', 'Design'] },
+    mood: { image: publicUrl('images/museon-field-garments.jpg'), text: p.problemBrief.contextLead, label: 'Garments on display at the museum' },
+    afterWhat: 1, afterMade: 2, lightFrom: 4,
+  };
+  return undefined;
 }
 
 
@@ -3308,6 +3326,7 @@ const socDocCss = `
 .cezd.rf .cezd-wrap { margin-left: auto; margin-right: auto; }
 .cezd.rf p.cezd-lede { margin-top: clamp(56px, 7vw, 96px); }
 .cezd.rf-editorial .rf-layout { display: block; max-width: 1120px; width: auto; margin: 0 auto; padding: 0 24px; border: 0; }
+.cezd.rf-editorial .rf-layout.cezd-sec { padding-top: clamp(96px, 11vw, 160px); }
 .cezd.rf-editorial .rf-content { grid-column: auto; }
 .cezd-sec { padding-top: clamp(72px, 9vw, 128px); }
 .cezd .cezd-h { margin-bottom: clamp(28px, 4vw, 48px); padding-bottom: 16px; border-bottom: 1px solid #111; }
@@ -3323,6 +3342,94 @@ const socDocCss = `
 .cezd-mood--ui img { opacity: .38; object-position: left top; }
 .cezd--soc .rf-foot { padding-top: clamp(64px, 8vw, 110px); }
 @media (max-width: 767px) { .cezd--soc .cezd-vert span { font-size: 22px; } .cezd--soc .cezd-sub { font-size: 17px; } }
+`;
+
+// Any case study's existing sections, laid out in the full-width bands used for CEZ and Agentic SOC.
+type BandCfg = {
+  theme: string;
+  what: { title: string; sub: string; image: string; alt: string; lede: ReactNode; frame?: boolean };
+  made: { words: string[] };
+  mood: { image: string; text: string; label: string };
+  afterWhat: number; afterMade: number; lightFrom: number;
+};
+function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string; headline?: string; body: ReactNode }[]; demo?: Demo; cfg: BandCfg }) {
+  useCaseKeys(p.id, p.nextProject?.link);
+  const block = (s: { title: string; headline?: string; body: ReactNode }) => (
+    <section key={s.title} className="rf-layout cezd-sec">
+      <div className="rf-content">
+        <div className="cezd-h">{s.headline && <p className="cezd-label">{s.title}</p>}<h2>{s.headline ?? s.title}</h2></div>
+        <div className="cezd-subs">{s.body}</div>
+      </div>
+    </section>
+  );
+  const what = (
+    <section key="what" className="cezd-band">
+      <div className="cezd-wrap cezd-what">
+        <div><h2>{cfg.what.title}</h2><p className="cezd-sub">{cfg.what.sub}</p></div>
+        {cfg.what.frame === false
+          ? <img className="cezd-plain" src={cfg.what.image} alt={cfg.what.alt} loading="lazy" decoding="async" />
+          : <div className="cezd-laptop cezd-laptop--sm"><img src={cfg.what.image} alt={cfg.what.alt} loading="lazy" decoding="async" /></div>}
+      </div>
+      <p className="cezd-wrap cezd-lede">{cfg.what.lede}</p>
+    </section>
+  );
+  const made = p.whatIDid && (
+    <section key="made" className="cezd-dark">
+      <div className="cezd-wrap cezd-made">
+        <h2>What I did</h2>
+        <div className="cezd-made-grid">
+          <div className="cezd-vert" aria-hidden="true">{cfg.made.words.map((w) => <Fragment key={w}><span>{w}</span><i /></Fragment>)}</div>
+          <div className="cezd-steps">{p.whatIDid.map((w: any) => <div key={w.title} className="cezd-step"><h3>{w.title}</h3><p>{w.text}</p></div>)}</div>
+        </div>
+      </div>
+    </section>
+  );
+  const mood = (
+    <section key="mood" className="cezd-mood cezd-mood--band" aria-label={cfg.mood.label}>
+      <img src={cfg.mood.image} alt="" loading="lazy" decoding="async" />
+      <p>{cfg.mood.text}</p>
+    </section>
+  );
+  const out: ReactNode[] = [];
+  const light: ReactNode[] = [];
+  sections.forEach((s, i) => {
+    (i >= cfg.lightFrom ? light : out).push(block(s));
+    if (i === cfg.afterWhat) out.push(what);
+    if (i === cfg.afterMade && made) out.push(made);
+  });
+  return (
+    <div className={`cezd cezd--band ${cfg.theme} rf rf-editorial`}>
+      <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style><style>{bandDocCss}</style>
+      {demo && <section className="cezd-shot cezd-shot--demo"><DemoFrame key={p.id} demo={demo} /></section>}
+      {out}
+      {mood}
+      {light.length > 0 && <div className="cezd-light">{light}</div>}
+      <div className="rf-foot">
+        {p.nextProject && <NextCard link={p.nextProject.link} />}
+        <p className="rf-foot-all no-print"><Link to="/#work">All projects</Link><span className="rf-kbd-hint" aria-hidden="true">or press <kbd>Esc</kbd></span></p>
+      </div>
+    </div>
+  );
+}
+const bandDocCss = `
+.cezd--museon { --bas: #111; --dol: #ebe4fd; --cor: #5b3fc4; }
+.cezd--museon.rf-editorial { --blk-lime: #dceeb1; --blk-mint: #dceeb1; --blk-cream: #dceeb1; --blk-lilac: #c5b0f4; --blk-pink: #c5b0f4; --blk-coral: #c5b0f4; }
+.cezd--museon .cezd-shot--demo { background: #f4f0fd; }
+.cezd--museon .cezd-light { background: #f3f8e8; }
+.cezd-plain { display: block; width: 100%; height: auto; object-fit: contain; }
+.cezd.rf.rf-editorial .rf-dark h3, .cezd.rf.rf-editorial .rf-ds h3 { color: #fff; }
+.cezd--museon .cezd-step { background: #f4f0fd; }
+.cezd .cezd-h h2 { margin: 0; }
+.cezd-label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #777; margin: 0 0 10px; }
+.cezd-light .cezd-label { color: #777; }
+.cezd-light .cezd-h h2 { color: var(--cor); }
+.cezd-shot--demo { padding: clamp(40px, 6vw, 80px) 0; }
+.cezd-shot--demo > * { margin-left: auto; margin-right: auto; }
+.cezd--band .cezd-dark { margin-top: clamp(80px, 10vw, 140px); }
+.cezd-mood--band { margin-top: clamp(80px, 10vw, 140px); }
+.cezd-mood--band::after { background: var(--cor); }
+.cezd--band .cezd-light { padding: 0 0 clamp(72px, 9vw, 120px); }
+.cezd--band .cezd-light .cezd-sec:first-child { padding-top: clamp(72px, 9vw, 120px); }
 `;
 
 // CEZ case-study hero: the studio's name over a strip of its buildings.
