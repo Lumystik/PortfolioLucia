@@ -66,8 +66,8 @@ const projectsData: Record<string, any> = {
         constraint: "A dense settings page",
         title: "A one-line description under every setting",
         chosen: "Each setting keeps its title and gets one plain sentence about what to enter. It adds text to a busy page in exchange for fewer guesses.",
-        rejected: "Titles only. Every user read the titles correctly, but still guessed what each input expected.",
-        scar: "This failed in the first round of testing: users guessed what each settings input meant. The one-line descriptions went into the next version.",
+        rejected: "Titles only. Users read them correctly but still guessed what to enter.",
+        scar: "Titles alone failed in the first test round. The descriptions shipped in the next version.",
       },
     ],
     howMightWe: [ "make the work of small museum staff simpler and smoother?", "streamline the workflow across the institution's different areas?", "use existing resources to give visitors a better experience?" ],
@@ -319,7 +319,7 @@ const projectsData: Record<string, any> = {
       title: "Building the Brand",
       intro: "Warm earthy tones, restrained typography, and refined iconography were chosen to reflect the institution’s cultural and historical significance. ",
       rebranding: { title: "Rebranding", description: "From Bold to Timeless: The redesign moves away from a bold and playful identity to one that is timeless, mature, and elegant." },
-      colorPalette: { title: "Color Palette", description: "Warm tones and a clean visual language resonate with the institution’s cultural significance.", colors: ["#B65929", "#762C06", "#2A1002", "#6F5548", "#A4948C", "#CDC5C0", "#F5F5F7"] },
+      colorPalette: { title: "Color Palette", description: "", colors: ["#B65929", "#762C06", "#2A1002", "#6F5548", "#A4948C", "#CDC5C0", "#F5F5F7"] },
       typography: [
         { name: "New Spirit", role: "Display Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "Used for headings and key moments, New Spirit adds a timeless, cultural tone." },
         { name: "Satoshi", role: "Body Typeface", sample: "Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz 0123456789 ?!”:;.,$#%&@*()", description: "For body copy and UI labels: understated curves that keep the interface readable." }
@@ -328,7 +328,7 @@ const projectsData: Record<string, any> = {
       logo: { title: "Logo Design", description: "The new logo introduces a distinctive symbol that is abstract yet clear, suggesting an archive.", image: "https://github.com/Lumystik/PortfolioLucia/blob/6217c5f1edc51584a17ffed9f0a84e2d957e8d24/images/logo_cineteca.png?raw=true" }
     },
     keyFunctions: {
-      description: "The redesigned platform focuses on three core tasks: Viewing Film Details, Exploring Events, and Booking Tickets across both Web and Mobile.",
+      description: "",
       functions: [
         { title: "CENTRALIZED FILM DISCOVERY", description: "A newly added 'All Films' page categorizes content into 'In Theaters' and 'Our Archives'.", image: "https://github.com/Lumystik/PortfolioLucia/blob/985c14161b727e75b350483da732b98d222fb4db/images/keyfunction_filmpage.png?raw=true" },
         { title: "STREAMLINED EVENT EXPLORATION", description: "Events are categorized using a sticky filter bar. ", image: "https://github.com/Lumystik/PortfolioLucia/blob/44bc54f167d5ef916b175ef981126accbc704003/images/keyfunction__events.png?raw=true" },
@@ -611,7 +611,7 @@ const projectsData: Record<string, any> = {
     ],
     testing: {
       title: "First Iteration: User Testing",
-      description: "We started with card sorting. Before seeing any screen, security leaders chose the building blocks they rely on.",
+      description: "",
       deck: {
         caption: "Try it: the 16 cards every participant saw, drawn with sample data. Swipe, click or use the arrow keys.",
         cards: [
@@ -906,7 +906,7 @@ function HoverTitle({ text }: { text: string }) {
 // Every class is prefixed rf- so nothing reaches the hero, the info block or the rest of the site.
 // =========================================================
 const rfCss = `
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 .rf { --rf-ink: #000; --rf-text: #1d1d1f; --rf-muted: #8a8a8e; --rf-faint: #d9d9dc; --rf-line: #ececee; --rf-dark: #3e4145; --rf-red: #d03535; --rf-blue: #dbe9fb; --rf-panel: #f2f2f3;
   color: var(--rf-ink); background: #fff; padding-bottom: 120px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .rf *, .rf *::before, .rf *::after { box-sizing: border-box; }
@@ -1508,6 +1508,66 @@ const rfCss = `
   .rf-editorial section, .rf-editorial tr, .rf-editorial figure, .rf-decision, .rf-takeaways li { break-inside: avoid; page-break-inside: avoid; }
   .rf-demo-view { min-height: 0; background-image: none; }
   .rf-editorial a { color: inherit; text-decoration: none; }
+}
+
+/* ---- Below-hero system: monochrome frame, pastel colour blocks, pill buttons ---- */
+.rf-editorial { --rf-round: 8px; --blk-lime: #dceeb1; --blk-lilac: #c5b0f4; --blk-cream: #f4ecd6; --blk-pink: #efd4d4; --blk-mint: #c8e6cd; --blk-coral: #f3c9b6; --hair: #e6e6e6; --rf-line: #e6e6e6; --surface-soft: #f7f7f5; }
+.rf-editorial .rf-layout, .rf-editorial .rf-foot, .rf-editorial .rf-demo { --font-sans: 'Inter', -apple-system, sans-serif; --ink: #000; --ink-2: #4d4d4d; --rf-body-size: 1.125rem; font-family: var(--font-sans); font-feature-settings: "kern"; }
+.rf-editorial .rf-layout .rf-sec-head h2, .rf-editorial .rf-layout .rf-sec h2 { font-size: clamp(2.5rem, 4.4vw, 4rem); font-weight: 340; line-height: 1.1; letter-spacing: -0.015em; color: #000; }
+.rf-editorial .rf-layout .rf-sub > h3, .rf-editorial .rf-layout .rf-decision h3 { font-size: 1.625rem; font-weight: 540; line-height: 1.35; letter-spacing: -0.01em; color: #000; }
+.rf-editorial .rf-layout h4, .rf-editorial .rf-layout .rf-feature-copy h4 { font-size: 1.25rem; font-weight: 540; line-height: 1.4; letter-spacing: -0.005em; color: #000; }
+.rf-editorial .rf-layout .rf-text, .rf-editorial .rf-layout .rf-note, .rf-editorial .rf-layout .rf-check, .rf-editorial .rf-layout .rf-ol, .rf-editorial .rf-layout .rf-feature-copy p, .rf-editorial .rf .rf-brief-text p, .rf-editorial .rf-layout p { font-weight: 330; line-height: 1.45; letter-spacing: -0.01em; }
+.rf-editorial .rf-layout .rf-text, .rf-editorial .rf-layout .rf-feature-copy p { font-size: 1.125rem; }
+.rf-editorial .rf-layout b, .rf-editorial .rf-layout strong { font-weight: 540; }
+.rf-editorial .rf-layout .rf-eyebrow, .rf-editorial .rf-layout .rf-sec-num, .rf-editorial .rf-layout .rf-sec-head span, .rf-editorial .rf-layout .rf-feature-copy > span, .rf-editorial .rf-layout .rf-decision-meta, .rf-editorial .rf-foot .rf-eyebrow { font-size: .8125rem; letter-spacing: .04em; }
+/* colour blocks */
+.rf-editorial .rf-tldr, .rf-editorial .rf-decision, .rf-editorial .rf-metrics, .rf-editorial .rf-takeaways, .rf-editorial .rf-insights, .rf-editorial .rf-nextcard { border: 0 !important; border-radius: 24px; padding: 48px; }
+.rf-editorial .rf-tldr { background: var(--blk-lime); }
+.rf-editorial .rf-decisions { border: 0; display: grid; gap: 16px; }
+.rf-editorial .rf-decision { background: var(--blk-cream); }
+.rf-editorial .rf-decision:nth-child(even) { background: var(--blk-pink); }
+.rf-editorial .rf .rf-scar, .rf-editorial .rf-scar { border-left-color: #000; }
+.rf-editorial .rf-metrics { background: var(--blk-mint); }
+.rf-editorial .rf-metrics > div { padding: 0 24px 0 0; }
+.rf-editorial .rf-metrics > div + div { padding-left: 24px; border-left-color: rgba(0, 0, 0, .15); }
+.rf-editorial .rf-takeaways { background: var(--blk-lilac); padding-top: 24px; padding-bottom: 24px; }
+.rf-editorial .rf-takeaways li { border-bottom-color: rgba(0, 0, 0, .15); }
+.rf-editorial .rf-takeaways li:last-child { border-bottom: 0; }
+.rf-editorial .rf .rf-takeaways li > p, .rf-editorial .rf-takeaways li > p { color: #000; }
+.rf-editorial .rf-insights { background: var(--blk-cream); }
+.rf-editorial .rf-nextcard { background: var(--blk-coral); margin-top: 24px; }
+.rf-editorial .rf-nextcard p, .rf-editorial .rf-tldr li, .rf-editorial .rf-decision p, .rf-editorial .rf-metrics * { color: #000; }
+.rf-editorial .rf-nextcard h2 { font-weight: 340; letter-spacing: -0.015em; }
+/* dark design-system panels: inverse block */
+.rf-editorial .rf-ds, .rf-editorial .rf-dark { border-radius: 24px !important; }
+.rf-editorial .rf-dark { padding: 48px; background: #000; }
+.rf-editorial .rf-ds { background: #000 !important; }
+/* cards and frames */
+.rf-editorial .rf-layout .rf-card { border-radius: var(--rf-round); }
+/* pill buttons */
+.rf-editorial .rf-nextcard-go, .rf-editorial .rf-foot-all a, .rf-editorial .rf-zoom-pill, .rf-editorial .rf-demo-tools button, .rf-editorial .rf-deck-controls button { border-radius: 50px !important; }
+.rf-editorial .rf-nextcard-go { padding: 10px 20px; font-size: 1rem; font-weight: 480; background: #000; border-color: #000; }
+.rf-editorial .rf-nextcard:hover .rf-nextcard-go, .rf-editorial .rf-nextcard:focus-visible .rf-nextcard-go { background: #fff; color: #000; border-color: #fff; }
+.rf-editorial .rf-foot-all a { padding: 8px 18px; border: 1px solid #000; text-decoration: none; font-weight: 480; }
+.rf-editorial .rf-foot-all a:hover { background: #000; color: #fff; }
+.rf-editorial .rf-demo-tools button { padding: 0 14px; }
+.rf-editorial .rf-demo-box { border-radius: 24px; overflow: hidden; border-color: #e6e6e6; }
+.rf-editorial .rf-demo-bar { border-bottom-color: #e6e6e6; }
+.rf-editorial .rf-layout :is([data-slot="button"], [data-slot="toggle-group-item"]):not(.rf-ds *, .abk *, .mus-app *, .rf-dark *) { border-radius: 50px !important; }
+.rf-editorial .rf-layout [data-slot="toggle-group"]:not(.rf-ds *, .abk *, .mus-app *) { gap: 6px; border: 0 !important; }
+.rf-editorial .sn-talk { font-size: 1.25rem !important; line-height: 1.45 !important; letter-spacing: -0.01em; }
+.rf-editorial .rf-proto { border: 0 !important; border-radius: 24px !important; background: var(--surface-soft); padding: 48px; }
+.rf-editorial .rf-proto-head { border: 0 !important; padding: 0 !important; background: none !important; font-family: var(--font-mono); font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.rf-editorial .rf-proto-title { font-size: 1.625rem; font-weight: 540; padding-left: 0 !important; }
+.rf-editorial .rf-proto-note { padding-left: 0 !important; }
+.rf-editorial .rf-proto [data-slot="button"], .rf-editorial .rf-layout a[data-slot="button"] { border-radius: 50px !important; padding: 10px 20px; height: auto; background: #000; color: #fff; }
+@media (max-width: 767px) {
+  .rf-editorial .rf-tldr, .rf-editorial .rf-decision, .rf-editorial .rf-metrics, .rf-editorial .rf-takeaways, .rf-editorial .rf-insights, .rf-editorial .rf-nextcard, .rf-editorial .rf-dark { padding: 28px 20px; border-radius: 20px !important; }
+  .rf-editorial .rf-metrics > div { padding: 16px 0; }
+  .rf-editorial .rf-metrics > div + div { padding-left: 0; border-left: 0; border-top: 1px solid rgba(0, 0, 0, .15); }
+  .rf-editorial .rf-demo-box { border-radius: 16px; }
+  .rf-editorial .rf-proto { padding: 28px 20px; border-radius: 20px !important; }
+  .rf-editorial .sn-talk { font-size: 1.0625rem !important; }
 }
 `;
 
@@ -2820,7 +2880,7 @@ function CaseStudy({ project }: { project: any }) {
           {p.branding2 && (
             <Sub dark title={p.branding2.title} intro={p.branding2.intro} aside={<p className="rf-note">{p.branding2.rebranding.description}</p>}>
               <div className="rf-cards">
-                <div className="rf-card"><h4>{p.branding2.colorPalette.title}</h4><p className="rf-text" style={{ marginBottom: 22 }}>{p.branding2.colorPalette.description}</p><div className="rf-swatches">{p.branding2.colorPalette.colors.map((c: string) => <div key={c}><span style={{ background: c }} />{c}</div>)}</div></div>
+                <div className="rf-card"><h4>{p.branding2.colorPalette.title}</h4>{p.branding2.colorPalette.description && <p className="rf-text" style={{ marginBottom: 22 }}>{p.branding2.colorPalette.description}</p>}<div className="rf-swatches">{p.branding2.colorPalette.colors.map((c: string) => <div key={c}><span style={{ background: c }} />{c}</div>)}</div></div>
                 {p.branding2.typography.map((t: any) => <div key={t.name} className="rf-card"><h4>{t.name}</h4><p className="rf-text" style={{ color: 'var(--rf-muted)', marginBottom: 14 }}>{t.role}</p><p className="rf-text">{t.description}</p></div>)}
                 <div className="rf-card"><h4>{p.branding2.iconSet.title}</h4><p className="rf-text">{p.branding2.iconSet.description}</p>{p.branding2.iconSet.image && <img src={p.branding2.iconSet.image} alt="Icon set" style={{ display: 'block', maxWidth: '100%', maxHeight: 180, margin: '22px auto 0' }} />}</div>
                 <div className="rf-card"><h4>{p.branding2.logo.title}</h4><p className="rf-text">{p.branding2.logo.description}</p><img src={p.branding2.logo.image} alt="Logo" style={{ display: 'block', maxWidth: '100%', maxHeight: 120, margin: '22px auto 0' }} /></div>
