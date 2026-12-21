@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -43,29 +43,31 @@ const projectsData: Record<string, any> = {
     // Problem framed as context, friction and stakes. Every figure comes from the field research above.
     problemBrief: {
       finding: "Four people run 59 events a year across six tools that don't talk to each other",
-      context: "A small museum runs on four full-time staff and a few interns. Between them they plan 59 events and exhibitions a year.",
-      friction: "Calendars, tasks and the collection lived in six separate tools, so planning one exhibition meant checking each of them in turn.",
       stakes: [
         "10 of 11 staff we interviewed asked for one connected system.",
-        "10 of 11 checked the calendar before planning anything, and it was never the full picture.",
+        "10 of 11 checked the calendar before planning anything.",
         "9 of 11 wanted a faster way to create and hand out tasks.",
       ],
+      contextLead: "One small team, many roles.",
+      context: "A small museum runs on four full-time staff and a few interns. Between them they plan 59 events and exhibitions a year.",
+      frictionLead: "Six tools, no shared view.",
+      friction: "Calendars, tasks and the collection lived in six separate tools, so planning one exhibition meant checking each of them in turn.",
     },
-    // Design decisions from the usability test, each shown as constraint, trade-off and choice.
+    // Design decisions from the usability test: the limit, the option we kept and the one we dropped.
+    decisionsHeadline: "Testing with staff changed two defaults",
     decisions: [
       {
-        finding: "Staff planned by the week, so weekly became the default view",
-        constraint: "4 of the 5 staff members found the default monthly view too broad.",
-        tradeoff: "A month shows the whole season, but staff plan shifts and tasks a week at a time.",
-        rejected: "Monthly view as the default",
-        chosen: "Weekly view as the default",
+        constraint: "4 of 5 staff found the month view too broad",
+        title: "Weekly view as the default",
+        chosen: "The calendar now opens on the current week. Staff plan shifts and tasks a week at a time, so that is the first thing they see.",
+        rejected: "A monthly view as the default. It shows the whole season, but 4 of the 5 staff members found it too broad for daily planning.",
       },
       {
-        finding: "Users guessed what the settings meant, so each one got a short description",
-        constraint: "Every user read the setting titles correctly, but still guessed what each input expected.",
-        tradeoff: "More text on a dense settings page, against fewer wrong inputs.",
-        rejected: "Titles only",
-        chosen: "Title plus a one-line description",
+        constraint: "A dense settings page",
+        title: "A one-line description under every setting",
+        chosen: "Each setting keeps its title and gets one plain sentence about what to enter. It adds text to a busy page in exchange for fewer guesses.",
+        rejected: "Titles only. Every user read the titles correctly, but still guessed what each input expected.",
+        scar: "This failed in the first round of testing: users guessed what each settings input meant. The one-line descriptions went into the next version.",
       },
     ],
     howMightWe: [ "make the work of small museum staff simpler and smoother?", "streamline the workflow across the institution's different areas?", "use existing resources to give visitors a better experience?" ],
@@ -904,6 +906,7 @@ function HoverTitle({ text }: { text: string }) {
 // Every class is prefixed rf- so nothing reaches the hero, the info block or the rest of the site.
 // =========================================================
 const rfCss = `
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 .rf { --rf-ink: #000; --rf-text: #1d1d1f; --rf-muted: #8a8a8e; --rf-faint: #d9d9dc; --rf-line: #ececee; --rf-dark: #3e4145; --rf-red: #d03535; --rf-blue: #dbe9fb; --rf-panel: #f2f2f3;
   color: var(--rf-ink); background: #fff; padding-bottom: 120px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .rf *, .rf *::before, .rf *::after { box-sizing: border-box; }
@@ -1317,15 +1320,10 @@ const rfCss = `
 .rf-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; transform-origin: 0 50%; background: var(--rf-ink); pointer-events: none; }
 @media (max-width: 900px) { .rf-editorial .rf-sec { padding-top: 72px; } }
 @media (prefers-reduced-motion: reduce) { .rf-editorial *, .rf-editorial *::before, .rf-editorial *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-@media (max-width: 1250px) {
-  .rf-editorial .rf-layout { display: block; width: min(1120px, calc(100% - 48px)); }
-  .rf-editorial .rf-index { z-index: 15; background: white; padding: 8px 0; border-bottom: 1px solid var(--rf-line); overflow-x: auto; max-height: none; }
-  .rf-editorial .rf-index-label { display: none; }
-  .rf-editorial .rf-index-list { display: flex; width: max-content; gap: 4px; }
-  .rf-editorial .rf-index-link { white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; padding: 9px 12px; }
-  .rf-editorial .rf-index-link[aria-current="location"] { border-bottom-color: #111; }
-  html[data-nav-hidden] .rf-editorial .rf-index { top: 0; }
-  .rf-editorial .rf-sec, .rf-editorial .rf-sub { scroll-margin-top: calc(var(--rf-sticky-top) + 68px); }
+@media (max-width: 1023px) {
+  .rf-editorial .rf-layout { display: block; }
+  .rf-editorial .rf-index { display: none; }
+}
 }
 @media (max-width: 760px) {
   .rf-editorial { --rf-sticky-top: 76px; --rf-sub-size: 22px; }
@@ -1351,6 +1349,151 @@ const rfCss = `
 .rf-lb-inner .rf-frame--pad { padding: 0; }
 @media (max-width: 760px) { .rf-editorial .rf-profile-panel { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 
+
+/* ===== Swiss editorial monochrome spec (DESIGN_SPEC.md). Comes last so it wins. ===== */
+.rf-editorial { --ink: #0a0a0a; --ink-2: #525252; --hair: rgba(10, 10, 10, .12);
+  --rf-ink: var(--ink); --rf-text: var(--ink-2); --rf-muted: var(--ink-2); --rf-line: var(--hair); --rf-faint: var(--hair); --rf-panel: #fff; --rf-dark: var(--ink);
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif; --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  --rf-section-size: clamp(1.625rem, 2.8vw, 2.25rem); --rf-sub-size: 1.25rem; --rf-body-size: 1.0625rem; --rf-sticky-top: 96px;
+  font-family: var(--font-sans); color: var(--ink); background: #fff; }
+.rf-editorial ::selection { background: #0a0a0a; color: #fff; }
+.rf-editorial :not(.abk, .abk *) { box-shadow: none !important; }
+.rf-editorial [data-slot="button"], .rf-editorial [data-slot="toggle-group-item"], .rf-editorial [data-slot="toggle-group"], .rf-editorial .rf-frame, .rf-editorial .rf-zoom, .rf-editorial .rf-zoom-pill, .rf-editorial .rf-proto, .rf-editorial .rf-proto-head, .rf-editorial .rf-ds, .rf-editorial .rf-cjm, .rf-editorial .rf-chart, .rf-editorial .rf-card, .rf-editorial input, .rf-editorial textarea, .rf-editorial select { border-radius: 2px !important; }
+.rf-editorial .rf-frame, .rf-editorial .rf-zoom { border: 1px solid var(--hair); background: #fff; }
+.rf-editorial .rf-frame--gray, .rf-editorial .rf-kf-visual, .rf-editorial .rf-proto-head, .rf-editorial .rf-ds { background: #fff !important; border: 1px solid var(--hair); }
+.rf-editorial .rf-card, .rf-editorial .rf-chart { background: transparent; border: 0; }
+:is(.rf-editorial h1, .rf-editorial h2, .rf-editorial h3, .rf-editorial h4, .rf-editorial p, .rf-editorial li, .rf-editorial dd, .rf-editorial dt, .rf-editorial figcaption):not(.abk *, .rf-deck *) { text-align: left; }
+.rf-editorial .rf-proto, .rf-editorial .rf-proto * { text-align: left; }
+.rf-editorial a:focus-visible, .rf-editorial button:focus-visible, .rf-editorial [tabindex]:focus-visible, .rf-editorial iframe:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rf-editorial .rf-zoom:focus-visible { box-shadow: none !important; outline: 2px solid var(--ink); outline-offset: 2px; }
+/* type */
+.rf-editorial .rf-eyebrow, .rf-editorial .rf-sec-num, .rf-editorial .rf-index-label, .rf-editorial .rf-feature-copy > span, .rf-editorial .rf-sec-head span { font-family: var(--font-mono); font-size: .75rem; font-weight: 400; line-height: 1.4; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rf-editorial .rf-sec-head { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding-bottom: 0; border-bottom: 0; }
+.rf-editorial .rf-sec-head .rf-sec-num, .rf-editorial .rf-sec-head h2 { grid-column: 1; }
+.rf-editorial .rf-sec-head h2 { font-size: var(--rf-section-size); font-weight: 600; line-height: 1.18; letter-spacing: -.025em; color: var(--ink); max-width: 30ch; }
+.rf-editorial .rf-sec-body { padding-top: 28px; gap: 64px; }
+.rf-editorial .rf-sub > h3, .rf-editorial .rf-decision h3, .rf-editorial .rf-card > h3, .rf-editorial .rf-feature-copy h4 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; color: var(--ink); }
+.rf-editorial .rf-card > h3 { font-size: 1rem; }
+.rf-editorial .rf-sub > h3 { margin-bottom: 28px; }
+.rf-editorial .rf-text, .rf-editorial .rf-note, .rf-editorial .rf-num, .rf-editorial .rf-check, .rf-editorial .rf-ol, .rf-editorial .rf-insights > div, .rf-editorial .rf-feature-copy p { font-size: var(--rf-body-size); line-height: 1.68; font-weight: 400; color: var(--ink-2); }
+.rf-editorial .rf-text, .rf-editorial .rf-note { max-width: 62ch; }
+.rf-editorial .rf-text p + p { margin-top: 20px; }
+.rf-editorial .rf-sub-below { margin-top: 40px; }
+.rf-editorial .rf-cap, .rf-editorial figcaption { font-family: var(--font-mono); font-size: .8125rem; line-height: 1.5; color: var(--ink-2); margin-top: 12px; }
+.rf-editorial .rf-frame figcaption::before, .rf-editorial .rf-cap::before { color: var(--ink-2); }
+.rf-editorial blockquote, .rf-editorial .rf-pe-quote, .rf-editorial q { hanging-punctuation: first last; }
+.rf-editorial .rf-pe-quote, .rf-editorial blockquote { border-left: 2px solid var(--ink); padding-left: 20px; font-size: 1.125rem; line-height: 1.55; color: var(--ink); }
+/* grid: 1240 container, rail 3 / content 9 */
+.rf-editorial .rf-layout { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 48px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 48px; border-top: 0; }
+.rf-editorial .rf-index { grid-column: span 3; top: var(--rf-sticky-top); padding: 112px 0 16px; }
+.rf-editorial .rf-content { grid-column: span 9; }
+.rf-editorial .rf-wrap { width: 100%; }
+.rf-editorial .rf-sec { padding-top: 128px; }
+.rf-editorial .rf-sec:first-child { padding-top: 112px; }
+.rf-editorial .rf-index-label { font-size: 11px; margin-bottom: 16px; }
+.rf-editorial .rf-index-list { gap: 0; }
+.rf-editorial .rf-index-link { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; color: var(--ink-2); font-weight: 400; border: 0; }
+.rf-editorial .rf-index-link span { font-family: var(--font-mono); font-size: 12px; }
+.rf-editorial .rf-index-link[aria-current="location"] { color: var(--ink); font-weight: 600; transform: translateX(6px); }
+.rf-editorial .rf-index-link[aria-current="location"]::before { content: ""; width: 4px; height: 4px; background: var(--ink); flex: none; }
+/* demo */
+.rf-demo { max-width: 1240px; margin: 48px auto 0; padding: 0 48px; }
+.rf-demo figure { margin: 0; }
+.rf-demo-box { border: 1px solid var(--ink); background: #fff; }
+.rf-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--ink); }
+.rf .rf-demo-live { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-demo-live > span { width: 6px; height: 6px; background: var(--ink); flex: none; }
+.rf-demo-tools { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+.rf-demo-tools button { height: 32px; padding: 0 10px; border: 1px solid rgba(10, 10, 10, .2); border-radius: 0; background: #fff; color: var(--ink); font: inherit; letter-spacing: inherit; cursor: pointer; }
+.rf-demo-tools button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.rf-demo-tools .rf-demo-reset { margin-left: 12px; }
+.rf-demo-view { min-height: 520px; padding: 32px; display: grid; place-items: center; background-color: #fff; background-image: radial-gradient(rgba(10, 10, 10, .14) 1px, transparent 1px); background-size: 24px 24px; }
+.rf-demo-view > * { width: 100%; max-width: 1100px; }
+.rf .rf-demo-cap { margin-top: 12px; font-family: var(--font-mono); font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+/* problem */
+.rf-brief { display: grid; gap: 40px; }
+.rf-tldr { padding: 24px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.rf-tldr .rf-eyebrow { font-size: 11px; }
+.rf-tldr ul { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.rf .rf-tldr li { font-size: 16px; line-height: 1.55; color: var(--ink); }
+.rf-tldr li::before { content: "— "; }
+.rf-brief-text { display: grid; gap: 20px; }
+.rf .rf-brief-text p { max-width: 62ch; font-size: var(--rf-body-size); line-height: 1.68; color: var(--ink-2); }
+.rf .rf-brief-text b, .rf .rf-text b { font-weight: 600; color: var(--ink); }
+/* decisions */
+.rf-decisions { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
+.rf-decision { display: block; padding: 36px 0; border-top: 0; border-bottom: 1px solid var(--hair); }
+.rf .rf-decision-meta { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rf .rf-decision-meta b { font-weight: 400; color: var(--ink); }
+.rf-editorial .rf-decision h3 { margin-top: 12px; }
+.rf-decision-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 20px; }
+.rf .rf-decision-cols p { font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 60ch; }
+.rf .rf-decision-cols .rf-decision-tag { margin-bottom: 8px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
+.rf .rf-decision-cols .rf-decision-tag--no { color: var(--ink-2); }
+.rf .rf-scar { margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--ink); font-size: 16px; line-height: 1.65; color: var(--ink); max-width: 62ch; }
+/* metrics */
+.rf-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+.rf-metrics > div { display: flex; flex-direction: column; padding: 32px 24px 32px 0; }
+.rf-metrics > div + div { padding-left: 24px; border-left: 1px solid var(--hair); }
+.rf .rf-metric-num { order: 1; margin: 0; font-size: clamp(2.5rem, 4vw, 3.5rem); font-weight: 600; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rf .rf-metric-label { order: 2; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+/* takeaways */
+.rf-takeaways { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--hair); }
+.rf-takeaways li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding: 28px 0; border-bottom: 1px solid var(--hair); }
+.rf-takeaways li > span { grid-column: span 3; }
+.rf .rf-takeaways li > p { grid-column: span 9; font-size: 16px; line-height: 1.68; color: var(--ink-2); max-width: 60ch; }
+/* footer: next case study */
+.rf-foot { max-width: 1240px; margin: 128px auto 0; padding: 0 48px 96px; }
+.rf-editorial .rf-nextcard { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px; align-items: center; padding: 64px 0 0; border: 0; border-top: 1px solid var(--ink); color: inherit; text-decoration: none; }
+.rf-nextcard-copy { grid-column: span 7; display: grid; gap: 12px; justify-items: start; }
+.rf-editorial .rf-nextcard h2 { font-size: clamp(1.875rem, 3.5vw, 3rem); font-weight: 600; line-height: 1.1; letter-spacing: -.03em; color: var(--ink); }
+.rf-editorial .rf-nextcard p { font-size: 16px; line-height: 1.6; color: var(--ink-2); max-width: 54ch; }
+.rf-nextcard-row { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+.rf-editorial .rf-nextcard-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 24px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; text-decoration: none; background-image: none; }
+.rf-editorial .rf-nextcard:hover .rf-nextcard-go, .rf-editorial .rf-nextcard:focus-visible .rf-nextcard-go { background: #fff; color: var(--ink); text-decoration: none; }
+.rf-nextcard-media { grid-column: span 5; display: block; overflow: hidden; border: 1px solid rgba(10, 10, 10, .15); border-radius: 0; aspect-ratio: 16 / 10; }
+.rf-editorial .rf-nextcard-media img { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border: 0; border-radius: 0; opacity: 1; transform: none; }
+.rf-editorial .rf-nextcard:hover .rf-nextcard-media img { transform: scale(1.05); }
+.rf-kbd-hint { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.rf-kbd-hint kbd { display: inline-block; min-width: 20px; margin-left: 4px; padding: 1px 5px; border: 1px solid var(--hair); font: inherit; text-align: center; }
+.rf .rf-foot-all { display: flex; align-items: center; gap: 16px; margin-top: 48px; font-size: 14px; }
+.rf-foot-all a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+/* motion only when allowed */
+@media (prefers-reduced-motion: no-preference) {
+  .rf-editorial .rf-index-link { transition: color 150ms ease, transform 150ms ease; }
+  .rf-editorial .rf-nextcard-go { transition: background-color 150ms ease, color 150ms ease; }
+  .rf-editorial .rf-nextcard-media img { transition: transform 300ms ease-out; }
+}
+@media (prefers-reduced-motion: reduce) { .rf-editorial .rf-nextcard:hover .rf-nextcard-media img { transform: none; } }
+/* tablet and phone */
+@media (max-width: 1023px) {
+  .rf-editorial .rf-layout { display: block; }
+  .rf-editorial .rf-content { grid-column: auto; }
+}
+@media (max-width: 767px) {
+  .rf-editorial .rf-layout, .rf-demo, .rf-foot { padding-left: 24px; padding-right: 24px; }
+  .rf-demo-tools { display: none; }
+  .rf-demo-view { min-height: 0; padding: 16px; }
+  .rf-editorial .rf-sec, .rf-editorial .rf-sec:first-child { padding-top: 72px; }
+  .rf-decision-cols, .rf-metrics { grid-template-columns: minmax(0, 1fr); }
+  .rf-metrics > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--hair); }
+  .rf-takeaways li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .rf-takeaways li > span, .rf .rf-takeaways li > p { grid-column: 1; }
+  .rf-editorial .rf-nextcard { grid-template-columns: minmax(0, 1fr); padding-top: 40px; }
+  .rf-nextcard-copy, .rf-nextcard-media { grid-column: 1; }
+  .rf-nextcard-media { order: -1; }
+  .rf-kbd-hint { display: none; }
+  .rf-foot { margin-top: 72px; padding-bottom: 64px; }
+}
+/* print: clean editorial PDF */
+@media print {
+  .no-print, .rf-progress, .rf-index, .rf-demo-bar, .rf-foot, nav, header { display: none !important; }
+  .rf-editorial .rf-layout { display: block; padding: 0; }
+  .rf-editorial .rf-sec { padding-top: 40px; }
+  .rf-editorial section, .rf-editorial tr, .rf-editorial figure, .rf-decision, .rf-takeaways li { break-inside: avoid; page-break-inside: avoid; }
+  .rf-demo-view { min-height: 0; background-image: none; }
+  .rf-editorial a { color: inherit; text-decoration: none; }
+}
 `;
 
 const Check = () => (
@@ -1367,10 +1510,10 @@ const paragraphs = (text?: string) => (text ?? '').split(/\n\s*\n/).map((t) => t
 
 const sectionId = (n: number) => `case-section-${n + 1}`;
 
-function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Section({ n, num, title, headline, children }: { n: number; num: number; title: string; headline?: string; children: ReactNode }) {
   return (
     <section id={sectionId(n)} className="rf-sec rf-wrap" aria-labelledby={`${sectionId(n)}-title`}>
-      <div className="rf-sec-head"><span className="rf-sec-num" aria-hidden="true">{String(n + 1).padStart(2, '0')} — {title}</span><h2 id={`${sectionId(n)}-title`}>{title}</h2></div>
+      <div className="rf-sec-head"><span className="rf-sec-num">{String(num).padStart(2, '0')} — {title}</span><h2 id={`${sectionId(n)}-title`}>{headline ?? title}</h2></div>
       <div className="rf-sec-body">{children}</div>
     </section>
   );
@@ -1453,48 +1596,50 @@ function ProfileGallery({ personas }: { personas: { title: string; description: 
 
 const featureTitle = (title: string) => title === title.toUpperCase() ? titleCase(title).replace(/\b(Ai|Ui|Ux|Ciso|Soc|Html|Js)\b/g, (word) => word.toUpperCase()) : title;
 
-// Problem told as context, friction and stakes, under a heading that states the finding.
+// Problem: a 15-second summary between hairlines, then two short paragraphs that open with a bold lead-in.
 function ProblemBrief({ b, image }: { b: any; image?: string }) {
   return (
-    <div className="rf-sub rf-brief">
-      <h3>{b.finding}</h3>
-      <div className="rf-brief-grid">
-        <dl className="rf-brief-copy">
-          <div><dt className="rf-eyebrow">Context</dt><dd className="rf-text">{b.context}</dd></div>
-          <div><dt className="rf-eyebrow">Friction</dt><dd className="rf-text">{b.friction}</dd></div>
-          <div><dt className="rf-eyebrow">What it cost</dt><dd><ul className="rf-brief-stakes">{b.stakes.map((t: string) => <li key={t}>{t}</li>)}</ul></dd></div>
-        </dl>
-        {image && <Frame src={image} alt="Four staff roles (curator, programs coordinator, marketing specialist, visitor services coordinator), six tools (Slack, Google Calendar, Asana, Mailchimp, Google Drive, Airtable) and 59 events a year" caption="Four people, six tools, 59 events a year" />}
+    <div className="rf-brief">
+      <div className="rf-tldr">
+        <p className="rf-eyebrow">Core bottlenecks (15-second summary)</p>
+        <ul>{b.stakes.map((t: string) => <li key={t}>{t}</li>)}</ul>
       </div>
+      <div className="rf-brief-text">
+        <p><b>{b.contextLead}</b> {b.context}</p>
+        <p><b>{b.frictionLead}</b> {b.friction}</p>
+      </div>
+      {image && <Frame src={image} alt="Four staff roles (curator, programs coordinator, marketing specialist, visitor services coordinator), six tools (Slack, Google Calendar, Asana, Mailchimp, Google Drive, Airtable) and 59 events a year" caption="Four people, six tools, 59 events a year" />}
     </div>
   );
 }
 
-// Each design decision: the finding as heading, then constraint, trade-off and the option we dropped next to the one we kept.
+// Decisions: the limit we worked inside, the option we kept and the one we dropped, and any failure from testing.
 function DecisionList({ items }: { items: any[] }) {
   return (
-    <div className="rf-sub">
-      <h3>Decisions from testing</h3>
-      <ol className="rf-decisions">
-        {items.map((d, i) => (
-          <li key={d.finding} className={`rf-decision${d.image ? '' : ' rf-decision--text'}`}>
-            <div className="rf-decision-copy">
-              <span className="rf-eyebrow">Decision {i + 1}</span>
-              <h4>{d.finding}</h4>
-              <dl>
-                <div><dt>Constraint</dt><dd>{d.constraint}</dd></div>
-                <div><dt>Trade-off</dt><dd>{d.tradeoff}</dd></div>
-              </dl>
-              <div className="rf-decision-pair">
-                <p className="rf-decision-no"><span className="rf-eyebrow">Dropped</span><s>{d.rejected}</s></p>
-                <p className="rf-decision-yes"><span className="rf-eyebrow">Chosen</span>{d.chosen}</p>
-              </div>
-            </div>
-            {d.image && <Frame src={d.image} alt={`${d.chosen} in the final design`} />}
-          </li>
-        ))}
-      </ol>
-    </div>
+    <ol className="rf-decisions">
+      {items.map((d, i) => (
+        <li key={d.title} className="rf-decision">
+          <p className="rf-decision-meta"><b>Decision {String(i + 1).padStart(2, '0')}</b> / Constraint: {d.constraint}</p>
+          <h3>{d.title}</h3>
+          <div className="rf-decision-cols">
+            <div><p className="rf-decision-tag">✓ Chosen solution</p><p>{d.chosen}</p></div>
+            <div><p className="rf-decision-tag rf-decision-tag--no">✕ Rejected alternative</p><p>{d.rejected}</p></div>
+          </div>
+          {d.scar && <p className="rf-scar">{d.scar}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Takeaways in the writer's own words: each paragraph is one row between hairlines, numbered on the left.
+function TakeawayList({ items }: { items: string[] }) {
+  return (
+    <ol className="rf-takeaways">
+      {items.map((t, i) => (
+        <li key={i}><span className="rf-eyebrow">{String(i + 1).padStart(2, '0')} / Takeaway</span><p>{t}</p></li>
+      ))}
+    </ol>
   );
 }
 
@@ -1857,28 +2002,75 @@ function PersonaBadge({ personas, name, need }: { personas: any[]; name: string;
   );
 }
 
-// Full-width card that leads to the next case study: category, title, the project's one-line summary, and its
-// thumbnail, which slides in on hover or keyboard focus (always shown on touch screens).
+// Next case study: number and category, title, one line, a black button and the picture. The whole block is one link.
 function NextCard({ link }: { link: string }) {
   const id = link.split('/').pop() ?? '';
-  const w = workProjects.find((x) => x.id === id);
+  const at = workProjects.findIndex((x) => x.id === id);
+  const w = workProjects[at];
   const next = projectsData[id];
   if (!w || !next) return null;
   const line = String(next.overview ?? w.description).split(/(?<=\.)\s/)[0];
   return (
     <Link className="rf-nextcard" to={link}>
       <div className="rf-nextcard-copy">
-        <span className="rf-eyebrow">Next case study · {w.tags}</span>
+        <span className="rf-eyebrow">Next case study / {String(at + 1).padStart(2, '0')} — {w.tags}</span>
         <h2>{w.title}</h2>
         <p>{line}</p>
-        <span className="rf-nextcard-go" aria-hidden="true">View case study →</span>
+        <span className="rf-nextcard-row"><span className="rf-nextcard-go">Read case study →</span><span className="rf-kbd-hint" aria-hidden="true">or press <kbd>→</kbd></span></span>
       </div>
-      <img className="rf-nextcard-img" src={w.image} alt="" loading="lazy" />
+      <span className="rf-nextcard-media"><img src={w.image} alt="" loading="lazy" /></span>
     </Link>
   );
 }
 
-function CaseShell({ p, sections }: { p: any; sections: { title: string; body: ReactNode }[] }) {
+type Demo = { name: string; presets: string[]; fig: string; render: (preset: number, reset: number) => ReactNode };
+
+// The first thing on the page: the working prototype in a black frame, with a toolbar of preset states and a reset.
+function DemoFrame({ demo }: { demo: Demo }) {
+  const [preset, setPreset] = useState(0);
+  const [reset, setReset] = useState(0);
+  return (
+    <section id="demo" className="rf-demo" aria-label={`Live prototype: ${demo.name}`}>
+      <figure>
+        <div className="rf-demo-box">
+          <div className="rf-demo-bar no-print">
+            <p className="rf-demo-live"><span aria-hidden="true" />Live prototype — {demo.name}</p>
+            <div className="rf-demo-tools" role="group" aria-label="Prototype state">
+              <span aria-hidden="true">State:</span>
+              {demo.presets.map((label, i) => <button key={label} type="button" aria-pressed={preset === i} onClick={() => { setPreset(i); setReset((r) => r + 1); }}>{label}</button>)}
+              <button type="button" className="rf-demo-reset" onClick={() => { setPreset(0); setReset((r) => r + 1); }}>↺ Reset</button>
+            </div>
+          </div>
+          <div className="rf-demo-view">{demo.render(preset, reset)}</div>
+        </div>
+        <figcaption className="rf-demo-cap">Fig 1.0 — {demo.fig}</figcaption>
+      </figure>
+    </section>
+  );
+}
+
+// ArrowRight opens the next case study, ArrowLeft the previous one, Escape goes back to the work list. Only when
+// nothing else has focus, so arrow keys keep working inside toggles, demos and fields.
+function useCaseKeys(id: string, next?: string) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const prev = Object.values(projectsData).find((x: any) => x.nextProject?.link === `/project/${id}`)?.id;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+      const a = document.activeElement as HTMLElement | null;
+      const free = !a || a === document.body || a.classList.contains('rf-nextcard');
+      if (!free || document.querySelector('[role="dialog"]') || document.fullscreenElement) return;
+      if (e.key === 'ArrowRight' && next) { e.preventDefault(); navigate(next); }
+      else if (e.key === 'ArrowLeft' && prev) { e.preventDefault(); navigate(`/project/${prev}`); }
+      else if (e.key === 'Escape') { e.preventDefault(); navigate('/#work'); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [id, next, navigate]);
+}
+
+function CaseShell({ p, sections, demo }: { p: any; sections: { title: string; headline?: string; body: ReactNode }[]; demo?: Demo }) {
+  useCaseKeys(p.id, p.nextProject?.link);
   const [active, setActive] = useState(0);
   const shell = useRef<HTMLDivElement>(null);
   const index = useRef<HTMLElement>(null);
@@ -1892,7 +2084,7 @@ function CaseShell({ p, sections }: { p: any; sections: { title: string; body: R
         const nodes = shell.current?.querySelectorAll<HTMLElement>('.rf-sec') ?? [];
         const nav = index.current;
         const stickyTop = shell.current ? parseFloat(getComputedStyle(shell.current).getPropertyValue('--rf-sticky-top')) || 104 : 104;
-        const threshold = nav && window.innerWidth <= 1250 ? stickyTop + nav.offsetHeight + 24 : stickyTop + 28;
+        const threshold = nav && window.innerWidth < 1024 ? stickyTop + nav.offsetHeight + 24 : stickyTop + 28;
         let current = 0;
         nodes.forEach((node, i) => { if (node.getBoundingClientRect().top <= threshold) current = i; });
         setActive(current);
@@ -1910,29 +2102,28 @@ function CaseShell({ p, sections }: { p: any; sections: { title: string; body: R
   useEffect(() => {
     const nav = index.current;
     const link = nav?.querySelector<HTMLElement>('[aria-current="location"]');
-    if (!nav || !link || window.innerWidth > 1250) return;
+    if (!nav || !link || window.innerWidth >= 1024) return;
     const a = link.getBoundingClientRect(), b = nav.getBoundingClientRect();
     if (a.left < b.left || a.right > b.right) nav.scrollLeft += a.left - b.left - 12;
   }, [active]);
   return (
     <div className="rf rf-editorial" ref={shell}>
       <style>{rfCss}</style>
-      <div ref={bar} className="rf-progress" style={{ transform: 'scaleX(0)' }} aria-hidden="true" />
+      <div ref={bar} className="rf-progress no-print" style={{ transform: 'scaleX(0)' }} aria-hidden="true" />
+      {demo && <DemoFrame key={p.id} demo={demo} />}
       <div className="rf-layout">
-        <nav ref={index} className="rf-index" aria-label="Case study sections">
-          <p className="rf-index-label">On this page</p>
+        <nav ref={index} className="rf-index no-print" aria-label="Case study sections">
+          <p className="rf-index-label">Index</p>
           <ol className="rf-index-list">{sections.map((s, i) => <li key={s.title}><a className="rf-index-link" href={`#${sectionId(i)}`} aria-current={active === i ? 'location' : undefined} onClick={(e) => { e.preventDefault(); const target = document.getElementById(sectionId(i)); if (!target) return; setActive(i); target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>{s.title}</a></li>)}</ol>
         </nav>
         <div className="rf-content">
-          {sections.map((s, i) => <Section key={`${p.id}-${s.title}`} n={i} title={s.title}>{s.body}</Section>)}
-          <div className="flex flex-col gap-6 pt-16">
-            {p.timeline?.toLowerCase().includes('ongoing') && <p>Work in progress. The platform is still being built.</p>}
-            {p.nextProject && <NextCard link={p.nextProject.link} />}
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              <Button asChild variant="outline"><Link to="/#work">All projects</Link></Button>
-            </div>
-          </div>
+          {sections.map((s, i) => <Section key={`${p.id}-${s.title}`} n={i} num={i + (demo ? 2 : 1)} title={s.title} headline={s.headline}>{s.body}</Section>)}
+          {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-text pt-16">Work in progress. The platform is still being built.</p>}
         </div>
+      </div>
+      <div className="rf-foot">
+        {p.nextProject && <NextCard link={p.nextProject.link} />}
+        <p className="rf-foot-all no-print"><Link to="/#work">All projects</Link><span className="rf-kbd-hint" aria-hidden="true">or press <kbd>Esc</kbd></span></p>
       </div>
     </div>
   );
@@ -2283,8 +2474,8 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       body: (
         <>
           {p.reflection
-            ? <Sub><div className="rf-reflection">{p.reflection.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></Sub>
-            : <Sub intro={p.takeaways} />}
+            ? <Sub><TakeawayList items={p.reflection} /></Sub>
+            : <Sub><TakeawayList items={paragraphs(p.takeaways)} /></Sub>}
         </>
       ),
     },
@@ -2387,7 +2578,7 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
         </div>
       </Sub>
     ) },
-    { title: 'Takeaways', body: <Sub intro={p.takeaways} /> },
+    { title: 'Takeaways', body: <Sub><TakeawayList items={paragraphs(p.takeaways)} /></Sub> },
   ];
 }
 
@@ -2411,9 +2602,7 @@ function CaseStudy({ project }: { project: any }) {
     title: 'Summary',
     body: (
       <>
-        {p.id === 'museon' && <Sub title="Try Museon"><MuseonApp /></Sub>}
         {p.id === 'museon' && <Sub title="Say it once, and it becomes work" intro="Smart notes listens while Ester talks with a colleague, and underlines every promise it hears. Press an underlined line to pull it out as a task."><SmartNotes /></Sub>}
-        {p.id === 'art-beyond-dimension' && <Sub title="Try Art Beyond Dimension"><AbdKiosk src={(n: string) => publicUrl(`images/abd/${n}`)} /></Sub>}
         {p.id !== 'museon' && p.id !== 'art-beyond-dimension' && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
         <div className="rf-cards" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 220px), 1fr))` }}>
           {context.length > 0 && <div className="rf-card"><h3>Context</h3><div className="rf-text">{context.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></div>}
@@ -2683,7 +2872,7 @@ function CaseStudy({ project }: { project: any }) {
           {p.finalVideo && <Sub title="The final result" intro={p.finalVideo.caption}><FinalVideo src={p.finalVideo.src} poster={p.finalVideo.poster} label={p.finalVideo.caption} /></Sub>}
           {p.conversionRate && (
             <Sub title={p.conversionRate.title.charAt(0) + p.conversionRate.title.slice(1).toLowerCase()} intro={p.conversionRate.description}>
-              <div className="rf-cards">{p.conversionRate.metrics.map((m: any) => <div key={m.label} className="rf-card" style={{ textAlign: 'center' }}><p className="rf-big">{m.value}</p><p className="rf-text">{m.label}</p></div>)}</div>
+              <dl className="rf-metrics">{p.conversionRate.metrics.map((m: any) => <div key={m.label}><dd className="rf-metric-num">{m.value}</dd><dt className="rf-metric-label">{m.label}</dt></div>)}</dl>
             </Sub>
           )}
           {p.responsibilities && (
@@ -2697,7 +2886,7 @@ function CaseStudy({ project }: { project: any }) {
             </Sub>
           )}
           {p.id === 'art-beyond-dimension' && <Sub title="Every screen, for all six paintings" intro="The full touch-screen flow in Figma: information, creation and questions for each painting."><Frame src={publicUrl('images/abd/touch-flow.jpg')} alt="The Figma board of the touch-screen flow, one coloured section per painting: Elasticità, Composition, The Lighthouse of Westkapelle, The Fourth Estate, The Bass Bottle and Portrait of Paul Guillaume" /></Sub>}
-          {p.takeaways && <Sub title="Takeaways" intro={p.takeaways} />}
+          {p.takeaways && <Sub title="Takeaways"><TakeawayList items={paragraphs(p.takeaways)} /></Sub>}
           {p.id === 'art-beyond-dimension' && p.bannerImage && <Sub title="Product preview"><Frame src={p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
           {(p.finalPrototype || (p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage)) && (
             <div className={`rf-cols${p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single rf-proto-row'}`} style={{ alignItems: 'center' }}>
@@ -2717,15 +2906,33 @@ function CaseStudy({ project }: { project: any }) {
     });
   }
 
+  const withHeadline = (title: string, headline?: string) => { const sec: any = sections.find((x) => x.title === title); if (sec && headline) sec.headline = headline; };
+  withHeadline('Problems', p.problemBrief?.finding);
+  withHeadline('Iterations', p.decisions ? p.decisionsHeadline : undefined);
   const problemIndex = sections.findIndex((section) => section.title === 'Problems');
   const processIndex = sections.findIndex((section) => section.title === 'Design Process');
   if (problemIndex > processIndex && processIndex >= 0) {
     const [problem] = sections.splice(problemIndex, 1);
     sections.splice(processIndex, 0, problem);
   }
-  return <CaseShell p={p} sections={sections} />;
+  return <CaseShell p={p} sections={sections} demo={demoFor(p)} />;
 }
 
+
+// The working prototype that opens the page, for the projects that have one.
+function demoFor(p: any): Demo | undefined {
+  if (p.id === 'museon') return {
+    name: 'MUSE*ON', presets: ['Dashboard', 'Calendar', 'Smart notes'],
+    fig: 'Pick a state above, then change a task status, drag an activity to another day, or press an underlined line in the notes.',
+    render: (preset, reset) => <MuseonApp key={reset} preset={[0, 1, 4][preset]} framed />,
+  };
+  if (p.id === 'art-beyond-dimension') return {
+    name: 'Art Beyond Dimension', presets: ['Start', 'Transform', 'Quiz'],
+    fig: 'Press Begin experience, pick Elasticità, then transform the painting or answer the quiz.',
+    render: (preset, reset) => <AbdKiosk key={reset} initial={(['start', 'transform', 'quiz'] as const)[preset]} src={(n: string) => publicUrl(`images/abd/${n}`)} />,
+  };
+  return undefined;
+}
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
