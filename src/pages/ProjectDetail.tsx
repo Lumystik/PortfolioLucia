@@ -2587,20 +2587,20 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
           { title: "The player's goal", text: 'Escape the scientists who hold Pixela captive by travelling through portals. The scientists stand for technology, and for losing touch with art.' },
         ]} />
         <Sub title="How the idea changed" intro={'Pixela started as a fairy navigating a world of technology, because fairies symbolize nature. Discussing it with the team, we began to imagine the fairy travelling through the world of artists. Then we changed the concept: she became a robot, an artificial intelligence that goes inside the brain of each artist, and the artists attack her.\n\nThrough this video game we are trying to explain the controversy between art and artificial intelligence, and the clash between what is made by humans and what is made by machines.'} />
-        <Sub title="Demo" intro="A minute of play through the three levels, recorded in December 2018. The captions are in Spanish and there is no sound.">
+        {!bandCfg(p) && <Sub title="Demo" intro="A minute of play through the three levels, recorded in December 2018. The captions are in Spanish and there is no sound.">
           <div className="rf-frame">
             <video src={publicUrl('images/pixela/demo.mp4')} poster={publicUrl('images/pixela/demo-poster.jpg')} aria-label="Gameplay of Pixela in the Van Gogh, Escher and Dalí levels, with each artist catching her" controls muted playsInline preload="none" style={{ aspectRatio: '16 / 9' }} />
           </div>
-        </Sub>
-        <Sub title="What I did" intro="I led the idea and programmed the whole game. My teammates created the graphics.">
+        </Sub>}
+        {!bandCfg(p) && <Sub title="What I did" intro="I led the idea and programmed the whole game. My teammates created the graphics.">
           <Rows items={[
             { title: 'Idea', text: 'I led the concept: an AI escaping through the minds of three artists.' },
             { title: 'Programming', text: 'I programmed the entire game in Unity with C#.' },
             { title: '3D modelling', text: 'I made the Dalí character in 3D.' },
             { title: 'Voices', text: "I recorded the characters' voices." },
           ]} />
-        </Sub>
-        <Sub title="Where Pixela is held"><Frame src={pic('lab')} alt="Pixela floating in a glass capsule in a dark laboratory" gray /></Sub>
+        </Sub>}
+        {!bandCfg(p) && <Sub title="Where Pixela is held"><Frame src={pic('lab')} alt="Pixela floating in a glass capsule in a dark laboratory" gray /></Sub>}
       </>
     ) },
     { title: 'Levels', body: (
@@ -2661,7 +2661,7 @@ function CaseStudy({ project }: { project: any }) {
   const p = project;
   const sections: { title: string; body: ReactNode }[] = [];
   const forPersona = (name: string, need: string) => (p.personas ? <PersonaBadge personas={p.personas} name={name} need={need} /> : null);
-  if (p.id === 'pixela') return <CaseShell p={p} sections={pixelaSections(p)} />;
+  if (p.id === 'pixela') return <BandDoc p={p} sections={pixelaSections(p)} cfg={bandCfg(p)!} />;
   if (p.id === 'soc') return <SocDoc p={p} forPersona={forPersona} />;
   if (p.id === 'cez') return <CezDoc p={p} />;
 
@@ -3048,6 +3048,25 @@ function bandCfg(p: any): BandCfg | undefined {
     made: { words: ['Design', 'Code'] },
     afterWhat: 0, afterMade: 0, lightFrom: 1,
   };
+  if (p.id === 'pixela') return {
+    theme: 'cezd--vg',
+    opener: { video: publicUrl('images/pixela/demo.mp4'), poster: publicUrl('images/pixela/demo-poster.jpg'), alt: 'Gameplay of Pixela in the Van Gogh, Escher and Dalí levels, with each artist catching her', caption: 'A minute of play through the three levels, recorded in December 2018. The captions are in Spanish and there is no sound.' },
+    what: {
+      title: 'What is Pixela?', sub: 'A third-person survival game: you play an AI escaping through the worlds of Dalí, Van Gogh and Escher.',
+      image: publicUrl('images/pixela/lab.jpg'), alt: 'Pixela floating in a glass capsule in a dark laboratory', frame: false,
+      lede: <>A game about the clash between what is made by <b>humans</b> and what is made by <b>machines</b>.</>,
+    },
+    made: {
+      words: ['Idea', 'Code'], note: 'I led the idea and programmed the whole game. My teammates created the graphics.',
+      items: [
+        { title: 'Idea', text: 'I led the concept: an AI escaping through the minds of three artists.' },
+        { title: 'Programming', text: 'I programmed the entire game in Unity with C#.' },
+        { title: '3D modelling', text: 'I made the Dalí character in 3D.' },
+        { title: 'Voices', text: "I recorded the characters' voices." },
+      ],
+    },
+    afterWhat: 0, afterMade: 2, lightFrom: 4,
+  };
   return undefined;
 }
 
@@ -3379,9 +3398,9 @@ const socDocCss = `
 type BandCfg = {
   theme: string;
   what: { title: string; sub: string; image?: string; alt?: string; lede: ReactNode; frame?: boolean };
-  made: { words: string[] };
+  made: { words: string[]; items?: { title: string; text: string }[]; note?: string };
   mood?: { image: string; text: string; label: string; long?: boolean };
-  opener?: { image: string; alt: string };
+  opener?: { image?: string; alt: string; video?: string; poster?: string; caption?: string };
   afterWhat: number; afterMade: number; lightFrom: number;
 };
 function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string; headline?: string; body: ReactNode }[]; demo?: Demo; cfg: BandCfg }) {
@@ -3405,13 +3424,15 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
       <p className="cezd-wrap cezd-lede">{cfg.what.lede}</p>
     </section>
   );
-  const made = p.whatIDid && (
+  const madeItems = cfg.made.items ?? p.whatIDid;
+  const made = madeItems && (
     <section key="made" className="cezd-dark">
       <div className="cezd-wrap cezd-made">
         <h2>What I did</h2>
+        {cfg.made.note && <p className="cezd-note">{cfg.made.note}</p>}
         <div className="cezd-made-grid">
           <div className="cezd-vert" aria-hidden="true">{cfg.made.words.map((w) => <Fragment key={w}><span>{w}</span><i /></Fragment>)}</div>
-          <div className="cezd-steps">{p.whatIDid.map((w: any) => <div key={w.title} className="cezd-step"><h3>{w.title}</h3><p>{w.text}</p></div>)}</div>
+          <div className="cezd-steps">{madeItems.map((w: any) => <div key={w.title} className="cezd-step"><h3>{w.title}</h3><p>{w.text}</p></div>)}</div>
         </div>
       </div>
     </section>
@@ -3433,7 +3454,13 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
     <div className={`cezd cezd--band ${cfg.theme} rf rf-editorial`}>
       <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style><style>{bandDocCss}</style>
       {demo && <section className="cezd-shot cezd-shot--demo"><DemoFrame key={p.id} demo={demo} /></section>}
-      {!demo && cfg.opener && <section className="cezd-shot cezd-shot--demo"><div className="cezd-wrap"><img className="cezd-plain cezd-opener" src={cfg.opener.image} alt={cfg.opener.alt} decoding="async" /></div></section>}
+      {!demo && cfg.opener && (
+        <section className="cezd-shot cezd-shot--demo"><div className="cezd-wrap">
+          {cfg.opener.video
+            ? <figure className="cezd-opener"><video src={cfg.opener.video} poster={cfg.opener.poster} aria-label={cfg.opener.alt} controls muted playsInline preload="none" /><figcaption>{cfg.opener.caption}</figcaption></figure>
+            : <img className="cezd-plain cezd-opener" src={cfg.opener.image} alt={cfg.opener.alt} decoding="async" />}
+        </div></section>
+      )}
       {out}
       {mood}
       {light.length > 0 && <div className="cezd-light">{light}</div>}
@@ -3466,6 +3493,8 @@ const bandDocCss = `
 .cezd-what--text { min-height: clamp(180px, 20vw, 280px); }
 .cezd .cezd-steps { align-content: start; }
 .cezd--vg .cezd-what--text .cezd-sub { max-width: 40ch; }
+.cezd-opener video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 8px; background: #000; }
+.cezd-opener figcaption { margin-top: 12px; font-size: 14px; color: #555; }
 .cezd-opener { max-width: 980px; margin: 0 auto; border-radius: 8px; }
 .cezd .cezd-mood--long p { max-width: 22ch; font-size: clamp(28px, 3.6vw, 52px); }
 .cezd--band .cezd-light { padding: 0 0 clamp(72px, 9vw, 120px); }
