@@ -1485,6 +1485,12 @@ const rfCss = `
   .rf-kbd-hint { display: none; }
   .rf-foot { margin-top: 72px; padding-bottom: 64px; }
 }
+/* slight rounding on images and on boxed grids (demo canvas, tables, galleries) */
+.rf-editorial { --rf-round: 6px; }
+.rf-editorial .rf-frame, .rf-editorial .rf-zoom, .rf-editorial .rf-nextcard-media, .rf-editorial .rf-cjm, .rf-editorial .rf-ds, .rf-editorial .rf-kf-visual, .rf-editorial .rf-proto { border-radius: var(--rf-round) !important; overflow: hidden; }
+.rf-editorial .rf-frame img, .rf-editorial .rf-feature-media img, .rf-editorial .rf-wire-gallery img, .rf-editorial main img, .rf-editorial figure > img, .rf-editorial video { border-radius: var(--rf-round); }
+.rf-demo-box { border-radius: var(--rf-round); overflow: hidden; }
+.rf-editorial .mus-screen, .rf-editorial .mus-loop { border-radius: var(--rf-round); }
 /* print: clean editorial PDF */
 @media print {
   .no-print, .rf-progress, .rf-index, .rf-demo-bar, .rf-foot, nav, header { display: none !important; }
