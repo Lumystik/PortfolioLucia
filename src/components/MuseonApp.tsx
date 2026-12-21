@@ -1,10 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from '@/src/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/src/components/ui/toggle-group';
+import phoneLoop from '../../images/museon/demo-phone.mp4';
+import phonePoster from '../../images/museon/demo-phone-poster.jpg';
 
 // [AGENT NOTE] The working Museon app inside the case study. The app itself is a static page in public/museon-app;
 // this component frames it, scales it to the column like a picture of the screen, and opens a screen of it when the
 // reader picks a step. Wide columns show the desktop layout at 1200 px; phones get the app's own phone layout.
+// Under 768 px the live app is swapped for a muted looping recording of it, so phones never get a cramped frame.
 // Usage: <MuseonApp />
 
 const APP = `${((import.meta as any).env?.BASE_URL ?? '/').replace(/\/$/, '')}/museon-app/index.html`;
@@ -27,10 +30,47 @@ const css = `
 .mus-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #555; font-size: 15px; pointer-events: none; }
 .mus-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; }
 .rf .mus-hint { flex: 1 1 320px; font-size: 17px; font-weight: 400; line-height: 1.45; color: #1d1d1f; }
+.mus-loop { position: relative; width: min(100%, 360px); margin-inline: auto; border: 1px solid rgba(10, 10, 10, .12); border-radius: 4px; overflow: hidden; background: #dcdcdc; aspect-ratio: 600 / 1192; }
+.mus-loop video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.mus-badge { position: absolute; top: 10px; left: 10px; padding: 3px 6px; border-radius: 2px; background: #0a0a0a; color: #fff; font: 500 11px/1.2 'Geist Mono', ui-monospace, monospace; letter-spacing: .04em; pointer-events: none; }
+.rf .mus-loop-cap { font-size: 14px; line-height: 1.5; color: #525252; text-align: left; }
 .rf .mus-note { font-size: 14px; line-height: 1.5; color: #6b6a6a; }
 `;
 
+function useSmall() {
+  const q = '(max-width: 767px)';
+  const [small, setSmall] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setSmall(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return small;
+}
+
+// Phones: the recording plays on its own, muted and looping; a tap pauses or plays it. Reduced motion starts it paused.
+function PhoneLoop() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [still] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const toggle = () => { const v = video.current; if (v) v.paused ? v.play().catch(() => {}) : v.pause(); };
+  return (
+    <figure className="mus">
+      <style>{css}</style>
+      <div className="mus-loop">
+        <video ref={video} src={phoneLoop} poster={phonePoster} autoPlay={!still} muted loop playsInline preload="metadata" onClick={toggle} aria-label="Recording of the working Museon app on a phone: the dashboard, the shared calendar, an exhibition project, the collection and live meeting notes. Tap to pause or play." />
+        <span className="mus-badge" aria-hidden="true">[DESKTOP INTERACTIVE]</span>
+      </div>
+      <figcaption className="mus-loop-cap">A recording of the working app. Open this page on a computer to click through it yourself, or <a href={`${APP}?embed`} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">open the app in a new tab</a>.</figcaption>
+    </figure>
+  );
+}
+
 export function MuseonApp() {
+  return useSmall() ? <PhoneLoop /> : <MuseonLive />;
+}
+
+function MuseonLive() {
   const screen = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [width, setWidth] = useState(0);
