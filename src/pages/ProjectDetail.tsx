@@ -2663,6 +2663,7 @@ function CaseStudy({ project }: { project: any }) {
   const forPersona = (name: string, need: string) => (p.personas ? <PersonaBadge personas={p.personas} name={name} need={need} /> : null);
   if (p.id === 'pixela') return <CaseShell p={p} sections={pixelaSections(p)} />;
   if (p.id === 'soc') return <CaseShell p={p} sections={socSections(p, forPersona)} />;
+  if (p.id === 'cez') return <CezDoc p={p} />;
 
   // ---------------------------------------------------------------- Summary
   const goals: string[] = p.howMightWe ? p.howMightWe.map((q: string) => `How might we ${q}`) : p.howMightWe2 ?? p.researchObjectives ?? [];
@@ -3017,6 +3018,153 @@ function demoFor(p: any): Demo | undefined {
   return undefined;
 }
 
+
+// CEZ case study, laid out as a run of full-width documentation bands after the hero details.
+function CezDoc({ p }: { p: any }) {
+  useCaseKeys(p.id, p.nextProject?.link);
+  const kf = p.keyFunctions.functions;
+  const img = (s: string) => publicUrl(s);
+  return (
+    <div className="cezd">
+      <style>{cezDocCss}</style>
+      <section className="cezd-shot" aria-label="The Dettagli page">
+        <div className="cezd-laptop"><img src={img('images/cez/dettagli.jpg')} alt="The Dettagli page of the CEZ Architetti site" loading="lazy" decoding="async" /></div>
+      </section>
+
+      <section className="cezd-wrap cezd-req">
+        <h2>Project requirements</h2>
+        <ul>
+          <li>Photographs and drawings first, text on the project pages</li>
+          <li>Italian, German and English</li>
+          <li>The studio updates it on its own</li>
+        </ul>
+      </section>
+
+      <section className="cezd-band">
+        <div className="cezd-wrap cezd-what">
+          <div>
+            <h2>What is CEZ Architetti?</h2>
+            <p className="cezd-sub">An architecture studio in South Tyrol</p>
+          </div>
+          <div className="cezd-laptop cezd-laptop--sm"><img src={img('images/cez/project2.jpg')} alt="A CEZ project page" loading="lazy" decoding="async" /></div>
+        </div>
+        <p className="cezd-wrap cezd-lede"><b>Website</b> and <b>content dashboard</b>, designed and built by me.</p>
+      </section>
+
+      <section className="cezd-wrap cezd-gallery" aria-label="Key screens">
+        <p className="cezd-kicker">{p.keyFunctions.description}</p>
+        {kf.map((f: any, i: number) => (
+          <figure key={f.title} className={`cezd-fig${i % 2 ? ' cezd-fig--l' : ''}${/m-/.test(f.image) ? ' cezd-fig--phone' : ''}`}>
+            <img src={img(f.image)} alt={f.title} loading="lazy" decoding="async" />
+            <figcaption><i>{f.title}</i><span>{f.description}</span></figcaption>
+          </figure>
+        ))}
+      </section>
+
+      <section className="cezd-dark">
+        <div className="cezd-wrap cezd-made">
+          <h2>How it was made</h2>
+          <div className="cezd-made-grid">
+            <div className="cezd-vert" aria-hidden="true"><span>Design</span><i /><span>Build</span><i /></div>
+            <div className="cezd-steps">
+              {p.whatIDid.map((w: any) => <div key={w.title} className="cezd-step"><h3>{w.title}</h3><p>{w.text}</p></div>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="cezd-mood" aria-label="A CEZ building at night">
+        <img src={img('images/cez/night.jpg')} alt="" loading="lazy" decoding="async" />
+        <p>Photographs and drawings first.</p>
+      </section>
+
+      <section className="cezd-light">
+        <div className="cezd-wrap cezd-boards">
+          <div className="cezd-board">
+            <h2>Every screen at a glance</h2>
+            <p>{p.designBoard.caption}</p>
+            <img src={img(p.designBoard.image)} alt="Design board of the CEZ Architetti website screens" loading="lazy" decoding="async" />
+          </div>
+          <div className="cezd-board">
+            <h2>Design system</h2>
+            <p>{p.designSystemBoard.caption}</p>
+            <img src={img(p.designSystemBoard.image)} alt="CEZ Architetti design system board: colours, type, spacing, components and applications" loading="lazy" decoding="async" />
+          </div>
+        </div>
+      </section>
+
+      <div className="rf rf-editorial"><style>{rfCss}</style>
+        <div className="rf-foot">
+          {p.nextProject && <NextCard link={p.nextProject.link} />}
+          <p className="rf-foot-all no-print"><Link to="/#work">All projects</Link><span className="rf-kbd-hint" aria-hidden="true">or press <kbd>Esc</kbd></span></p>
+        </div>
+      </div>
+    </div>
+  );
+}
+const cezDocCss = `
+.cezd { --dol: #E3DAC9; --bas: #1D2F4A; --cor: #682525; --lar: #4A5A40; --con: #B3C0B6; color: #111; overflow-x: clip; }
+.cezd h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; margin: 0; }
+.cezd-wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.cezd img { display: block; max-width: 100%; }
+.cezd-laptop { position: relative; margin: 0 auto; width: min(860px, 86%); padding: 1.6% 1.6% 2.4%; background: #111; border-radius: 18px 18px 4px 4px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+.cezd-laptop::after { content: ''; position: absolute; left: -7%; right: -7%; bottom: -14px; height: 14px; background: linear-gradient(#d9d9d9, #a9a9a9); border-radius: 0 0 14px 14px; }
+.cezd-laptop img { width: 100%; border-radius: 2px; }
+.cezd-shot { background: var(--bas); padding: clamp(48px, 8vw, 110px) 0 clamp(64px, 9vw, 130px); }
+.cezd-req { padding-top: clamp(64px, 9vw, 120px); padding-bottom: clamp(56px, 8vw, 110px); max-width: 720px; }
+.cezd-req h2 { font-size: 22px; margin-bottom: 18px; }
+.cezd-req ul { list-style: disc; padding-left: 22px; display: grid; gap: 8px; font-size: 18px; line-height: 1.5; }
+.cezd-band { position: relative; isolation: isolate; padding: clamp(80px, 11vw, 160px) 0 clamp(56px, 7vw, 96px); }
+.cezd-band::before { content: ''; position: absolute; inset: 0 0 32% 0; background: var(--dol); clip-path: polygon(0 18%, 100% 0, 100% 72%, 0 100%); z-index: -1; }
+.cezd-what { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: center; }
+.cezd-sub { color: var(--cor); font-weight: 600; font-size: 18px; margin-top: 10px; }
+.cezd-laptop--sm { width: 100%; }
+.cezd-lede { margin-top: clamp(56px, 7vw, 96px); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.35; max-width: 760px; font-weight: 400; }
+.cezd-lede b { font-weight: 700; }
+.cezd-gallery { display: grid; gap: clamp(40px, 6vw, 72px); padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(80px, 10vw, 140px); }
+.cezd-kicker { font-size: 18px; color: #555; }
+.cezd-fig { margin: 0; width: min(100%, 760px); justify-self: end; }
+.cezd-fig--l { justify-self: start; }
+.cezd-fig--phone { width: min(100%, 300px); }
+.cezd-fig img { width: 100%; border: 1px solid #e3e3e3; border-radius: 6px; }
+.cezd-fig figcaption { display: grid; gap: 4px; margin-top: 12px; font-size: 15px; color: #555; line-height: 1.5; }
+.cezd-fig figcaption i { font-size: 17px; color: #111; }
+.cezd-dark { position: relative; background: #141414; color: #f1f1f1; padding: clamp(110px, 14vw, 200px) 0 clamp(80px, 10vw, 140px); clip-path: polygon(0 0, 100% 9%, 100% 100%, 0 100%); }
+.cezd-dark::before { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, #2b2f36 0 30%, transparent 30%); pointer-events: none; }
+.cezd-made { position: relative; }
+.cezd-made-grid { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 48px; margin-top: 56px; }
+.cezd-vert { display: flex; flex-direction: column; align-items: center; gap: 18px; color: #8c8c8c; }
+.cezd-vert span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 52px; font-weight: 700; letter-spacing: -.01em; line-height: 1; }
+.cezd-vert i { width: 1px; flex: 1; min-height: 120px; background: #8c8c8c; position: relative; }
+.cezd-vert i::after { content: ''; position: absolute; bottom: -1px; left: -5px; border: 5px solid transparent; border-top: 8px solid #8c8c8c; border-bottom: 0; }
+.cezd-steps { display: grid; gap: 24px; }
+.cezd-step { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 28px 32px; background: #e9e7e1; color: #111; border-radius: 4px; }
+.cezd-step h3 { font-size: 26px; font-weight: 400; margin: 0; }
+.cezd-step p { font-size: 17px; line-height: 1.55; margin: 0; }
+.cezd-mood { position: relative; background: #000; }
+.cezd-mood img { width: 100%; height: clamp(360px, 62vw, 820px); object-fit: cover; opacity: .82; }
+.cezd-mood p { position: absolute; left: max(24px, calc((100% - 1072px) / 2)); bottom: clamp(56px, 8vw, 110px); color: #e9e7e1; font-size: clamp(34px, 5vw, 72px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; max-width: 12ch; }
+.cezd-mood::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(24px, 3vw, 44px); background: var(--cor); clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+.cezd-light { background: #f6f3ec; padding: clamp(72px, 9vw, 130px) 0; }
+.cezd-boards { display: grid; gap: clamp(72px, 9vw, 120px); }
+.cezd-board h2 { color: var(--cor); }
+.cezd-board p { margin: 10px 0 28px; font-size: 17px; line-height: 1.55; color: #444; max-width: 640px; }
+.cezd-board img { width: 100%; border-radius: 6px; box-shadow: 0 20px 50px -30px rgba(0,0,0,.35); }
+.cezd .rf-foot { max-width: 1120px; margin: 0 auto; padding: clamp(48px, 7vw, 96px) 24px 48px; }
+@media (max-width: 767px) {
+  .cezd-what { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cezd-band::before { inset: 0 0 40% 0; clip-path: polygon(0 8%, 100% 0, 100% 88%, 0 100%); }
+  .cezd-fig, .cezd-fig--l { justify-self: stretch; width: 100%; }
+  .cezd-fig--phone { width: 70%; justify-self: center; }
+  .cezd-made-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 32px; }
+  .cezd-vert { flex-direction: row; }
+  .cezd-vert span { writing-mode: initial; transform: none; font-size: 30px; }
+  .cezd-vert i { flex: 1; min-height: 0; height: 1px; min-width: 24px; }
+  .cezd-vert i::after { bottom: -5px; left: auto; right: -1px; border: 5px solid transparent; border-left: 8px solid #8c8c8c; border-right: 0; }
+  .cezd-step { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 22px; }
+  .cezd-step h3 { font-size: 22px; }
+}
+`;
 
 // CEZ case-study hero: the studio's name over a strip of its buildings.
 const cezStrip = [
