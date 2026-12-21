@@ -673,12 +673,7 @@ const projectsData: Record<string, any> = {
     takeaways: "In a dark analyst tool, structure, hierarchy and a restrained palette replace shadows and decoration. Writing the system as tokens, atoms and regions sped up handoff, and the CISO view showed one system can serve very different users.",
     // Lucia's own words; only lightly edited for flow. Keep her phrasing when changing this.
     reflection: [
-      "This is by far the most challenging project I've ever done, and I am more than grateful to AmagisTech for introducing me to this experience. I collaborated with the development team and a senior designer, we held user workshops, and we designed for analysts and CISOs. I learned about cybersecurity so I could collaborate in creating the SOC, and I saw a product developed end to end.",
-      "From the vendor analysis to discussing with the team how the backend would connect to the interface, it was a very enriching experience.",
-      "Interviewing people, detecting patterns, embracing uncertainty and still finding the missing piece was one of the most rewarding experiences I've had. I'm deeply thankful for it.",
-      "I am very passionate about how far UX and UI can go in solving the mystery behind the lack of trust towards the black box: how AI agents work underneath the surface.",
-      "We saw that a one-size-fits-all model is only one foundation out of the many that make up a product. It matters for one section, but it leaves the other aspects out.",
-      "Stretched across a whole product, one size fits all becomes one size fits no one."
+      "This is by far the most challenging project I've ever done, and I am more than grateful to AmagisTech for introducing me to this experience. I collaborated with the development team and a senior designer, we held user workshops, and we designed for analysts and CISOs. I learned about cybersecurity so I could collaborate in creating the SOC, and I saw a product developed end to end."
     ],
     nextProject: { title: "PIXELA", link: "/project/pixela" }
   }
