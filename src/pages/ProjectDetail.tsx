@@ -2701,7 +2701,7 @@ function CaseStudy({ project }: { project: any }) {
             </div>
           </Sub>
         )}
-        {p.photo && <Sub><Frame src={publicUrl(p.photo.src)} alt={p.photo.alt} caption={p.photo.caption} /></Sub>}
+        {p.photo && !bandCfg(p) && <Sub><Frame src={publicUrl(p.photo.src)} alt={p.photo.alt} caption={p.photo.caption} /></Sub>}
         {p.video && <div className="rf-frame"><video src={p.video} controls playsInline preload="metadata" /></div>}
       </>
     ),
@@ -2971,7 +2971,7 @@ function CaseStudy({ project }: { project: any }) {
           )}
           {p.id === 'art-beyond-dimension' && <Sub title="Every screen, for all six paintings" intro="The full touch-screen flow in Figma: information, creation and questions for each painting."><Frame src={publicUrl('images/abd/touch-flow.jpg')} alt="The Figma board of the touch-screen flow, one coloured section per painting: Elasticità, Composition, The Lighthouse of Westkapelle, The Fourth Estate, The Bass Bottle and Portrait of Paul Guillaume" /></Sub>}
           {p.takeaways && <Sub title="Takeaways"><TakeawayList items={paragraphs(p.takeaways)} /></Sub>}
-          {p.id === 'art-beyond-dimension' && p.bannerImage && <Sub title="Product preview"><Frame src={p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
+          {p.id === 'art-beyond-dimension' && p.bannerImage && !bandCfg(p) && <Sub title="Product preview"><Frame src={p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
           {(p.finalPrototype || (p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage)) && (
             <div className={`rf-cols${p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single rf-proto-row'}`} style={{ alignItems: 'center' }}>
               {p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage && <Frame src={p.bannerImage} alt="Final interface" />}
@@ -3007,7 +3007,7 @@ function CaseStudy({ project }: { project: any }) {
 // Which case studies use the full-width bands, and what goes in their bands. All text is the case study's own.
 function bandCfg(p: any): BandCfg | undefined {
   if (p.id === 'museon') return {
-    theme: 'cezd--museon',
+    theme: 'cezd--vg',
     what: {
       title: 'What is MUSE*ON?', sub: p.keyFunctions.description,
       image: p.bannerImage, alt: 'The final MUSE*ON interface on a laptop', frame: false,
@@ -3015,6 +3015,17 @@ function bandCfg(p: any): BandCfg | undefined {
     },
     made: { words: ['Research', 'Design'] },
     mood: { image: publicUrl('images/museon-field-garments.jpg'), text: p.problemBrief.contextLead, label: 'Garments on display at the museum' },
+    afterWhat: 1, afterMade: 2, lightFrom: 4,
+  };
+  if (p.id === 'art-beyond-dimension') return {
+    theme: 'cezd--vg',
+    what: {
+      title: 'What is Art Beyond Dimension?', sub: p.keyFunctions.description,
+      image: p.bannerImage, alt: 'The kiosk tablet showing a generated artwork, in a dark room hung with paintings', frame: false,
+      lede: <>How might we make museum learning more <b>interactive and personal</b> for young visitors?</>,
+    },
+    made: { words: ['Motion', 'Design'] },
+    mood: { image: publicUrl('images/art-beyond-dimension-room.jpg'), text: p.problem, label: p.photo.caption, long: true },
     afterWhat: 1, afterMade: 2, lightFrom: 4,
   };
   return undefined;
@@ -3349,7 +3360,7 @@ type BandCfg = {
   theme: string;
   what: { title: string; sub: string; image: string; alt: string; lede: ReactNode; frame?: boolean };
   made: { words: string[] };
-  mood: { image: string; text: string; label: string };
+  mood: { image: string; text: string; label: string; long?: boolean };
   afterWhat: number; afterMade: number; lightFrom: number;
 };
 function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string; headline?: string; body: ReactNode }[]; demo?: Demo; cfg: BandCfg }) {
@@ -3385,7 +3396,7 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
     </section>
   );
   const mood = (
-    <section key="mood" className="cezd-mood cezd-mood--band" aria-label={cfg.mood.label}>
+    <section key="mood" className={`cezd-mood cezd-mood--band${cfg.mood.long ? ' cezd-mood--long' : ''}`} aria-label={cfg.mood.label}>
       <img src={cfg.mood.image} alt="" loading="lazy" decoding="async" />
       <p>{cfg.mood.text}</p>
     </section>
@@ -3412,13 +3423,13 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
   );
 }
 const bandDocCss = `
-.cezd--museon { --bas: #111; --dol: #ebe4fd; --cor: #5b3fc4; }
-.cezd--museon.rf-editorial { --blk-lime: #dceeb1; --blk-mint: #dceeb1; --blk-cream: #dceeb1; --blk-lilac: #c5b0f4; --blk-pink: #c5b0f4; --blk-coral: #c5b0f4; }
-.cezd--museon .cezd-shot--demo { background: #f4f0fd; }
-.cezd--museon .cezd-light { background: #f3f8e8; }
+.cezd--vg { --bas: #111; --dol: #ebe4fd; --cor: #5b3fc4; }
+.cezd--vg.rf-editorial { --blk-lime: #dceeb1; --blk-mint: #dceeb1; --blk-cream: #dceeb1; --blk-lilac: #c5b0f4; --blk-pink: #c5b0f4; --blk-coral: #c5b0f4; }
+.cezd--vg .cezd-shot--demo { background: #f4f0fd; }
+.cezd--vg .cezd-light { background: #f3f8e8; }
 .cezd-plain { display: block; width: 100%; height: auto; object-fit: contain; }
 .cezd.rf.rf-editorial .rf-dark h3, .cezd.rf.rf-editorial .rf-ds h3 { color: #fff; }
-.cezd--museon .cezd-step { background: #f4f0fd; }
+.cezd--vg .cezd-step { background: #f4f0fd; }
 .cezd .cezd-h h2 { margin: 0; }
 .cezd-label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #777; margin: 0 0 10px; }
 .cezd-light .cezd-label { color: #777; }
@@ -3428,6 +3439,7 @@ const bandDocCss = `
 .cezd--band .cezd-dark { margin-top: clamp(80px, 10vw, 140px); }
 .cezd-mood--band { margin-top: clamp(80px, 10vw, 140px); }
 .cezd-mood--band::after { background: var(--cor); }
+.cezd .cezd-mood--long p { max-width: 22ch; font-size: clamp(28px, 3.6vw, 52px); }
 .cezd--band .cezd-light { padding: 0 0 clamp(72px, 9vw, 120px); }
 .cezd--band .cezd-light .cezd-sec:first-child { padding-top: clamp(72px, 9vw, 120px); }
 `;
