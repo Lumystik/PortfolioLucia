@@ -1324,7 +1324,6 @@ const rfCss = `
   .rf-editorial .rf-layout { display: block; }
   .rf-editorial .rf-index { display: none; }
 }
-}
 @media (max-width: 760px) {
   .rf-editorial { --rf-sticky-top: 76px; --rf-sub-size: 22px; }
   .rf-editorial .rf-layout { width: calc(100% - 48px); }
@@ -1360,7 +1359,8 @@ const rfCss = `
 .rf-editorial :not(.abk, .abk *) { box-shadow: none !important; }
 .rf-editorial [data-slot="button"], .rf-editorial [data-slot="toggle-group-item"], .rf-editorial [data-slot="toggle-group"], .rf-editorial .rf-frame, .rf-editorial .rf-zoom, .rf-editorial .rf-zoom-pill, .rf-editorial .rf-proto, .rf-editorial .rf-proto-head, .rf-editorial .rf-ds, .rf-editorial .rf-cjm, .rf-editorial .rf-chart, .rf-editorial .rf-card, .rf-editorial input, .rf-editorial textarea, .rf-editorial select { border-radius: 2px !important; }
 .rf-editorial .rf-frame, .rf-editorial .rf-zoom { border: 1px solid var(--hair); background: #fff; }
-.rf-editorial .rf-frame--gray, .rf-editorial .rf-kf-visual, .rf-editorial .rf-proto-head, .rf-editorial .rf-ds { background: #fff !important; border: 1px solid var(--hair); }
+.rf-editorial .rf-frame--gray, .rf-editorial .rf-kf-visual, .rf-editorial .rf-proto-head { background: #fff !important; border: 1px solid var(--hair); }
+.rf-editorial .rf-ds { background: #0a0a0a !important; color: #f2f2f2; border: 0; }
 .rf-editorial .rf-card, .rf-editorial .rf-chart { background: transparent; border: 0; }
 :is(.rf-editorial h1, .rf-editorial h2, .rf-editorial h3, .rf-editorial h4, .rf-editorial p, .rf-editorial li, .rf-editorial dd, .rf-editorial dt, .rf-editorial figcaption):not(.abk *, .rf-deck *) { text-align: left; }
 .rf-editorial .rf-proto, .rf-editorial .rf-proto * { text-align: left; }
@@ -1491,6 +1491,15 @@ const rfCss = `
 .rf-editorial .rf-frame img, .rf-editorial .rf-feature-media img, .rf-editorial .rf-wire-gallery img, .rf-editorial main img, .rf-editorial figure > img, .rf-editorial video { border-radius: var(--rf-round); }
 .rf-demo-box { border-radius: var(--rf-round); overflow: hidden; }
 .rf-editorial .mus-screen, .rf-editorial .mus-loop { border-radius: var(--rf-round); }
+/* design systems sit on near-black for emphasis, like Agentic SOC's */
+.rf-editorial .rf-dark { padding: 40px; border-radius: var(--rf-round); background: #0a0a0a; color: #f2f2f2; }
+.rf-editorial .rf-dark > h3, .rf-editorial .rf-dark h4, .rf-editorial .rf-dark .rf-card > h3 { color: #fff; }
+.rf-editorial .rf-dark .rf-text, .rf-editorial .rf-dark .rf-note, .rf-editorial .rf-dark p, .rf-editorial .rf-dark small, .rf-editorial .rf-dark figcaption, .rf-editorial .rf-dark .rf-swatches div { color: #b8b8b8 !important; }
+.rf-editorial .rf-dark .rf-frame, .rf-editorial .rf-dark .rf-zoom { border-color: rgba(255, 255, 255, .16); }
+.rf-editorial .rf-dark .rf-swatches span { border-color: rgba(255, 255, 255, .2); }
+.rf-editorial .rf-dark .rf-card img { box-sizing: border-box; max-width: 100%; padding: 16px; border-radius: var(--rf-round); background: #fff; }
+.rf-editorial .rf-dark .rf-frame figcaption::before, .rf-editorial .rf-dark .rf-cap::before { color: #fff; }
+@media (max-width: 767px) { .rf-editorial .rf-dark { padding: 24px 20px; } }
 /* print: clean editorial PDF */
 @media print {
   .no-print, .rf-progress, .rf-index, .rf-demo-bar, .rf-foot, nav, header { display: none !important; }
@@ -1525,9 +1534,9 @@ function Section({ n, num, title, headline, children }: { n: number; num: number
   );
 }
 
-function Sub({ title, intro, aside, children }: { title?: string; intro?: ReactNode; aside?: ReactNode; children?: ReactNode }) {
+function Sub({ title, intro, aside, children, dark = false }: { title?: string; intro?: ReactNode; aside?: ReactNode; children?: ReactNode; dark?: boolean }) {
   return (
-    <div className="rf-sub">
+    <div className={`rf-sub${dark ? ' rf-dark' : ''}`}>
       {title && <h3>{title}</h3>}
       {(intro || aside) && (
         <div className={`rf-cols${intro && aside ? '' : ' rf-cols--single'}`}>
@@ -2800,7 +2809,7 @@ function CaseStudy({ project }: { project: any }) {
         <>
           {p.sitemap && <SitemapSub sitemap={p.sitemap} />}
           {p.branding && (
-            <Sub title="Building the brand" intro={p.branding.description} aside={p.branding.logoDescription ? <p className="rf-note">{p.branding.logoDescription}</p> : undefined}>
+            <Sub dark title="Building the brand" intro={p.branding.description} aside={p.branding.logoDescription ? <p className="rf-note">{p.branding.logoDescription}</p> : undefined}>
               <div className="rf-grid2">
                 {p.branding.shapes && <div className="rf-card"><h4>Palette</h4><div className="rf-swatches">{p.branding.shapes.map((s: any) => <div key={s.color}><span style={{ background: s.color }} />{s.color}</div>)}</div></div>}
                 {p.branding.logoImage && <div className="rf-card"><h4>Logo</h4><img src={p.branding.logoImage} alt="Logo" style={{ display: 'block', maxHeight: 160, margin: '0 auto' }} /></div>}
@@ -2809,7 +2818,7 @@ function CaseStudy({ project }: { project: any }) {
             </Sub>
           )}
           {p.branding2 && (
-            <Sub title={p.branding2.title} intro={p.branding2.intro} aside={<p className="rf-note">{p.branding2.rebranding.description}</p>}>
+            <Sub dark title={p.branding2.title} intro={p.branding2.intro} aside={<p className="rf-note">{p.branding2.rebranding.description}</p>}>
               <div className="rf-cards">
                 <div className="rf-card"><h4>{p.branding2.colorPalette.title}</h4><p className="rf-text" style={{ marginBottom: 22 }}>{p.branding2.colorPalette.description}</p><div className="rf-swatches">{p.branding2.colorPalette.colors.map((c: string) => <div key={c}><span style={{ background: c }} />{c}</div>)}</div></div>
                 {p.branding2.typography.map((t: any) => <div key={t.name} className="rf-card"><h4>{t.name}</h4><p className="rf-text" style={{ color: 'var(--rf-muted)', marginBottom: 14 }}>{t.role}</p><p className="rf-text">{t.description}</p></div>)}
@@ -2818,7 +2827,7 @@ function CaseStudy({ project }: { project: any }) {
               </div>
             </Sub>
           )}
-          {p.designSystem && <Sub title={`Built with ${p.designSystem.method}`} intro={p.designSystem.description}>{p.designSystem.tokens && <Frame src={p.designSystem.tokens.atomsImage} alt="Atoms" />}</Sub>}
+          {p.designSystem && <Sub dark title={`Built with ${p.designSystem.method}`} intro={p.designSystem.description}>{p.designSystem.tokens && <Frame src={p.designSystem.tokens.atomsImage} alt="Atoms" />}</Sub>}
           {p.keyFunctions && (
             <Sub title="Key functions" intro={p.keyFunctions.description}>
               <FeatureRows items={p.keyFunctions.functions.map((f: any) => ({ title: f.title, description: f.description, image: f.image && !/^https?:/.test(f.image) ? publicUrl(f.image) : f.image, visual: f.visual === 'chip' ? <CentralizedChip /> : undefined }))} />
