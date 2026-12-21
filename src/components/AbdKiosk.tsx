@@ -59,7 +59,7 @@ const css = `
 .abk-chip { white-space: nowrap; border: 0; border-radius: 999px; background: #f7f5ef; color: #141414 !important; font-size: max(12px, calc(var(--u) * 19)) !important; height: max(26px, calc(var(--u) * 46)); padding: 0 calc(var(--u) * 12); width: 100%; }
 .abk-chip:hover { background: #fff; }
 .abk-opts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 10) calc(var(--u) * 48); width: calc(var(--u) * 640); margin-top: calc(var(--u) * 14); }
-.abk-opts h4 { font-style: italic; font-weight: 400; font-size: max(12px, calc(var(--u) * 21)); text-align: center; margin: 0 0 calc(var(--u) * 4); }
+.abk-opts h3 { font-style: italic; font-weight: 400; font-size: max(12px, calc(var(--u) * 21)); text-align: center; margin: 0 0 calc(var(--u) * 4); }
 .abk-col { display: grid; gap: calc(var(--u) * 12); align-content: start; }
 .abk-lead { font-weight: 700; font-size: max(13px, calc(var(--u) * 24)); text-align: center; margin: calc(var(--u) * 34) 0 calc(var(--u) * 6); }
 .abk-mic { width: calc(var(--u) * 72); height: calc(var(--u) * 72); border-radius: 50%; background: #f7f5ef; color: #141414 !important; border: 0; display: grid; place-items: center; padding: 0; touch-action: none; }
@@ -69,7 +69,7 @@ const css = `
 .abk-q:hover { background: rgba(40,40,44,.8); }
 .abk-note { font-style: italic; font-weight: 600; font-size: max(12px, calc(var(--u) * 21)); text-align: center; }
 .abk-card { width: calc(var(--u) * 600); background: rgba(16,16,18,.78); border: 1px solid rgba(255,255,255,.22); border-radius: calc(var(--u) * 22); padding: calc(var(--u) * 34) calc(var(--u) * 30); }
-.abk-card h3 { font-size: max(14px, calc(var(--u) * 24)); font-weight: 700; margin: 0 0 calc(var(--u) * 12); }
+.abk-card h2 { font-size: max(14px, calc(var(--u) * 24)); font-weight: 700; margin: 0 0 calc(var(--u) * 12); }
 .abk-card p { font-size: max(13px, calc(var(--u) * 22)); line-height: 1.45; margin: 0; color: rgba(255,255,255,.86); }
 .abk-ans { display: grid; gap: calc(var(--u) * 10); margin: calc(var(--u) * 30) auto 0; width: calc(var(--u) * 430); }
 .abk-ans button { height: max(30px, calc(var(--u) * 54)); border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; font-size: max(13px, calc(var(--u) * 22)); }
@@ -90,7 +90,7 @@ const css = `
 .abk-pop .abk-pills { margin-top: calc(var(--u) * 34); justify-content: flex-end; }
 .abk-ring { width: calc(var(--u) * 150); height: calc(var(--u) * 150); border-radius: 50%; margin: calc(var(--u) * 40) auto 0; border: calc(var(--u) * 14) solid rgba(255,255,255,.15); border-top-color: #4b8fd6; animation: abk-spin 1.2s linear infinite; }
 .abk-start { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: calc(var(--u) * 70) calc(var(--u) * 48); background: linear-gradient(transparent 45%, rgba(0,0,0,.85)); }
-.abk-start h3 { font-size: calc(var(--u) * 44); font-weight: 800; line-height: 1.12; text-transform: uppercase; margin: 0; max-width: calc(var(--u) * 460); }
+.abk-start h2 { font-size: calc(var(--u) * 44); font-weight: 800; line-height: 1.12; text-transform: uppercase; margin: 0; max-width: calc(var(--u) * 460); }
 .abk-begin { position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%); }
 .abk-wall { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .abk-pick { position: absolute; left: 34%; top: 41.5%; width: 55%; height: 41%; border: 2px solid transparent; border-radius: calc(var(--u) * 6); background: transparent; padding: 0; }
@@ -127,8 +127,8 @@ function Pixelated({ src }: { src: string }) {
   return <canvas ref={c} className="abk-pix" aria-hidden="true" />;
 }
 
-export function AbdKiosk({ src }: { src: (name: string) => string }) {
-  const [screen, setScreen] = useState<Screen>('start');
+export function AbdKiosk({ src, initial = 'start' }: { src: (name: string) => string; initial?: Screen }) {
+  const [screen, setScreen] = useState<Screen>(initial);
   const [pick, setPick] = useState<{ label: string; img: string } | null>(null);
   const [original, setOriginal] = useState(false);
   const [q, setQ] = useState(0);
@@ -154,7 +154,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
   const bar = screen !== 'start' && screen !== 'choose' && screen !== 'making' && (
     <div className="abk-bar">
       <button className="abk-ic" aria-label="Back" hidden={!back || screen === 'quiz' || screen === 'printing'} onClick={() => back && go(back)}><Back /></button>
-      <h3 className={`abk-title${screen === 'home' ? ' abk-title--b' : ''}`}>{title}</h3>
+      <h2 className={`abk-title${screen === 'home' ? ' abk-title--b' : ''}`}>{title}</h2>
       <button className="abk-ic" aria-label="Home: back to the painting" onClick={() => go('home')}><Home /></button>
     </div>
   );
@@ -164,7 +164,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
     case 'start':
       body = <>
         <img className="abk-wall" src={src('wall.jpg')} alt="" />
-        <div className="abk-start"><h3>Explore your favorite paintings, transform and print them!</h3></div>
+        <div className="abk-start"><h2>Explore your favorite paintings, transform and print them!</h2></div>
         <button className="abk-orb abk-begin" onClick={() => go('choose')}>BEGIN<br />EXPERIENCE</button>
       </>;
       break;
@@ -201,7 +201,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
       body = <>
         <img className="abk-portrait" src={src('boccioni.jpg')} alt="Umberto Boccioni, drawn as an outlined photo in front of a city" />
         <div className="abk-body"><div className="abk-card abk-fade">
-          <h3>Umberto Boccioni, 1882–1916</h3>
+          <h2>Umberto Boccioni, 1882–1916</h2>
           <p>An Italian painter and sculptor, and one of the leading figures of Futurism. He wanted a painting to show movement and energy, not still objects.</p>
         </div></div>
       </>;
@@ -210,7 +210,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
       body = <>
         <div className="abk-bg" style={{ backgroundImage: `url(${painting})` }} />
         <div className="abk-body"><div className="abk-card abk-fade">
-          <h3>Futurism</h3>
+          <h2>Futurism</h2>
           <p>An Italian art movement launched in 1909 by the poet Filippo Tommaso Marinetti. Its artists celebrated speed, machines and the modern city, and broke forms apart to show motion.</p>
         </div></div>
       </>;
@@ -227,7 +227,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
           <div className="abk-opts" style={{ visibility: listening ? 'hidden' : undefined }}>
             {['Style', 'Theme'].map((g) => (
               <div key={g} className="abk-col">
-                <h4>{g} options</h4>
+                <h3>{g} options</h3>
                 {OPTIONS.filter((o) => o.group === g).map((o) => <button key={o.label} className="abk-chip" onClick={() => transform(o)}>{o.label}</button>)}
               </div>
             ))}
@@ -279,7 +279,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
         {screen === 'wall' && (
           <div className="abk-pop" role="dialog" aria-label="Project on wall?">
             <div className="abk-card abk-fade">
-              <h3>Project on wall?</h3>
+              <h2>Project on wall?</h2>
               <p>Your artwork joins the wall of the room, next to the works other visitors made today.</p>
               <div className="abk-pills">
                 <button className="abk-pill abk-pill--dark" onClick={() => go('ready')}>Cancel</button>
@@ -291,7 +291,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
         {screen === 'added' && (
           <div className="abk-pop" role="status">
             <div className="abk-card abk-fade" style={{ textAlign: 'center' }}>
-              <h3 style={{ fontSize: 'calc(var(--u) * 34)' }}>Your artwork is added</h3>
+              <h2 style={{ fontSize: 'calc(var(--u) * 34)' }}>Your artwork is added</h2>
               <div className="abk-pills"><button className="abk-pill" onClick={() => go('ready')} style={{ margin: '0 auto' }}>Done</button></div>
             </div>
           </div>
@@ -304,7 +304,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
         <div className="abk-body">
           <img className="abk-art" src={painting} alt="Elasticità" style={{ width: 'calc(var(--u) * 300)' }} />
           <div className="abk-card" style={{ marginTop: 'calc(var(--u) * 60)' }} key={q}>
-            <h3>{QUIZ[q].q}</h3>
+            <h2>{QUIZ[q].q}</h2>
             <p style={{ fontSize: 'calc(var(--u) * 19)' }}>Answer three questions to print your postcard.</p>
             <div className="abk-ans">
               {QUIZ[q].a.map((a, i) => <button key={a} className={wrong === i ? 'is-no' : ''} onClick={() => answer(i)}>{a}</button>)}
@@ -321,7 +321,7 @@ export function AbdKiosk({ src }: { src: (name: string) => string }) {
         <div className="abk-body">
           <img className="abk-art" src={src(pick!.img)} alt="Your artwork" style={{ width: 'calc(var(--u) * 300)' }} />
           <div className="abk-card abk-fade" style={{ marginTop: 'calc(var(--u) * 60)' }} role="status">
-            <h3>Great job!</h3>
+            <h2>Great job!</h2>
             <p>Your postcard is being printed…</p>
             <div className="abk-ring" />
           </div>

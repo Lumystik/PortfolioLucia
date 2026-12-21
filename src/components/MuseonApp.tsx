@@ -24,13 +24,13 @@ const STEPS = [
 const css = `
 .mus { display: grid; gap: 18px; min-width: 0; }
 .mus button:focus-visible, .mus a:focus-visible { outline: 2px solid #1600ff; outline-offset: 3px; }
-.mus-screen { position: relative; width: 100%; overflow: hidden; border-radius: 4px; background: #dcdcdc; box-shadow: 0 0 0 1px #d9d9dc; }
+.mus-screen { position: relative; width: 100%; overflow: hidden; border-radius: 2px; background: #dcdcdc; border: 1px solid rgba(10, 10, 10, .12); }
 .mus-screen iframe { display: block; border: 0; transform-origin: 0 0; background: #dcdcdc; }
 .mus-screen:fullscreen { border-radius: 0; }
 .mus-wait { position: absolute; inset: 0; display: grid; place-items: center; color: #555; font-size: 15px; pointer-events: none; }
 .mus-foot { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 32px; }
 .rf .mus-hint { flex: 1 1 320px; font-size: 17px; font-weight: 400; line-height: 1.45; color: #1d1d1f; }
-.mus-loop { position: relative; width: min(100%, 360px); margin-inline: auto; border: 1px solid rgba(10, 10, 10, .12); border-radius: 4px; overflow: hidden; background: #dcdcdc; aspect-ratio: 600 / 1192; }
+.mus-loop { position: relative; width: min(100%, 360px); margin-inline: auto; border: 1px solid rgba(10, 10, 10, .12); border-radius: 0; overflow: hidden; background: #dcdcdc; aspect-ratio: 600 / 1192; }
 .mus-loop video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
 .mus-badge { position: absolute; top: 10px; left: 10px; padding: 3px 6px; border-radius: 2px; background: #0a0a0a; color: #fff; font: 500 11px/1.2 'Geist Mono', ui-monospace, monospace; letter-spacing: .04em; pointer-events: none; }
 .rf .mus-loop-cap { font-size: 14px; line-height: 1.5; color: #525252; text-align: left; }
@@ -66,18 +66,19 @@ function PhoneLoop() {
   );
 }
 
-export function MuseonApp() {
-  return useSmall() ? <PhoneLoop /> : <MuseonLive />;
+// preset opens one of the steps on load; framed hides the step buttons when the page's demo toolbar drives them.
+export function MuseonApp({ preset = 0, framed = false }: { preset?: number; framed?: boolean }) {
+  return useSmall() ? <PhoneLoop /> : <MuseonLive preset={preset} framed={framed} />;
 }
 
-function MuseonLive() {
+function MuseonLive({ preset, framed }: { preset: number; framed: boolean }) {
   const screen = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [width, setWidth] = useState(0);
   const [near, setNear] = useState(false);
   const [ready, setReady] = useState(false);
   const [full, setFull] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(preset);
 
   useLayoutEffect(() => {
     const el = screen.current;
@@ -119,9 +120,9 @@ function MuseonLive() {
   return (
     <div className="mus">
       <style>{css}</style>
-      <ToggleGroup type="single" variant="outline" value={String(step)} onValueChange={(v) => open(v ? Number(v) : step)} aria-label="Things to try in the app" className="flex-wrap">
+      {!framed && <ToggleGroup type="single" variant="outline" value={String(step)} onValueChange={(v) => open(v ? Number(v) : step)} aria-label="Things to try in the app" className="flex-wrap">
         {STEPS.map((s, i) => <ToggleGroupItem key={s.title} value={String(i)}>{s.title}</ToggleGroupItem>)}
-      </ToggleGroup>
+      </ToggleGroup>}
       <div ref={screen} className="mus-screen" style={{ height: full ? undefined : phone ? 680 : H * scale }}>
         {!ready && <span className="mus-wait">Loading the app</span>}
         {near && <iframe ref={frame} src={`${APP}?embed`} title="Museon, the working app" onLoad={onLoad} style={size} />}
