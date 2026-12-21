@@ -2662,7 +2662,7 @@ function CaseStudy({ project }: { project: any }) {
   const sections: { title: string; body: ReactNode }[] = [];
   const forPersona = (name: string, need: string) => (p.personas ? <PersonaBadge personas={p.personas} name={name} need={need} /> : null);
   if (p.id === 'pixela') return <CaseShell p={p} sections={pixelaSections(p)} />;
-  if (p.id === 'soc') return <CaseShell p={p} sections={socSections(p, forPersona)} />;
+  if (p.id === 'soc') return <SocDoc p={p} forPersona={forPersona} />;
   if (p.id === 'cez') return <CezDoc p={p} />;
 
   // ---------------------------------------------------------------- Summary
@@ -3164,6 +3164,165 @@ const cezDocCss = `
   .cezd-step { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 22px; }
   .cezd-step h3 { font-size: 22px; }
 }
+`;
+
+// Agentic SOC case study in the same full-width bands as CEZ. Every block of the earlier tabbed page is kept.
+function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: string) => ReactNode }) {
+  useCaseKeys(p.id, p.nextProject?.link);
+  const answers = (...ids: string[]) => <Answers problems={p.problems} ids={ids} />;
+  const side = (a: ReactNode, b?: ReactNode) => <div className="rf-aside-stack">{a}{b}</div>;
+  const ca = p.conversationalAgent, ci = p.cisoInterface;
+  const quoteNote = <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>;
+  const Block = ({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) => (
+    <section className={`rf-layout cezd-sec ${className}`}>
+      <div className="rf-content"><h2 className="cezd-h">{title}</h2><div className="cezd-subs">{children}</div></div>
+    </section>
+  );
+  return (
+    <div className="cezd cezd--soc rf rf-editorial">
+      <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style>
+      <section className="cezd-shot" aria-label="The analyst console">
+        <div className="cezd-laptop"><img src={publicUrl('images/soc-workspace.jpg')} alt="The analyst console: the cases queue with the agent panel open beside it" loading="lazy" decoding="async" /></div>
+      </section>
+
+      <Block title="The brief">
+        <Rows items={[{ title: 'Context', text: `${p.problemIntro} ${p.problem}` }, { title: 'Goal', text: p.goal }]} />
+        {p.productMoment && <Sub title={p.productMoment.title} intro={p.productMoment.intro} />}
+      </Block>
+
+      <section className="cezd-band">
+        <div className="cezd-wrap cezd-what">
+          <div>
+            <h2>What is Agentic SOC?</h2>
+            <p className="cezd-sub">{p.solution}</p>
+          </div>
+          <div className="cezd-laptop cezd-laptop--sm"><img src={publicUrl('videos/soc-final-poster.jpg')} alt="The CISO report view, with the agent panel on the right" loading="lazy" decoding="async" /></div>
+        </div>
+        <p className="cezd-wrap cezd-lede">How might we take the <b>repetitive work</b> off analysts without asking them to <b>trust a black box</b>?</p>
+      </section>
+
+      <Block title="The problem">
+        <Sub title="Where it started"><ToolSprawl /></Sub>
+        <Sub title="Who it is for" intro="The three personas are workshop participants, with names changed. Pick one to see what they need.">
+          <Rows items={p.audiences.map((a: any) => ({ title: a.title, text: a.description }))} />
+          <div className="rf-personas-gap" />
+          <PersonaTabs personas={p.personas} />
+        </Sub>
+        <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
+      </Block>
+
+      <Block title="Research">
+        <Sub title="Session 1: build your own console" intro={p.testing.description}>
+          {p.testing.steps && (
+            <ol className="rf-steps">
+              {p.testing.steps.map((st: { title: string; text: string }, i: number) => <li key={st.title}><h4>{i + 1}. {st.title}</h4><p>{st.text}</p></li>)}
+            </ol>
+          )}
+          {p.testing.deck && (
+            <div className="rf-split">
+              <figure className="rf-deckfig"><SortDeck cards={p.testing.deck.cards} /><figcaption className="rf-cap">{p.testing.deck.caption}</figcaption></figure>
+              {p.testing.findings && <Findings items={p.testing.findings} />}
+            </div>
+          )}
+          {p.feedback1 && <QuoteTable items={p.feedback1} />}
+        </Sub>
+        {quoteNote}
+      </Block>
+
+      <section className="cezd-dark">
+        <div className="cezd-wrap cezd-made">
+          <h2>What I did</h2>
+          <p className="cezd-note">{p.disclosure}</p>
+          <div className="cezd-made-grid">
+            <div className="cezd-vert" aria-hidden="true"><span>Research</span><i /><span>Design</span><i /><span>Build</span><i /></div>
+            <div className="cezd-steps">
+              {p.contribution.map((c: any) => <div key={c.title} className="cezd-step"><h3>{c.title}</h3><p>{c.description}</p></div>)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Block title="The solution">
+        <Sub title="An AI layer across the tools" intro={p.solution} aside={side(answers('01', '02', '03'))}><RequestFlow /></Sub>
+        {p.roleLogin && (
+          <Sub title="Two ways in" intro={p.roleLogin.caption} aside={side(answers('05'))}>
+            <FinalVideo src={p.roleLogin.src} poster={p.roleLogin.poster} label={p.roleLogin.caption} />
+          </Sub>
+        )}
+      </Block>
+
+      <Block title="Design">
+        {p.sitemap && <SitemapSub sitemap={p.sitemap} />}
+        {p.workspace && <Sub title="One workspace, nothing hidden" intro={p.workspace.intro} aside={side(answers('01', '04'))}><WorkspaceMap w={p.workspace} /></Sub>}
+        <Sub title={ca.title} intro={ca.description} aside={side(answers('04'), forPersona('Davide', 'Attack, activity and exposure in one live picture'))}>
+          <AgentPanelMap a={ca.panel} />
+        </Sub>
+        <Sub title="One queue, four ways to classify it" intro="Switching the classification system changes the labels on each case; the queue stays the same. Try it below." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
+          <Screen><TaxonomyQueue /></Screen>
+        </Sub>
+        <Sub title="How far the agent goes">
+          <PolicyShot />
+          <div className="rf-cols rf-after">
+            <div className="rf-text"><p>Every request passes a policy gate. Each asset group has its own autonomy level per action.</p></div>
+            <div>{side(answers('04'))}</div>
+          </div>
+        </Sub>
+        <Sub title={ci.title} intro="A browser extension for CISOs and executives: suggested questions, urgent decisions and reports on request, without opening the analyst console." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
+          <Screen><CisoPlugin /></Screen>
+        </Sub>
+      </Block>
+
+      <section className="cezd-mood cezd-mood--ui" aria-label="The governance screen, where each action gets its autonomy level">
+        <img src={publicUrl('images/soc-policies.jpg')} alt="" loading="lazy" decoding="async" />
+        <p>Every AI action, visible.</p>
+      </section>
+
+      <div className="cezd-light">
+        <Block title="Design system">
+          <Sub title={p.system.title} intro={p.system.intro} aside={side(answers('01', '04'))}>
+            <Zoomable w={1172} caption="The console's tokens and components"><SystemSpec d={p.system} /></Zoomable>
+          </Sub>
+        </Block>
+        <Block title="Iterations">
+          <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. They challenged us on reports, permissions and how much the agents may do alone.">
+            <QuoteTable items={p.feedback} />
+          </Sub>
+          {quoteNote}
+        </Block>
+      </div>
+
+      <Block title="Takeaways">
+        {p.reflection ? <Sub><TakeawayList items={p.reflection} /></Sub> : <Sub><TakeawayList items={paragraphs(p.takeaways)} /></Sub>}
+        {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-text">Work in progress. The platform is still being built.</p>}
+      </Block>
+
+      <div className="rf-foot">
+        {p.nextProject && <NextCard link={p.nextProject.link} />}
+        <p className="rf-foot-all no-print"><Link to="/#work">All projects</Link><span className="rf-kbd-hint" aria-hidden="true">or press <kbd>Esc</kbd></span></p>
+      </div>
+    </div>
+  );
+}
+const socDocCss = `
+.cezd--soc { --bas: #0c0c11; --dol: #ece7fb; --cor: #5b3fc4; }
+.cezd.rf .cezd-wrap { margin-left: auto; margin-right: auto; }
+.cezd.rf p.cezd-lede { margin-top: clamp(56px, 7vw, 96px); }
+.cezd.rf-editorial .rf-layout { display: block; max-width: 1120px; width: auto; margin: 0 auto; padding: 0 24px; border: 0; }
+.cezd.rf-editorial .rf-content { grid-column: auto; }
+.cezd-sec { padding-top: clamp(72px, 9vw, 128px); }
+.cezd .cezd-h { margin-bottom: clamp(28px, 4vw, 48px); padding-bottom: 16px; border-bottom: 1px solid #111; }
+.cezd-light .cezd-h { color: var(--cor); }
+.cezd-subs { display: grid; gap: clamp(48px, 6vw, 80px); }
+.cezd--soc .cezd-dark { margin-top: clamp(80px, 10vw, 140px); }
+.cezd--soc .cezd-light { margin-top: 0; padding: 0 0 clamp(72px, 9vw, 120px); }
+.cezd--soc .cezd-light .cezd-sec:first-child { padding-top: clamp(72px, 9vw, 120px); }
+.cezd--soc .cezd-sub { font-size: 20px; line-height: 1.45; max-width: 30ch; }
+.cezd-note { margin-top: 16px; color: #a9a9a9; font-size: 16px; line-height: 1.55; max-width: 62ch; }
+.cezd--soc .cezd-vert span { font-size: 44px; }
+.cezd-mood--ui { margin-top: clamp(80px, 10vw, 140px); }
+.cezd-mood--ui img { opacity: .38; object-position: left top; }
+.cezd--soc .rf-foot { padding-top: clamp(64px, 8vw, 110px); }
+@media (max-width: 767px) { .cezd--soc .cezd-vert span { font-size: 22px; } .cezd--soc .cezd-sub { font-size: 17px; } }
 `;
 
 // CEZ case-study hero: the studio's name over a strip of its buildings.
