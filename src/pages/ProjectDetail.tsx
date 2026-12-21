@@ -2677,7 +2677,7 @@ function CaseStudy({ project }: { project: any }) {
     body: (
       <>
         {p.id === 'museon' && <Sub title="Say it once, and it becomes work" intro="Smart notes listens while Ester talks with a colleague, and underlines every promise it hears. Press an underlined line to pull it out as a task."><SmartNotes /></Sub>}
-        {p.id !== 'museon' && p.id !== 'art-beyond-dimension' && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
+        {p.id !== 'museon' && p.id !== 'art-beyond-dimension' && !bandCfg(p) && (p.interfaceImage || p.bannerImage) && <Sub title="Product preview"><Frame src={p.interfaceImage ?? p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
         <div className="rf-cards" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(min(100%, 220px), 1fr))` }}>
           {context.length > 0 && <div className="rf-card"><h3>Context</h3><div className="rf-text">{context.map((t: string, i: number) => <p key={i}>{t}</p>)}</div></div>}
           {goals.length > 0 && <div className="rf-card"><h3>Goals</h3><ol className="rf-ol">{goals.map((g, i) => <li key={i}>{g}</li>)}</ol></div>}
@@ -2972,9 +2972,9 @@ function CaseStudy({ project }: { project: any }) {
           {p.id === 'art-beyond-dimension' && <Sub title="Every screen, for all six paintings" intro="The full touch-screen flow in Figma: information, creation and questions for each painting."><Frame src={publicUrl('images/abd/touch-flow.jpg')} alt="The Figma board of the touch-screen flow, one coloured section per painting: Elasticità, Composition, The Lighthouse of Westkapelle, The Fourth Estate, The Bass Bottle and Portrait of Paul Guillaume" /></Sub>}
           {p.takeaways && <Sub title="Takeaways"><TakeawayList items={paragraphs(p.takeaways)} /></Sub>}
           {p.id === 'art-beyond-dimension' && p.bannerImage && !bandCfg(p) && <Sub title="Product preview"><Frame src={p.bannerImage} alt={`${p.title} interface preview`} /></Sub>}
-          {(p.finalPrototype || (p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage)) && (
-            <div className={`rf-cols${p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single rf-proto-row'}`} style={{ alignItems: 'center' }}>
-              {p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage && <Frame src={p.bannerImage} alt="Final interface" />}
+          {(p.finalPrototype || (!bandCfg(p) && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage)) && (
+            <div className={`rf-cols${!bandCfg(p) && p.finalPrototype && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage ? '' : ' rf-cols--single rf-proto-row'}`} style={{ alignItems: 'center' }}>
+              {!bandCfg(p) && p.bannerImage && p.interfaceImage && p.bannerImage !== p.interfaceImage && <Frame src={p.bannerImage} alt="Final interface" />}
               {p.finalPrototype && (
                 <div className="rf-proto">
                   <p className="rf-proto-head">Final prototype</p>
@@ -3027,6 +3027,17 @@ function bandCfg(p: any): BandCfg | undefined {
     made: { words: ['Motion', 'Design'] },
     mood: { image: publicUrl('images/art-beyond-dimension-room.jpg'), text: p.problem, label: p.photo.caption, long: true },
     afterWhat: 1, afterMade: 2, lightFrom: 4,
+  };
+  if (p.id === 'films-foundation') return {
+    theme: 'cezd--vg',
+    opener: { image: p.interfaceImage, alt: 'The redesigned Cineteca Milano home page on a laptop' },
+    what: {
+      title: 'What is Films Foundation?', sub: 'A comprehensive UX/UI redesign for Cineteca Milano, an Italian film archive and cultural center.',
+      image: p.bannerImage, alt: 'The redesigned home page on a laptop and a phone', frame: false,
+      lede: <>How might we simplify the <b>ticket booking</b> process to reduce clicks and user frustration?</>,
+    },
+    made: { words: [] },
+    afterWhat: 1, afterMade: -1, lightFrom: 5,
   };
   return undefined;
 }
@@ -3360,7 +3371,8 @@ type BandCfg = {
   theme: string;
   what: { title: string; sub: string; image: string; alt: string; lede: ReactNode; frame?: boolean };
   made: { words: string[] };
-  mood: { image: string; text: string; label: string; long?: boolean };
+  mood?: { image: string; text: string; label: string; long?: boolean };
+  opener?: { image: string; alt: string };
   afterWhat: number; afterMade: number; lightFrom: number;
 };
 function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string; headline?: string; body: ReactNode }[]; demo?: Demo; cfg: BandCfg }) {
@@ -3395,7 +3407,7 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
       </div>
     </section>
   );
-  const mood = (
+  const mood = cfg.mood && (
     <section key="mood" className={`cezd-mood cezd-mood--band${cfg.mood.long ? ' cezd-mood--long' : ''}`} aria-label={cfg.mood.label}>
       <img src={cfg.mood.image} alt="" loading="lazy" decoding="async" />
       <p>{cfg.mood.text}</p>
@@ -3412,6 +3424,7 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
     <div className={`cezd cezd--band ${cfg.theme} rf rf-editorial`}>
       <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style><style>{bandDocCss}</style>
       {demo && <section className="cezd-shot cezd-shot--demo"><DemoFrame key={p.id} demo={demo} /></section>}
+      {!demo && cfg.opener && <section className="cezd-shot cezd-shot--demo"><div className="cezd-wrap"><img className="cezd-plain cezd-opener" src={cfg.opener.image} alt={cfg.opener.alt} decoding="async" /></div></section>}
       {out}
       {mood}
       {light.length > 0 && <div className="cezd-light">{light}</div>}
@@ -3430,6 +3443,7 @@ const bandDocCss = `
 .cezd-plain { display: block; width: 100%; height: auto; object-fit: contain; }
 .cezd.rf.rf-editorial .rf-dark h3, .cezd.rf.rf-editorial .rf-ds h3 { color: #fff; }
 .cezd--vg .cezd-step { background: #f4f0fd; }
+.cezd--vg .is-best .rf-dot { background: #8db83a !important; }
 .cezd .cezd-h h2 { margin: 0; }
 .cezd-label { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #777; margin: 0 0 10px; }
 .cezd-light .cezd-label { color: #777; }
@@ -3439,6 +3453,7 @@ const bandDocCss = `
 .cezd--band .cezd-dark { margin-top: clamp(80px, 10vw, 140px); }
 .cezd-mood--band { margin-top: clamp(80px, 10vw, 140px); }
 .cezd-mood--band::after { background: var(--cor); }
+.cezd-opener { max-width: 980px; margin: 0 auto; border-radius: 8px; }
 .cezd .cezd-mood--long p { max-width: 22ch; font-size: clamp(28px, 3.6vw, 52px); }
 .cezd--band .cezd-light { padding: 0 0 clamp(72px, 9vw, 120px); }
 .cezd--band .cezd-light .cezd-sec:first-child { padding-top: clamp(72px, 9vw, 120px); }
