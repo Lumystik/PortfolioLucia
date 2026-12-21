@@ -113,7 +113,7 @@ const projectsData: Record<string, any> = {
       items: [
         { title: "START OF SHIFT NOTIFICATION", description: "Notifications alert staff when priority tasks are due, wherever they are in the museum." },
         { title: "LIVE TRACKING", description: "Big museums track foot traffic in separate apps; bringing it into the app would help floor staff." },
-        { title: "INSTANT NOTES", description: "Once a tour begins, staff can send voice-transcribed notes for instant documentation." }
+        { title: "CONNECTED TOOLS", description: "Connect the software staff already use, through MCP or plugins, so its data and workflows come into the app instead of sending people out of it." }
       ]
     },
     userInsightsCards: [
@@ -3039,6 +3039,15 @@ function bandCfg(p: any): BandCfg | undefined {
     made: { words: [] },
     afterWhat: 1, afterMade: -1, lightFrom: 5,
   };
+  if (p.id === 'seedtag') return {
+    theme: 'cezd--vg',
+    what: {
+      title: 'What is Seedtag Interactive Ads?', sub: 'Rich media campaigns for global brands across automotive, food, beverage and lifestyle.',
+      lede: <><b>150+ campaigns</b>: I designed the ads and programmed their interaction.</>,
+    },
+    made: { words: ['Design', 'Code'] },
+    afterWhat: 0, afterMade: 0, lightFrom: 1,
+  };
   return undefined;
 }
 
@@ -3369,7 +3378,7 @@ const socDocCss = `
 // Any case study's existing sections, laid out in the full-width bands used for CEZ and Agentic SOC.
 type BandCfg = {
   theme: string;
-  what: { title: string; sub: string; image: string; alt: string; lede: ReactNode; frame?: boolean };
+  what: { title: string; sub: string; image?: string; alt?: string; lede: ReactNode; frame?: boolean };
   made: { words: string[] };
   mood?: { image: string; text: string; label: string; long?: boolean };
   opener?: { image: string; alt: string };
@@ -3387,9 +3396,9 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
   );
   const what = (
     <section key="what" className="cezd-band">
-      <div className="cezd-wrap cezd-what">
+      <div className={`cezd-wrap cezd-what${cfg.what.image ? '' : ' cezd-what--text'}`}>
         <div><h2>{cfg.what.title}</h2><p className="cezd-sub">{cfg.what.sub}</p></div>
-        {cfg.what.frame === false
+        {!cfg.what.image ? null : cfg.what.frame === false
           ? <img className="cezd-plain" src={cfg.what.image} alt={cfg.what.alt} loading="lazy" decoding="async" />
           : <div className="cezd-laptop cezd-laptop--sm"><img src={cfg.what.image} alt={cfg.what.alt} loading="lazy" decoding="async" /></div>}
       </div>
@@ -3453,6 +3462,10 @@ const bandDocCss = `
 .cezd--band .cezd-dark { margin-top: clamp(80px, 10vw, 140px); }
 .cezd-mood--band { margin-top: clamp(80px, 10vw, 140px); }
 .cezd-mood--band::after { background: var(--cor); }
+.cezd-what--text { grid-template-columns: minmax(0, 1fr); }
+.cezd-what--text { min-height: clamp(180px, 20vw, 280px); }
+.cezd .cezd-steps { align-content: start; }
+.cezd--vg .cezd-what--text .cezd-sub { max-width: 40ch; }
 .cezd-opener { max-width: 980px; margin: 0 auto; border-radius: 8px; }
 .cezd .cezd-mood--long p { max-width: 22ch; font-size: clamp(28px, 3.6vw, 52px); }
 .cezd--band .cezd-light { padding: 0 0 clamp(72px, 9vw, 120px); }
