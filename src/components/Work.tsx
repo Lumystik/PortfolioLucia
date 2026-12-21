@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import cezThumb from '../../images/cez/home.jpg';
+import cezThumb from '../../images/cez/hero-card.jpg';
 
 export const projects = [
   {
