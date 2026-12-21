@@ -388,6 +388,7 @@ const projectsData: Record<string, any> = {
       { title: "Back end", text: "Firebase holds the content. A small Express server translates each text into Italian, German and English with Gemini." }
     ],
     problem: "The studio's work is buildings, so the site shows photographs and drawings first and keeps the text for the project pages. It speaks Italian, German and English, and the studio updates it on its own.",
+    designSystemBoard: { image: "images/cez/design-system.jpg", caption: "The brand palette, Bebas Neue and IBM Plex Sans, the spacing scale, the filters and the site in use." },
     designBoard: { image: "images/cez/design-board.jpg", caption: "Home, Progetti, a project page, Dettagli, News, Chi siamo and Contatti on desktop, and three of them on a phone." },
     keyFunctions: {
       description: "The public site, as it runs today at cezarchitetti.it.",
@@ -2888,6 +2889,11 @@ function CaseStudy({ project }: { project: any }) {
           {p.designBoard && (
             <Sub title="Every screen at a glance">
               <Frame src={publicUrl(p.designBoard.image)} alt="Design board of the CEZ Architetti website screens" caption={p.designBoard.caption} />
+            </Sub>
+          )}
+          {p.designSystemBoard && (
+            <Sub title="Design system">
+              <Frame src={publicUrl(p.designSystemBoard.image)} alt="CEZ Architetti design system board: colours, type, spacing, components and applications" caption={p.designSystemBoard.caption} />
             </Sub>
           )}
           {p.keyFunctions && (
