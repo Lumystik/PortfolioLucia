@@ -65,18 +65,17 @@ export function Work() {
     <section id="work" className="w-full bg-background pb-20 text-foreground md:pb-28">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-6 md:gap-10">
         <h2 className="text-3xl font-medium tracking-tight md:text-5xl">Selected work</h2>
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 md:gap-y-20">
+        <ul className="flex flex-col">
           {projects.map((project) => (
-            <li key={project.id}>
-              <Link to={project.link} className="group flex flex-col gap-5">
-                <img src={project.image} alt="" loading="lazy" className="aspect-video w-full rounded-sm bg-muted object-cover" />
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-baseline justify-between gap-6">
-                    <h3 className="text-2xl font-medium tracking-tight underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">{project.title}</h3>
-                    <span className="shrink-0 text-muted-foreground">{project.tags}</span>
-                  </div>
+            <li key={project.id} className="border-t border-border py-10 md:py-14">
+              <Link to={project.link} className="group grid grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-12">
+                <div className="flex flex-col items-start gap-3 md:col-span-5">
+                  <span className="text-sm text-muted-foreground">{project.tags}</span>
+                  <h3 className="text-2xl font-medium tracking-tight underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current md:text-3xl">{project.title}</h3>
                   <p className="max-w-prose leading-relaxed text-muted-foreground">{project.description}</p>
+                  <span className="mt-2 text-sm font-medium underline underline-offset-4">Read case study →</span>
                 </div>
+                <img src={project.image} alt="" loading="lazy" className="order-first aspect-video w-full rounded-md bg-muted object-cover md:order-none md:col-span-7" />
               </Link>
             </li>
           ))}
