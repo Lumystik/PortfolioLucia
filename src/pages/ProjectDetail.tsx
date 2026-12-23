@@ -451,7 +451,7 @@ const projectsData: Record<string, any> = {
     conversationalAgent: {
       label: "Conversational Agent",
       title: "A persistent agent workspace",
-      description: "As a team, we designed the agent so that context, steps and reasoning stay visible while it works with the analyst.",
+      description: "We designed the agent so its context, steps and reasoning stay visible.",
       panel: {
         src: "images/soc-agent-panel.jpg",
         alt: "The agent panel answering why a host was isolated: two numbered steps, then a card with the case, verdict, confidence, reasons and runner-up, and a Challenge verdict button.",
@@ -472,7 +472,7 @@ const projectsData: Record<string, any> = {
     },
     system: {
       title: "One system for both interfaces",
-      intro: "One dark token set and component library behind both the analyst console and the CISO extension.",
+      intro: "One dark token set and component library.",
       surfaces: [{ name: "Ground", hex: "#0c0c11" }, { name: "Surface", hex: "#13121a" }, { name: "Tile", hex: "#191821" }, { name: "Raised", hex: "#1b1f30" }],
       status: [{ name: "Critical", hex: "#ff3d71" }, { name: "High", hex: "#ec835a" }, { name: "Attention", hex: "#f2b23f" }, { name: "OK", hex: "#4ff5dc" }, { name: "Accent", hex: "#a48cf2" }],
       fonts: [{ name: "Archivo", use: "Titles", css: "'Archivo', sans-serif" }, { name: "Geist", use: "Interface", css: "'Geist', sans-serif" }, { name: "JetBrains Mono", use: "IDs, labels, numbers", css: "'JetBrains Mono', ui-monospace, monospace" }],
@@ -483,22 +483,22 @@ const projectsData: Record<string, any> = {
     disclosure: "Made during my internship at AmagisTech Italia. Figures are illustrative, and internal details are left out under my confidentiality agreement.",
     contribution: [
       { title: "Design System", description: "Tokens to page templates, plus the handoff files." },
-      { title: "Dry-run simulation", description: "I implemented the dry-run simulation." },
+      { title: "Dry-run simulation", description: "I implemented it." },
       { title: "CISO plugin", description: "I implemented the browser extension and its CISO Studio expanded view." },
       { title: "Research & Prototyping", description: "Analyst interviews, card sorting and interactive Figma prototypes." },
       { title: "User testing", description: "I tested the product with users and company members." }
     ],
     team: "AmagisTech. Andrea Curcio (senior designer), Antonio Cervadoro (developer)",
     problem: "Security tools don't talk to each other, so skilled analysts lose their day to manual work.",
-    problemIntro: "Managed security providers watch over other companies' environments. Their analysts jump between separate tools, each with its own login and its own way of working.",
+    problemIntro: "Managed security providers watch over other companies' environments. Their analysts jump between tools that don't talk to each other, and lose the day to manual work.",
     problems: [
-      { n: "01", title: "Scattered tools", text: "Endpoint protection, threat intelligence, security information and ticketing all live apart." },
+      { n: "01", title: "Scattered tools", text: "Endpoint protection, threat intelligence, security information and ticketing live apart." },
       { n: "02", title: "Manual, repetitive work", text: "Analysts copy data between tools and repeat the same onboarding and triage steps by hand." },
       { n: "03", title: "It doesn't scale", text: "Every new customer adds more of the same work for the same analysts." },
-      { n: "04", title: "AI that asks for trust", text: "In security, “trust me” isn't enough. Analysts need to see what the AI does while it does it." },
-      { n: "05", title: "The CISO is left out", text: "SOC tools are built for analysts. CISOs need to know what risk was removed and what that was worth, without analyst detail." }
+      { n: "04", title: "AI that asks for trust", text: "Analysts need to see what the AI does while it does it." },
+      { n: "05", title: "The CISO is left out", text: "CISOs need to know what risk was removed and what that was worth." }
     ],
-    roleLogin: { src: "videos/soc-roles.mp4", poster: "videos/soc-roles-poster.jpg", caption: "From the same entry point, the CISO lands in a browser extension with reports and the analyst lands in the full operations console." },
+    roleLogin: { src: "videos/soc-roles.mp4", poster: "videos/soc-roles-poster.jpg", caption: "The CISO lands in a browser extension with reports, the analyst in the full console." },
     // First workshop, from the transcript: translated from Italian and shortened. Roles only, no names or companies.
     feedback1: [
       { who: "CISO", quote: "Many vendors sell me people who watch tickets. I don't like that at all.", change: "Agents take the repetitive triage; people make the calls." },
@@ -615,7 +615,7 @@ const projectsData: Record<string, any> = {
       title: "First Iteration: User Testing",
       description: "",
       deck: {
-        caption: "Try it: the 16 cards every participant saw, drawn with sample data. Swipe, click or use the arrow keys.",
+        caption: "The 16 cards every participant saw, with sample data.",
         cards: [
           { name: "Why the Agent Decided", src: "images/deck/deck-02.jpg" },
           { name: "Riskiest Misconfigured Assets", src: "images/deck/deck-01.jpg" },
@@ -636,9 +636,9 @@ const projectsData: Record<string, any> = {
         ]
       },
       findings: [
-          { title: "Nothing was thrown out", text: "No card was dismissed outright, so we organised the features by role instead of cutting any." },
+          { title: "Nothing was thrown out", text: "No card was dismissed, so we organised the features by role." },
           { title: "Trust ranked near the top", text: "Why the Agent Decided was one of the cards kept most often. People wanted to see the AI's reasoning." },
-          { title: "Wanted by all, placed by none", text: "Riskiest Misconfigured Assets was kept by everyone, yet people placed it all over the console. Undo Agent Actions always went to Agents / Actions." }
+          { title: "Wanted by all, placed by none", text: "Everyone kept Riskiest Misconfigured Assets, but placed it all over the console. Undo Agent Actions always went to Agents / Actions." }
       ],
       steps: [
         { title: "Card sorting", text: "Security leaders and CISOs sorted a deck of 51 SOC components." },
@@ -647,7 +647,7 @@ const projectsData: Record<string, any> = {
       ]
     },
     workspace: {
-      intro: "The console has five reusable parts: a navigation rail, page header, filter bar, data table and live agent panel. Analysts never have to leave the screen.",
+      intro: "Five reusable parts on one screen.",
       src: "images/soc-workspace.jpg",
       alt: "The Cases view in action: the alert queue on the left, the agent's approval steps on the right",
       pins: [
@@ -658,8 +658,8 @@ const projectsData: Record<string, any> = {
         { n: 5, label: "Agent panel", x: 78.5, y: 3.6 }
       ],
       values: [
-        { title: "Centralized tools", lead: "One login, every source.", text: "Instead of jumping between EDR, SIEM, threat feeds and ticketing, analysts pull context and act from a single queue." },
-        { title: "No black box for analysts", lead: "Every AI step stays visible.", text: "As the agent works an alert, analysts see which tool it called, what it found and why it proposed a decision." }
+        { title: "Centralized tools", lead: "One login, every source.", text: "Analysts pull context and act from a single queue." },
+        { title: "No black box for analysts", lead: "Every AI step stays visible.", text: "Analysts see which tool the agent called, what it found and why it proposed a decision." }
       ]
     },
     keyFunctions: {
@@ -669,7 +669,7 @@ const projectsData: Record<string, any> = {
         { title: "NO BLACK BOX FOR ANALYSTS", description: "Every action the AI takes is visible as it happens: which tool it called, what it found, and what decision it made.", image: "https://github.com/Lumystik/PortfolioLucia/blob/main/images/soc_no_black_box.png?raw=true" }
       ]
     },
-    sitemap: { src: "images/soc-sitemap.png", zoomWidth: 1124, caption: "The analyst console: Home, five sections, and the links that cross between them." },
+    sitemap: { src: "images/soc-sitemap.png", zoomWidth: 1124, caption: "Home, five sections, and the links between them." },
     productMoment: { title: "One case, two people", intro: "The analyst needs to close cases fast and see why the agent decided. The CISO needs a board-ready answer without opening the console." },
     finalVideo: { src: "videos/soc-final.mp4", poster: "videos/soc-final-poster.jpg", caption: "The workspace end to end: an analyst opens a case and its activity, the CISO asks for a report and the agent builds it, then the policies behind the agents." },
     takeaways: "In a dark analyst tool, structure, hierarchy and a restrained palette replace shadows and decoration. Writing the system as tokens, atoms and regions sped up handoff, and the CISO view showed one system can serve very different users.",
@@ -1748,7 +1748,7 @@ function AccordionList({ items }: { items: AccItem[] }) {
 // Usage: <Rows items={[{ title: 'Context', text: '…' }]} />   Pass an id to make a row something Answers can link to.
 function Rows({ items, head }: { items: { title: string; text: ReactNode; id?: string }[]; head?: [string, string] }) {
   return (
-    <Table>
+    <Table className="rf-rows">
       {head && <TableHeader className="max-sm:hidden"><TableRow><TableHead className="w-1/3">{head[0]}</TableHead><TableHead>{head[1]}</TableHead></TableRow></TableHeader>}
       <TableBody>
         {items.map((it) => (
@@ -2036,25 +2036,15 @@ function PersonaTabs({ personas }: { personas: any[] }) {
     <Tabs value={String(active)} onValueChange={(v) => setActive(Number(v))} className="gap-8">
       <TabsList variant="line" id="rf-personas" aria-label="User personas" className="max-sm:gap-5">
         {personas.map((x, i) => (
-          <TabsTrigger key={x.name} value={String(i)}>{x.name}{x.short && <span className="font-normal max-sm:hidden">{x.short}</span>}</TabsTrigger>
+          <TabsTrigger key={x.name} value={String(i)}>{x.name}</TabsTrigger>
         ))}
       </TabsList>
-      <TabsContent value={String(active)} className="flex flex-col gap-8">
-        <div className="rf-pe-row rf-pe-hero">
-          <p className="text-muted-foreground">{u.role}</p>
-          <blockquote className="rf-pe-quote">“{u.quote}”</blockquote>
-        </div>
-        <div className="rf-pe-row rf-pe-body">
-          <div className="rf-pe-needs-only">
-            <h4 className="rf-pe-label">{u.pronoun ? `What ${u.pronoun} needs` : `What ${u.name} needs`}</h4>
-            <ul className="rf-pe-needs">
-              {(u.wants ?? u.needs.map((n: string) => ({ text: n }))).map((w: { lead?: string; text: string }) => (
-                <li key={w.text}>{w.lead && <b>{w.lead}: </b>}{w.text}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <Button variant="outline" className="self-start max-sm:h-auto max-sm:py-2.5 max-sm:text-left max-sm:whitespace-normal" onClick={jump}>See it in the design: {screen ?? `${u.name}'s screens`}</Button>
+      <TabsContent value={String(active)}>
+        <Rows items={[
+          { title: u.role, text: <blockquote>“{u.quote}”</blockquote> },
+          ...(u.wants ?? [{ lead: 'Needs', text: u.needs.join(' ') }]).map((w: { lead: string; text: string }) => ({ title: w.lead, text: w.text })),
+          { title: 'See it in the design', text: <Button variant="link" className="h-auto p-0 text-left text-base whitespace-normal underline underline-offset-4" onClick={jump}>{screen ?? `${u.name}'s screens`}</Button> },
+        ]} />
       </TabsContent>
     </Tabs>
   );
@@ -2236,13 +2226,13 @@ function Answers({ problems, ids }: { problems: any[]; ids: string[] }) {
 
 function ToolSprawl() {
   return (
-    <div className="grid gap-10 md:grid-cols-2 md:gap-12">
+    <div className="rf-two">
       <div>
         <h4>Four tools, four logins</h4>
         <Table>
           <TableBody>
-            {[['Endpoint protection', 'EDR'], ['Threat intelligence', 'Feeds'], ['Security information', 'SIEM'], ['Ticketing', 'Tickets']].map(([name, tag]) => (
-              <TableRow key={name}><TableCell>{name}</TableCell><TableCell className="text-right text-muted-foreground">{tag}</TableCell></TableRow>
+            {['Endpoint protection (EDR)', 'Threat intelligence', 'Security information (SIEM)', 'Ticketing'].map((name) => (
+              <TableRow key={name}><TableCell>{name}</TableCell></TableRow>
             ))}
           </TableBody>
         </Table>
@@ -2276,7 +2266,6 @@ function RequestFlow() {
   return (
     <>
       <Rows head={['What a request passes through', 'What happens there']} items={steps.map((st, i) => ({ title: `${i + 1}. ${st.k}`, text: <>{st.t}<span className="block text-muted-foreground">{st.d}</span></> }))} />
-      <p className="rf-cap">Visible to the analyst at every step: which tool was called, what it found, what was decided.</p>
     </>
   );
 }
@@ -2308,7 +2297,7 @@ function QuoteTable({ items }: { items: Quote[] }) {
           ))}
         </ToggleGroup>
       )}
-      <Table aria-label="What we heard and what changed">
+      <Table className="rf-rows" aria-label="What we heard and what changed">
         <TableHeader className="max-sm:hidden">
           <TableRow><TableHead className="w-[55%]">What we heard</TableHead><TableHead>What changed in the product</TableHead></TableRow>
         </TableHeader>
@@ -2566,7 +2555,7 @@ function CharacterTabs({ items }: { items: { name: string; slug: string; text: s
       {items.map((c) => (
         <TabsContent key={c.slug} value={c.slug} className="flex flex-col gap-6">
           <p className="rf-text max-w-prose">{c.text}</p>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="rf-two">
             <Frame src={publicUrl(`images/pixela/blueprint-${c.slug}.jpg`)} alt={`Line drawing of ${c.name} from the front and side`} caption="Drawing" />
             <Frame src={publicUrl(`images/pixela/character-${c.slug}.jpg`)} alt={`3D model of ${c.name} from the front and side`} caption="3D model" />
           </div>
@@ -2626,7 +2615,7 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
           </div>
         </Sub>
         <Sub title="Menus" intro="The buttons in the main menu are drawn as constellations. The pause menu is a painter's palette made of circuits.">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="rf-two">
             <Frame src={pic('menu')} alt="Main menu with the Pixela logo, six constellation buttons and a profile filled with stars" caption="Main menu: new game, previous game, instructions, options, credits and exit" />
             <Frame src={pic('pause')} alt="Pause menu shaped like a painter's palette, with artists' portraits as paint" caption="Pause menu: continue, save, menu and exit" />
           </div>
@@ -2635,7 +2624,7 @@ function pixelaSections(p: any): { title: string; body: ReactNode }[] {
           <Frame src={pic('objects')} alt="Four 3D models: a long-legged elephant, a melting figure, Van Gogh's bed and an impossible cube" />
         </Sub>
         <Sub title="Scenes for the intro" intro="The story is told in an animated intro. These are four of its illustrated backgrounds.">
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="rf-two">
             <Frame src={pic('lab-outside')} alt="Illustration of the laboratory building" caption="The laboratory" />
             <Frame src={pic('lab-inside')} alt="Illustration of a corridor lined with servers" caption="Inside the laboratory" />
             <Frame src={pic('capsule')} alt="Illustration of Pixela in her capsule next to screens" caption="Pixela's capsule" />
@@ -2693,7 +2682,7 @@ function CaseStudy({ project }: { project: any }) {
         {p.whatIDid && !bandCfg(p) && <Sub title="What I did"><Rows items={p.whatIDid} /></Sub>}
         {p.fieldPhotos && (
           <Sub title="In the field">
-            <div className="grid items-start gap-6 md:grid-cols-2">
+            <div className="rf-two">
               <Frame {...p.fieldPhotos[0]} src={publicUrl(p.fieldPhotos[0].src)} />
               <div className="grid gap-6">
                 {p.fieldPhotos.slice(1).map((f: any) => <Frame key={f.src} {...f} src={publicUrl(f.src)} />)}
@@ -2774,7 +2763,7 @@ function CaseStudy({ project }: { project: any }) {
             <Sub title="The problem">
               {p.id === 'soc'
                 ? <div style={{ paddingTop: 140, maxWidth: 520, margin: '0 auto' }}><ProblemFolder tools={["Endpoint protection", "Threat intelligence feeds", "Security information system", "Ticketing"]} /></div>
-                : <div style={{ maxWidth: 720, margin: '0 auto' }}><Frame src={p.problemImage} alt="The problem" /></div>}
+                : <Frame src={p.problemImage} alt="The problem" />}
             </Sub>
           )}
           {p.problem2 && <Sub title="One stakeholder, not enough" intro={p.problem2} aside={<StakeholderTerminal />} />}
@@ -3131,9 +3120,11 @@ function CezDoc({ p }: { p: any }) {
 
       <section className="cezd-dark">
         <div className="cezd-wrap cezd-made">
-          <h2>How it was made</h2>
           <div className="cezd-made-grid">
-            <div className="cezd-vert" aria-hidden="true"><span>Design</span><i /><span>Build</span><i /></div>
+            <div className="cezd-made-side">
+              <h2>How it was made</h2>
+              <div className="cezd-vert" aria-hidden="true"><span>Design</span><i /><span>Build</span><i /></div>
+            </div>
             <div className="cezd-steps">
               {p.whatIDid.map((w: any) => <div key={w.title} className="cezd-step"><h3>{w.title}</h3><p>{w.text}</p></div>)}
             </div>
@@ -3161,7 +3152,7 @@ function CezDoc({ p }: { p: any }) {
         </div>
       </section>
 
-      <div className="rf rf-editorial"><style>{rfCss}</style>
+      <div className="rf rf-editorial"><style>{rfCss}</style><style>{flexCss}</style>
         <div className="rf-foot">
           {p.nextProject && <NextCard link={p.nextProject.link} />}
           <p className="rf-foot-all no-print"><Link to="/#work">All projects</Link><span className="rf-kbd-hint" aria-hidden="true">or press <kbd>Esc</kbd></span></p>
@@ -3240,7 +3231,7 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
   const answers = (...ids: string[]) => <Answers problems={p.problems} ids={ids} />;
   const side = (a: ReactNode, b?: ReactNode) => <div className="rf-aside-stack">{a}{b}</div>;
   const ca = p.conversationalAgent, ci = p.cisoInterface;
-  const quoteNote = <p className="rf-cap">Quotes are translated from Italian and shortened. Names and companies are left out.</p>;
+  const quoteNote = <p className="rf-cap">Workshop quotes are translated from Italian and shortened. Names and companies are left out.</p>;
   const Block = ({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) => (
     <section className={`rf-layout cezd-sec ${className}`}>
       <div className="rf-content"><h2 className="cezd-h">{title}</h2><div className="cezd-subs">{children}</div></div>
@@ -3248,13 +3239,13 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
   );
   return (
     <div className="cezd cezd--soc rf rf-editorial">
-      <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style>
+      <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style><style>{flexCss}</style>
       <section className="cezd-shot" aria-label="The analyst console">
         <div className="cezd-laptop"><img src={publicUrl('images/soc-workspace.jpg')} alt="The analyst console: the cases queue with the agent panel open beside it" loading="lazy" decoding="async" /></div>
       </section>
 
       <Block title="The brief">
-        <Rows items={[{ title: 'Context', text: `${p.problemIntro} ${p.problem}` }, { title: 'Goal', text: p.goal }]} />
+        <Rows items={[{ title: 'Context', text: p.problemIntro }, { title: 'Goal', text: p.goal }]} />
         {p.productMoment && <Sub title={p.productMoment.title} intro={p.productMoment.intro} />}
       </Block>
 
@@ -3271,12 +3262,12 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
 
       <Block title="The problem">
         <Sub title="Where it started"><ToolSprawl /></Sub>
-        <Sub title="Who it is for" intro="The three personas are workshop participants, with names changed. Pick one to see what they need.">
+        <Sub title="Who it is for">
           <Rows items={p.audiences.map((a: any) => ({ title: a.title, text: a.description }))} />
-          <div className="rf-personas-gap" />
+          <h4 className="rf-pe-head">What three workshop participants need, with names changed</h4>
           <PersonaTabs personas={p.personas} />
         </Sub>
-        <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops. Every screen later answers at least one."><ProblemList items={p.problems} /></Sub>
+        <Sub title="Five problems to solve" intro="What analysts and security leaders told us in the workshops."><ProblemList items={p.problems} /></Sub>
       </Block>
 
       <Block title="Research">
@@ -3299,10 +3290,12 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
 
       <section className="cezd-dark">
         <div className="cezd-wrap cezd-made">
-          <h2>What I did</h2>
-          <p className="cezd-note">{p.disclosure}</p>
           <div className="cezd-made-grid">
-            <div className="cezd-vert" aria-hidden="true"><span>Research</span><i /><span>Design</span><i /><span>Build</span><i /></div>
+            <div className="cezd-made-side">
+              <h2>What I did</h2>
+              <p className="cezd-note">{p.disclosure}</p>
+              <div className="cezd-vert" aria-hidden="true"><span>Research</span><i /><span>Design</span><i /><span>Build</span><i /></div>
+            </div>
             <div className="cezd-steps">
               {p.contribution.map((c: any) => <div key={c.title} className="cezd-step"><h3>{c.title}</h3><p>{c.description}</p></div>)}
             </div>
@@ -3311,7 +3304,7 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
       </section>
 
       <Block title="The solution">
-        <Sub title="An AI layer across the tools" intro={p.solution} aside={side(answers('01', '02', '03'))}><RequestFlow /></Sub>
+        <Sub title="An AI layer across the tools" aside={side(answers('01', '02', '03'))}><RequestFlow /></Sub>
         {p.roleLogin && (
           <Sub title="Two ways in" intro={p.roleLogin.caption} aside={side(answers('05'))}>
             <FinalVideo src={p.roleLogin.src} poster={p.roleLogin.poster} label={p.roleLogin.caption} />
@@ -3325,17 +3318,17 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
         <Sub title={ca.title} intro={ca.description} aside={side(answers('04'), forPersona('Davide', 'Attack, activity and exposure in one live picture'))}>
           <AgentPanelMap a={ca.panel} />
         </Sub>
-        <Sub title="One queue, four ways to classify it" intro="Switching the classification system changes the labels on each case; the queue stays the same. Try it below." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
+        <Sub title="One queue, four ways to classify it" intro="Switching the system changes the labels; the queue stays the same." aside={side(answers('02'), forPersona('Stefano', 'Cases mapped straight to NIS2 and national frameworks'))}>
           <Screen><TaxonomyQueue /></Screen>
         </Sub>
         <Sub title="How far the agent goes">
           <PolicyShot />
           <div className="rf-cols rf-after">
-            <div className="rf-text"><p>Every request passes a policy gate. Each asset group has its own autonomy level per action.</p></div>
+            <div className="rf-text"><p>Each asset group has its own autonomy level per action.</p></div>
             <div>{side(answers('04'))}</div>
           </div>
         </Sub>
-        <Sub title={ci.title} intro="A browser extension for CISOs and executives: suggested questions, urgent decisions and reports on request, without opening the analyst console." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
+        <Sub title={ci.title} intro="A browser extension for CISOs and executives: suggested questions, urgent decisions and reports on request." aside={side(answers('05'), forPersona('Elena', 'Reports and decisions without the console'))}>
           <Screen><CisoPlugin /></Screen>
         </Sub>
       </Block>
@@ -3352,16 +3345,15 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
           </Sub>
         </Block>
         <Block title="Iterations">
-          <Sub title="Session 2: the CISO plugin and the console" intro="We demoed both ways in to security leaders and analysts. They challenged us on reports, permissions and how much the agents may do alone.">
+          <Sub title="Session 2: the CISO plugin and the console" intro="Security leaders and analysts challenged us on reports, permissions and how much the agents may do alone.">
             <QuoteTable items={p.feedback} />
           </Sub>
-          {quoteNote}
         </Block>
       </div>
 
       <Block title="Takeaways">
         {p.reflection ? <Sub><TakeawayList items={p.reflection} /></Sub> : <Sub><TakeawayList items={paragraphs(p.takeaways)} /></Sub>}
-        {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-text">Work in progress. The platform is still being built.</p>}
+        {p.timeline?.toLowerCase().includes('ongoing') && <p className="rf-text">The platform is still being built.</p>}
       </Block>
 
       <div className="rf-foot">
@@ -3392,6 +3384,81 @@ const socDocCss = `
 .cezd-mood--ui img { opacity: .38; object-position: left top; }
 .cezd--soc .rf-foot { padding-top: clamp(64px, 8vw, 110px); }
 @media (max-width: 767px) { .cezd--soc .cezd-vert span { font-size: 22px; } .cezd--soc .cezd-sub { font-size: 17px; } }
+`;
+
+// One layout for every case study below the hero: flexbox, two equal columns at most, all on the same centre line.
+// An odd last item takes the full row, so rows alternate between two columns and one.
+const flexCss = `
+.rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-two, .rf-cols, .rf-cards, .rf-grid2, .rf-grid3, .rf-insights, .rf-wire-gallery, .rf-steps, .rf-split, .rf-feature, .rf-profile-panel, .rf-ws-values, .rf-ws-legend, .rf-pe-row, .rf-pe-needs, .rf-metrics, .rf-decision-cols, .rf-ap, .rf-ds, .rf-nextcard, .rf-takeaways li, .rf-rows tr, .sn), .cezd .cezd-what, .cezd .cezd-made-grid, .cezd .cezd-fig { display: flex; flex-flow: row wrap; gap: 40px 32px; align-items: flex-start; overflow-x: visible; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-two, .rf-cols, .rf-cards, .rf-grid2, .rf-grid3, .rf-insights, .rf-wire-gallery, .rf-steps, .rf-split, .rf-feature, .rf-profile-panel, .rf-ws-values, .rf-ws-legend, .rf-pe-row, .rf-pe-needs, .rf-metrics, .rf-decision-cols, .rf-ap, .rf-ds, .rf-nextcard, .rf-takeaways li, .rf-rows tr, .sn) > *, .cezd .cezd-what > *, .cezd .cezd-made-grid > *, .cezd .cezd-fig > * { flex: 0 0 calc(50% - 16px); width: auto; min-width: 0; max-width: calc(50% - 16px); margin-left: 0; margin-right: 0; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-two, .rf-cols, .rf-cards, .rf-grid2, .rf-grid3, .rf-insights, .rf-wire-gallery, .rf-steps, .rf-split, .rf-feature, .rf-profile-panel, .rf-ws-values, .rf-ws-legend, .rf-pe-row, .rf-pe-needs, .rf-metrics, .rf-decision-cols, .rf-ap, .rf-ds, .rf-nextcard, .rf-takeaways li, .rf-rows tr, .sn):not(.sn) > :last-child:nth-child(odd), .cezd .cezd-what > :only-child { flex-basis: 100%; max-width: 100%; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-cols--single { max-width: none; }
+/* an odd last picture keeps its half and puts its words in the other half */
+.rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-grid3 > :last-child:nth-child(odd), .rf-wire-gallery > :last-child:nth-child(odd)) { display: flex; flex-flow: row wrap; gap: 12px 32px; align-items: flex-start; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-grid3 > :last-child:nth-child(odd), .rf-wire-gallery > :last-child:nth-child(odd)) > * { flex: 0 0 calc(50% - 16px); min-width: 0; max-width: calc(50% - 16px); margin-top: 0 !important; }
+/* single blocks of text stay inside the left column */
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-cols--single > .rf-text, .rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-brief-text p, .cezd .cezd-board p, .cezd .cezd-lede { max-width: calc(50% - 16px); }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-cols--single > .rf-proto { max-width: 100%; margin: 0; }
+.cezd.rf p.cezd-lede, .cezd p.cezd-lede { box-sizing: border-box; max-width: 1120px; margin-left: auto; margin-right: auto; padding-right: calc(min(100%, 1120px) / 2 + 16px); }
+.cezd .cezd-req { max-width: 1120px; }
+.cezd .cezd-opener { max-width: none; }
+.cezd .rf-demo { max-width: 1120px; padding: 0 24px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) [data-slot="accordion"] { max-width: none; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-zoom--fit, .rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-frame--gray img { width: 100%; margin: 0; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-frame--gray img { max-height: none; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-sitemap img { width: 100%; max-height: none; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-dark .rf-card img { margin-left: 0 !important; margin-right: 0 !important; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-proto :is(p, a) { margin-left: 0; margin-right: 0; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-ds h4 { color: #fff; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-cap::before { content: none; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-zoom:has(.rf-ds) { background: transparent; border: 0; border-radius: 24px !important; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-rows blockquote + p { margin-top: 6px; padding-left: 22px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-aside-stack [data-slot="button"] { display: inline; min-height: 0; padding: 0; border-radius: 0 !important; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-nextcard, .cezd .cezd-what { align-items: center; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-ws-legend { row-gap: 12px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-takeaways li { row-gap: 8px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-steps { margin-bottom: 64px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-split { margin: 0 0 64px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-rows tr { row-gap: 4px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-pe-head { margin: 56px 0 20px; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-rows td > button { height: auto; min-height: 0; padding: 0 !important; line-height: inherit; vertical-align: baseline; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-rows :is(th, td) { height: auto; padding: 16px 0; white-space: normal; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-two :is(th, td) { padding-left: 0; padding-right: 0; white-space: normal; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-metrics > div { padding: 0; border: 0; }
+.cezd .cezd-gallery { display: flex; flex-direction: column; }
+.cezd .cezd-fig { width: 100%; }
+.cezd .cezd-fig figcaption { order: -1; margin-top: 0; }
+.cezd .cezd-fig--l figcaption { order: 0; }
+.cezd .cezd-fig--phone img { width: 300px; max-width: 100%; flex-basis: auto; margin-right: calc(50% - 316px); }
+.cezd .cezd-made-grid { margin-top: 0; align-items: stretch; }
+.cezd .cezd-made-side { display: flex; flex-direction: column; }
+.cezd .cezd-vert { flex: 1; align-items: flex-start; margin-top: 48px; }
+.cezd .cezd-vert i { margin-left: 26px; min-height: 64px; }
+.cezd .cezd-steps { display: flex; flex-direction: column; }
+.cezd .cezd-step { display: flex; flex-direction: column; gap: 8px; }
+/* paler panels, black text */
+.cezd, .cezd .rf-editorial.rf, .cezd.rf-editorial.rf { --blk-lime: #eef7d9; --blk-mint: #eef7d9; --blk-cream: #eef7d9; --blk-lilac: #efe9fe; --blk-pink: #efe9fe; --blk-coral: #efe9fe; }
+.cezd.cezd--vg, .cezd.cezd--soc { --dol: #f3eefe; }
+.cezd:not(.rf) { --dol: #f3eee4; }
+.cezd.cezd--vg .cezd-shot--demo, .cezd.cezd--vg .cezd-step, .cezd.cezd--soc .cezd-step { background: #f7f4fe; }
+.cezd:not(.rf) .cezd-step { background: #f5f3ee; }
+.cezd.cezd--vg .cezd-light { background: #f8fbf1; }
+.cezd.cezd--soc .cezd-light { background: #faf8fe; }
+.cezd:not(.rf) .cezd-light { background: #faf8f4; }
+.rf.rf-editorial.rf:is(.cezd, .cezd *) :is(.rf-tldr, .rf-decision, .rf-metrics, .rf-takeaways, .rf-insights, .rf-nextcard) :is(p, li, span, b, h2, h3, h4, div, kbd):not(.rf-nextcard-go) { color: #000; }
+.cezd .cezd-light :is(.rf-text, .rf-text p, .cezd-label, td, th, .rf-cap), .cezd .cezd-light .cezd-board p { color: #111; }
+@media (max-width: 767px) {
+  .rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-two, .rf-cols, .rf-cards, .rf-grid2, .rf-grid3, .rf-insights, .rf-wire-gallery, .rf-steps, .rf-split, .rf-feature, .rf-profile-panel, .rf-ws-values, .rf-ws-legend, .rf-pe-row, .rf-pe-needs, .rf-metrics, .rf-decision-cols, .rf-ap, .rf-ds, .rf-nextcard, .rf-takeaways li, .rf-rows tr, .sn) > *, .rf.rf-editorial.rf:is(.cezd, .cezd *) :where(.rf-grid3 > :last-child:nth-child(odd), .rf-wire-gallery > :last-child:nth-child(odd)) > *, .cezd .cezd-what > *, .cezd .cezd-made-grid > *, .cezd .cezd-fig > * { flex-basis: 100%; max-width: 100%; }
+  .rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-cols--single > .rf-text, .rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-brief-text p, .cezd .cezd-board p { max-width: 100%; }
+  .cezd.rf p.cezd-lede, .cezd p.cezd-lede { padding-right: 24px; }
+  .cezd .cezd-fig figcaption { order: 0; }
+  .cezd .cezd-fig { row-gap: 12px; }
+  .cezd .cezd-fig--phone img { margin-right: 0; }
+  .rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-rows tr { padding: 16px 0; }
+  .rf.rf-editorial.rf:is(.cezd, .cezd *) .rf-rows :is(th, td) { padding: 0; }
+  .cezd .cezd-vert { flex: none; align-items: center; margin-top: 28px; }
+  .cezd .cezd-vert i { flex: 1; margin-left: 0; min-height: 0; }
+}
 `;
 
 // Any case study's existing sections, laid out in the full-width bands used for CEZ and Agentic SOC.
@@ -3428,10 +3495,12 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
   const made = madeItems && (
     <section key="made" className="cezd-dark">
       <div className="cezd-wrap cezd-made">
-        <h2>What I did</h2>
-        {cfg.made.note && <p className="cezd-note">{cfg.made.note}</p>}
         <div className="cezd-made-grid">
-          <div className="cezd-vert" aria-hidden="true">{cfg.made.words.map((w) => <Fragment key={w}><span>{w}</span><i /></Fragment>)}</div>
+          <div className="cezd-made-side">
+            <h2>What I did</h2>
+            {cfg.made.note && <p className="cezd-note">{cfg.made.note}</p>}
+            <div className="cezd-vert" aria-hidden="true">{cfg.made.words.map((w) => <Fragment key={w}><span>{w}</span><i /></Fragment>)}</div>
+          </div>
           <div className="cezd-steps">{madeItems.map((w: any) => <div key={w.title} className="cezd-step"><h3>{w.title}</h3><p>{w.text}</p></div>)}</div>
         </div>
       </div>
@@ -3452,7 +3521,7 @@ function BandDoc({ p, sections, demo, cfg }: { p: any; sections: { title: string
   });
   return (
     <div className={`cezd cezd--band ${cfg.theme} rf rf-editorial`}>
-      <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style><style>{bandDocCss}</style>
+      <style>{rfCss}</style><style>{cezDocCss}</style><style>{socDocCss}</style><style>{bandDocCss}</style><style>{flexCss}</style>
       {demo && <section className="cezd-shot cezd-shot--demo"><DemoFrame key={p.id} demo={demo} /></section>}
       {!demo && cfg.opener && (
         <section className="cezd-shot cezd-shot--demo"><div className="cezd-wrap">
