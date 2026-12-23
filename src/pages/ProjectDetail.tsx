@@ -641,9 +641,7 @@ const projectsData: Record<string, any> = {
           { title: "Wanted by all, placed by none", text: "Everyone kept Riskiest Misconfigured Assets, but placed it all over the console. Undo Agent Actions always went to Agents / Actions." }
       ],
       steps: [
-        { title: "Card sorting", text: "Security leaders and CISOs sorted a deck of 51 SOC components." },
-        { title: "Analysis", text: "We mapped who each component is for: CISOs, analysts, or both." },
-        { title: "Build and swap", text: "Each got a console built from their own picks, then tried someone else's." }
+        { title: "Card sorting", text: "Security leaders and CISOs sorted a deck of 51 SOC components." }
       ]
     },
     workspace: {
@@ -2270,33 +2268,16 @@ function RequestFlow() {
   );
 }
 
-// "What we heard -> what changed", as an open ledger: hairlines only, quotes left (55%), changes right (45%), rows grouped by area. Filter pills appear when the quotes come from more
-// than one role; roles that appear only once are grouped as "Other roles".
+// "What we heard -> what changed", as an open ledger: hairlines only, quotes left, changes right, rows grouped by area.
 type Quote = { who: string; quote: string; change: string; area?: string };
 function QuoteTable({ items }: { items: Quote[] }) {
-  const counts = items.reduce<Record<string, number>>((m, it) => ({ ...m, [it.who]: (m[it.who] ?? 0) + 1 }), {});
-  const group = (who: string) => (counts[who] > 1 ? who : 'Other roles');
-  const groups = [...new Set(items.map((it) => group(it.who)))];
-  const [pick, setPick] = useState('All');
-  const [all, setAll] = useState(false);
-  const filtered = pick === 'All' ? items : items.filter((it) => group(it.who) === pick);
-  // Three rows by default, one from each area first, so every theme is seen before the rest.
-  const areas = [...new Set(filtered.map((it) => it.area ?? ''))];
-  const firstPicks = new Set<Quote>();
-  for (let round = 0; firstPicks.size < Math.min(3, filtered.length); round++) areas.forEach((a) => { const r = filtered.filter((it) => (it.area ?? '') === a)[round]; if (r && firstPicks.size < 3) firstPicks.add(r); });
-  const shown = all ? filtered : filtered.filter((it) => firstPicks.has(it));
-  const plural = (g: string) => (g === 'Other roles' ? g : `${g}s`);
+  // Three quotes, one from each area first, so every theme is seen.
+  const areas = [...new Set(items.map((it) => it.area ?? ''))];
+  const picks = new Set<Quote>();
+  for (let round = 0; picks.size < Math.min(3, items.length); round++) areas.forEach((a) => { const r = items.filter((it) => (it.area ?? '') === a)[round]; if (r && picks.size < 3) picks.add(r); });
+  const shown = items.filter((it) => picks.has(it));
   return (
     <div className="flex flex-col gap-4">
-      {groups.length > 1 && (
-        <ToggleGroup type="single" size="sm" value={pick} onValueChange={(v) => v && setPick(v)} aria-label="Filter quotes by role" className="flex-wrap">
-          {['All', ...groups].map((g) => (
-            <ToggleGroupItem key={g} value={g}>
-              {g === 'All' ? 'All' : plural(g)} {g === 'All' ? items.length : items.filter((it) => group(it.who) === g).length}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      )}
       <Table className="rf-rows" aria-label="What we heard and what changed">
         <TableHeader className="max-sm:hidden">
           <TableRow><TableHead className="w-[55%]">What we heard</TableHead><TableHead>What changed in the product</TableHead></TableRow>
@@ -2315,7 +2296,6 @@ function QuoteTable({ items }: { items: Quote[] }) {
           ))}
         </TableBody>
       </Table>
-      {filtered.length > 3 && <Button variant="outline" className="self-start" onClick={() => setAll((v) => !v)} aria-expanded={all}>{all ? 'Show fewer' : `Show all ${filtered.length}`}</Button>}
     </div>
   );
 }
@@ -2428,7 +2408,7 @@ function socSections(p: any, forPersona: (name: string, need: string) => ReactNo
       title: 'Research',
       body: (
         <>
-          <Sub title="Session 1: build your own console" intro={p.testing.description}>
+          <Sub title="Session 1: CISOs build their own console" intro={p.testing.description}>
             {p.testing.steps && (
               <ol className="rf-steps">
                 {p.testing.steps.map((st: { title: string; text: string }, i: number) => (
@@ -3271,10 +3251,10 @@ function SocDoc({ p, forPersona }: { p: any; forPersona: (name: string, need: st
       </Block>
 
       <Block title="Research">
-        <Sub title="Session 1: build your own console" intro={p.testing.description}>
+        <Sub title="Session 1: CISOs build their own console" intro={p.testing.description}>
           {p.testing.steps && (
             <ol className="rf-steps">
-              {p.testing.steps.map((st: { title: string; text: string }, i: number) => <li key={st.title}><h4>{i + 1}. {st.title}</h4><p>{st.text}</p></li>)}
+              {p.testing.steps.map((st: { title: string; text: string }, i: number) => <li key={st.title}><h4>{p.testing.steps.length > 1 && `${i + 1}. `}{st.title}</h4><p>{st.text}</p></li>)}
             </ol>
           )}
           {p.testing.deck && (
